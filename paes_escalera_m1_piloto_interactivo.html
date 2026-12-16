@@ -1,0 +1,2263 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PAES Escalera M1 · Piloto Interactivo</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            'soft': '0 4px 20px -2px rgba(15, 23, 42, 0.06)',
+            'card': '0 2px 10px -1px rgba(15, 23, 42, 0.05)',
+            'btn': '0 4px 0 0 rgba(0, 0, 0, 0.14)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- KaTeX CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-5px); }
+      40%, 80% { transform: translateX(5px); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .animate-fade-up {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .animate-shake {
+      animation: shake 0.32s ease-in-out;
+    }
+
+    .animate-pop {
+      animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Mejoras tipográficas para KaTeX */
+    .katex {
+      font-size: 1.06em;
+    }
+    .katex-display {
+      margin: 0.5rem 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    /* Botón táctil estilo Duolingo/Brilliant */
+    .option-btn {
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .option-btn:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Barra de Navegación Superior -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <button id="nav-home-btn" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black text-base shadow-sm group-hover:bg-indigo-700 transition">
+          E
+        </div>
+        <div>
+          <div class="font-extrabold text-slate-900 leading-tight text-sm sm:text-base tracking-tight">PAES Escalera <span class="text-indigo-600">M1</span></div>
+          <div class="text-[11px] font-medium text-slate-500 hidden sm:block">20 Preguntas · 4 Ejes Temáticos</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button id="nav-map-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span>Mapa de Brechas</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenedor Principal Dinámico -->
+  <main id="app" class="flex-1 w-full max-w-3xl mx-auto px-4 py-6 sm:py-8">
+    <!-- Renderizado dinámicamente por JS -->
+  </main>
+
+  <!-- Modal de Confirmación de Reinicio (sin alert/confirm) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 animate-pop">
+      <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-slate-900 mb-1">¿Reiniciar todo tu progreso?</h3>
+      <p class="text-sm text-slate-600 mb-6">Se borrarán las preguntas dominadas, las brechas recuperadas y tu puntaje estimado. Podrás empezar desde cero.</p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button id="cancel-reset-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Cancelar</button>
+        <button id="confirm-reset-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">Sí, reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer sutil -->
+  <footer class="py-5 text-center text-xs text-slate-400 border-t border-slate-200/60 mt-auto">
+    PAES Escalera M1 · Piloto Adaptativo de Micro-Habilidades
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. BANCO DE 20 PREGUNTAS VERIFICADAS PAES M1 (4 EJES)
+    // =========================================================================
+    const AXES = [
+      {
+        id: 'numeros',
+        name: 'Números',
+        short: 'Números',
+        color: 'indigo',
+        icon: '🔢',
+        desc: 'Operatoria, fracciones, porcentajes y potencias'
+      },
+      {
+        id: 'algebra',
+        name: 'Álgebra y Funciones',
+        short: 'Álgebra',
+        color: 'violet',
+        icon: '📈',
+        desc: 'Productos notables, ecuaciones, sistemas y parábolas'
+      },
+      {
+        id: 'geometria',
+        name: 'Geometría',
+        short: 'Geometría',
+        color: 'emerald',
+        icon: '📐',
+        desc: 'Pitágoras, círculos, volúmenes, Tales y vectores'
+      },
+      {
+        id: 'probabilidad',
+        name: 'Probabilidad y Estadística',
+        short: 'Prob. y Est.',
+        color: 'amber',
+        icon: '🎲',
+        desc: 'Promedios, tablas, medidas de tendencia y azar'
+      }
+    ];
+
+    const QUESTIONS = [
+      // ==================== EJE 1: NÚMEROS ====================
+      {
+        id: 'M1-NUM-01',
+        axis: 'numeros',
+        axisLabel: 'Números',
+        stem: '¿Cuál es el resultado de $4 - (-2)(-3 - 5)$?',
+        options: [
+          { key: 'A', text: '$20$' },
+          { key: 'B', text: '$-12$' },
+          { key: 'C', text: '$-48$' },
+          { key: 'D', text: '$0$' }
+        ],
+        correct: 'B',
+        distractors: {
+          A: {
+            skill: 'Regla de signos en multiplicación consecutiva',
+            diagnosis: 'Invertiste dos veces el signo negativo, convirtiendo $-(-2)(-8)$ en $+16$.'
+          },
+          C: {
+            skill: 'Prioridad de operaciones (PAPOMUDAS)',
+            diagnosis: 'Resolviste la resta $4 - (-2) = 6$ antes de multiplicar por el paréntesis.'
+          },
+          D: {
+            skill: 'Sustracción de números negativos',
+            diagnosis: 'Calculaste $-3 - 5 = -2$ en vez de sumar sus magnitudes manteniendo el signo.'
+          }
+        },
+        step1: {
+          prompt: 'Calcula primero el paréntesis: $(-3 - 5)$.',
+          options: [
+            { key: 'A', text: '$-2$' },
+            { key: 'B', text: '$2$' },
+            { key: 'C', text: '$-8$' },
+            { key: 'D', text: '$8$' }
+          ],
+          correct: 'C',
+          hint: 'Mismo signo negativo: se suman magnitudes y se conserva el signo ($-8$).'
+        },
+        step2: {
+          prompt: 'Ahora calcula $4 - [(-2)(-8)]$.',
+          options: [
+            { key: 'A', text: '$20$' },
+            { key: 'B', text: '$-12$' },
+            { key: 'C', text: '$12$' },
+            { key: 'D', text: '$-20$' }
+          ],
+          correct: 'B',
+          hint: '$(-2)(-8) = +16$, luego $4 - 16 = -12$.'
+        },
+        clone: {
+          prompt: '¿Cuál es el resultado de $5 - (-3)(-2 - 4)$?',
+          options: [
+            { key: 'A', text: '$23$' },
+            { key: 'B', text: '$-48$' },
+            { key: 'C', text: '$-13$' },
+            { key: 'D', text: '$-1$' }
+          ],
+          correct: 'C',
+          explanation: 'Primero $(-2 - 4) = -6$. Luego $(-3)(-6) = +18$. Finalmente $5 - 18 = -13$.'
+        }
+      },
+      {
+        id: 'M1-NUM-02',
+        axis: 'numeros',
+        axisLabel: 'Números',
+        stem: 'Un senderista recorre un circuito de $40\\text{ km}$ en $3$ días. El primer día avanza $\\frac{1}{4}$ del total, el segundo día avanza $\\frac{2}{5}$ de lo que le faltaba y el tercer día completa el resto. ¿Cuántos kilómetros recorrió el tercer día?',
+        options: [
+          { key: 'A', text: '$12$' },
+          { key: 'B', text: '$14$' },
+          { key: 'C', text: '$18$' },
+          { key: 'D', text: '$22$' }
+        ],
+        correct: 'C',
+        distractors: {
+          A: {
+            skill: 'Comprensión de la incógnita final',
+            diagnosis: 'Entregaste lo recorrido el 2° día ($12\\text{ km}$) en vez de lo que faltaba para el 3° día.'
+          },
+          B: {
+            skill: 'Fracción del resto vs. fracción del total',
+            diagnosis: 'Aplicaste $\\frac{2}{5}$ al total de $40\\text{ km}$ en vez de a los $30\\text{ km}$ restantes.'
+          },
+          D: {
+            skill: 'Cálculo del complemento restante',
+            diagnosis: 'Sumaste los días 1 y 2 ($10 + 12 = 22$) sin restárselo al total de $40\\text{ km}$.'
+          }
+        },
+        step1: {
+          prompt: 'Si un camino mide $40\\text{ km}$ y avanzas $\\frac{1}{4}$, ¿cuánto te falta?',
+          options: [
+            { key: 'A', text: '$10$' },
+            { key: 'B', text: '$20$' },
+            { key: 'C', text: '$30$' },
+            { key: 'D', text: '$36$' }
+          ],
+          correct: 'C',
+          hint: '$\\frac{1}{4}$ de $40$ es $10\\text{ km}$, así que te faltan $40 - 10 = 30\\text{ km}$.'
+        },
+        step2: {
+          prompt: 'De esos $30\\text{ km}$, avanzas $\\frac{2}{5}$. ¿Cuánto queda para el último día?',
+          options: [
+            { key: 'A', text: '$12$' },
+            { key: 'B', text: '$18$' },
+            { key: 'C', text: '$24$' },
+            { key: 'D', text: '$6$' }
+          ],
+          correct: 'B',
+          hint: '$\\frac{2}{5}$ de $30$ es $12\\text{ km}$; entonces quedan $30 - 12 = 18\\text{ km}$.'
+        },
+        clone: {
+          prompt: 'Una ciclista recorre $60\\text{ km}$ en 3 etapas: en la 1° avanza $\\frac{1}{3}$ del total, en la 2° avanza $\\frac{3}{4}$ de lo que le faltaba y en la 3° termina. ¿Cuántos km recorrió en la 3° etapa?',
+          options: [
+            { key: 'A', text: '$5$' },
+            { key: 'B', text: '$10$' },
+            { key: 'C', text: '$30$' },
+            { key: 'D', text: '$50$' }
+          ],
+          correct: 'B',
+          explanation: 'Tras avanzar $\\frac{1}{3}$ ($20\\text{ km}$), faltan $40\\text{ km}$. En la 2° avanza $\\frac{3}{4}$ de $40$ ($30\\text{ km}$), quedando $10\\text{ km}$ para la 3°.'
+        }
+      },
+      {
+        id: 'M1-NUM-03',
+        axis: 'numeros',
+        axisLabel: 'Números',
+        stem: 'Una tienda compra audífonos a $\\$8\\,000$ cada uno y fija su precio de venta aumentando el costo en un $50\\%$. Luego aplica un descuento del $20\\%$ sobre el precio de venta. ¿Cuál es el precio final de cada audífono?',
+        options: [
+          { key: 'A', text: '$\\$10\\,400$' },
+          { key: 'B', text: '$\\$9\\,600$' },
+          { key: 'C', text: '$\\$2\\,400$' },
+          { key: 'D', text: '$\\$14\\,400$' }
+        ],
+        correct: 'B',
+        distractors: {
+          A: {
+            skill: 'Porcentajes sucesivos sobre bases distintas',
+            diagnosis: 'Restaste los porcentajes ($50\\% - 20\\% = 30\\%$) sobre $\\$8\\,000$, pero el $20\\%$ se aplica al precio ya aumentado.'
+          },
+          C: {
+            skill: 'Descuento vs. precio final a pagar',
+            diagnosis: 'Respondiste solo el monto del descuento ($\\$2\\,400$) en lugar del precio final.'
+          },
+          D: {
+            skill: 'Sentido de variación porcentual',
+            diagnosis: 'Sumaste un $20\\%$ al precio de venta en vez de descontarlo.'
+          }
+        },
+        step1: {
+          prompt: 'Toma $100$, auméntalo un $50\\%$ y al resultado réstale su $20\\%$. ¿Qué obtienes?',
+          options: [
+            { key: 'A', text: '$130$' },
+            { key: 'B', text: '$120$' },
+            { key: 'C', text: '$30$' },
+            { key: 'D', text: '$180$' }
+          ],
+          correct: 'B',
+          hint: '$100$ sube a $150$. El $20\\%$ de $150$ es $30$, así que $150 - 30 = 120$.'
+        },
+        step2: {
+          prompt: 'Si un producto vale $\\$12\\,000$ y baja un $20\\%$, ¿cuánto pagas?',
+          options: [
+            { key: 'A', text: '$\\$2\\,400$' },
+            { key: 'B', text: '$\\$9\\,600$' },
+            { key: 'C', text: '$\\$10\\,000$' },
+            { key: 'D', text: '$\\$14\\,400$' }
+          ],
+          correct: 'B',
+          hint: 'El $20\\%$ de $\\$12\\,000$ es $\\$2\\,400$. Al restarlo queda $\\$12\\,000 - \\$2\\,400 = \\$9\\,600$.'
+        },
+        clone: {
+          prompt: 'Un emprendedor compra polerones a $\\$10\\,000$, sube el precio un $40\\%$ y luego aplica un $10\\%$ de descuento. ¿Cuál es el precio final?',
+          options: [
+            { key: 'A', text: '$\\$13\\,000$' },
+            { key: 'B', text: '$\\$12\\,600$' },
+            { key: 'C', text: '$\\$1\\,400$' },
+            { key: 'D', text: '$\\$15\\,400$' }
+          ],
+          correct: 'B',
+          explanation: 'Al subir $40\\%$, queda en $\\$14\\,000$. Luego descontamos el $10\\%$ ($\\$1\\,400$): $\\$14\\,000 - \\$1\\,400 = \\$12\\,600$.'
+        }
+      },
+      {
+        id: 'M1-NUM-04',
+        axis: 'numeros',
+        axisLabel: 'Números',
+        stem: 'Tras un reajuste del $25\\%$, la cuota mensual de un gimnasio quedó en $\\$35\\,000$. ¿Cuál era el valor de la cuota antes del reajuste?',
+        options: [
+          { key: 'A', text: '$\\$26\\,250$' },
+          { key: 'B', text: '$\\$28\\,000$' },
+          { key: 'C', text: '$\\$8\\,750$' },
+          { key: 'D', text: '$\\$43\\,750$' }
+        ],
+        correct: 'B',
+        distractors: {
+          A: {
+            skill: 'Porcentaje inverso (recuperar el 100%)',
+            diagnosis: 'Restaste el $25\\%$ a $\\$35\\,000$ en vez de dividir por $1,25$ para recuperar el valor original.'
+          },
+          C: {
+            skill: 'Identificación de la base porcentual',
+            diagnosis: 'Calculaste solo el $25\\%$ de $\\$35\\,000$ en vez del $100\\%$ original.'
+          },
+          D: {
+            skill: 'Dirección del reajuste porcentual',
+            diagnosis: 'Aumentaste nuevamente en $25\\%$ un valor que ya estaba reajustado.'
+          }
+        },
+        step1: {
+          prompt: 'Si un precio ($100\\%$) sube $25\\%$, ¿a qué porcentaje del original equivale el precio nuevo?',
+          options: [
+            { key: 'A', text: '$75\\%$' },
+            { key: 'B', text: '$25\\%$' },
+            { key: 'C', text: '$125\\%$' },
+            { key: 'D', text: '$100\\%$' }
+          ],
+          correct: 'C',
+          hint: 'Al $100\\%$ original le sumamos el $25\\%$ de alza: $100\\% + 25\\% = 125\\%$.'
+        },
+        step2: {
+          prompt: 'Si el $125\\%$ es $\\$35\\,000$, ¿qué operación recupera el $100\\%$?',
+          options: [
+            { key: 'A', text: '$35\\,000 \\cdot 0,75$' },
+            { key: 'B', text: '$\\frac{35\\,000 \\cdot 100}{125}$' },
+            { key: 'C', text: '$35\\,000 \\cdot 1,25$' },
+            { key: 'D', text: '$\\frac{35\\,000}{25}$' }
+          ],
+          correct: 'B',
+          hint: 'Por regla de tres: $x = \\frac{35\\,000 \\cdot 100}{125} = 28\\,000$.'
+        },
+        clone: {
+          prompt: 'Luego de un alza del $20\\%$, un plan cuesta $\\$24\\,000$. ¿Cuánto costaba antes?',
+          options: [
+            { key: 'A', text: '$\\$19\\,200$' },
+            { key: 'B', text: '$\\$20\\,000$' },
+            { key: 'C', text: '$\\$4\\,800$' },
+            { key: 'D', text: '$\\$28\\,800$' }
+          ],
+          correct: 'B',
+          explanation: '$\\$24\\,000$ equivale al $120\\%$. Dividiendo $24\\,000 : 1,2 = \\$20\\,000$.'
+        }
+      },
+      {
+        id: 'M1-NUM-05',
+        axis: 'numeros',
+        axisLabel: 'Números',
+        stem: '¿Cuál es el valor de $6^2 + \\frac{1}{4^{-2}}$?',
+        options: [
+          { key: 'A', text: '$20$' },
+          { key: 'B', text: '$28$' },
+          { key: 'C', text: '$52$' },
+          { key: 'D', text: '$\\frac{577}{16}$' }
+        ],
+        correct: 'C',
+        distractors: {
+          A: {
+            skill: 'Significado del exponente negativo',
+            diagnosis: 'Interpretaste el exponente negativo como un número negativo ($-16$) en vez de invertir la base.'
+          },
+          B: {
+            skill: 'Definición de potencia',
+            diagnosis: 'Calculaste $6^2$ como $6 \\cdot 2 = 12$ en lugar de $6 \\cdot 6 = 36$.'
+          },
+          D: {
+            skill: 'Exponente negativo en el denominador',
+            diagnosis: 'Ignoraste el signo menos del exponente en el denominador y sumaste $36 + \\frac{1}{16}$.'
+          }
+        },
+        step1: {
+          prompt: '¿A qué equivale $4^{-2}$?',
+          options: [
+            { key: 'A', text: '$-16$' },
+            { key: 'B', text: '$-8$' },
+            { key: 'C', text: '$\\frac{1}{16}$' },
+            { key: 'D', text: '$16$' }
+          ],
+          correct: 'C',
+          hint: 'Un exponente negativo invierte la base: $4^{-2} = \\frac{1}{4^2} = \\frac{1}{16}$.'
+        },
+        step2: {
+          prompt: '¿Cuánto es $\\frac{1}{4^{-2}} = 1 : \\frac{1}{16}$?',
+          options: [
+            { key: 'A', text: '$-16$' },
+            { key: 'B', text: '$\\frac{1}{16}$' },
+            { key: 'C', text: '$16$' },
+            { key: 'D', text: '$8$' }
+          ],
+          correct: 'C',
+          hint: 'Dividir por $\\frac{1}{16}$ es multiplicar por $16$, así que $\\frac{1}{4^{-2}} = 4^2 = 16$.'
+        },
+        clone: {
+          prompt: '¿Cuál es el valor de $5^2 + \\frac{1}{3^{-2}}$?',
+          options: [
+            { key: 'A', text: '$16$' },
+            { key: 'B', text: '$19$' },
+            { key: 'C', text: '$34$' },
+            { key: 'D', text: '$\\frac{226}{9}$' }
+          ],
+          correct: 'C',
+          explanation: '$5^2 = 25$ y $\\frac{1}{3^{-2}} = 3^2 = 9$. Sumando ambos: $25 + 9 = 34$.'
+        }
+      },
+
+      // ==================== EJE 2: ÁLGEBRA Y FUNCIONES ====================
+      {
+        id: 'M1-ALG-01',
+        axis: 'algebra',
+        axisLabel: 'Álgebra y Funciones',
+        stem: '¿Cuál de las siguientes expresiones es equivalente a $-m - 3(m - 2)^2$?',
+        options: [
+          { key: 'A', text: '$-3m^2 - m - 12$' },
+          { key: 'B', text: '$-3m^2 - m + 12$' },
+          { key: 'C', text: '$-3m^2 + 11m + 12$' },
+          { key: 'D', text: '$-3m^2 + 11m - 12$' }
+        ],
+        correct: 'D',
+        distractors: {
+          A: {
+            skill: 'Cuadrado de binomio (término central)',
+            diagnosis: 'Omitiste el doble producto ($-4m$) al desarrollar $(m - 2)^2$.'
+          },
+          B: {
+            skill: 'Desarrollo de cuadrado de binomio',
+            diagnosis: 'Escribiste $(m - 2)^2 = m^2 - 4$, olvidando el término central y el signo de $(-2)^2$.'
+          },
+          C: {
+            skill: 'Distribución de factor negativo',
+            diagnosis: 'No distribuiste el signo negativo de $-3$ al término independiente $+4$.'
+          }
+        },
+        step1: {
+          prompt: 'Desarrolla $(m - 2)^2$.',
+          options: [
+            { key: 'A', text: '$m^2 - 4$' },
+            { key: 'B', text: '$m^2 + 4$' },
+            { key: 'C', text: '$m^2 - 4m + 4$' },
+            { key: 'D', text: '$m^2 - 2m + 4$' }
+          ],
+          correct: 'C',
+          hint: 'Usa $(a-b)^2 = a^2 - 2ab + b^2$, obteniendo $m^2 - 4m + 4$.'
+        },
+        step2: {
+          prompt: 'Multiplica $-3(m^2 - 4m + 4)$.',
+          options: [
+            { key: 'A', text: '$-3m^2 - 12m + 12$' },
+            { key: 'B', text: '$-3m^2 + 12m + 12$' },
+            { key: 'C', text: '$-3m^2 + 12m - 12$' },
+            { key: 'D', text: '$-3m^2 - 4m + 4$' }
+          ],
+          correct: 'C',
+          hint: 'El $-3$ cambia el signo a todos los términos: $-3m^2 + 12m - 12$.'
+        },
+        clone: {
+          prompt: '¿Qué expresión equivale a $-k - 2(k - 3)^2$?',
+          options: [
+            { key: 'A', text: '$-2k^2 - k - 18$' },
+            { key: 'B', text: '$-2k^2 + 11k - 18$' },
+            { key: 'C', text: '$-2k^2 + 11k + 18$' },
+            { key: 'D', text: '$-2k^2 - k + 18$' }
+          ],
+          correct: 'B',
+          explanation: '$(k-3)^2 = k^2 - 6k + 9$. Al multiplicar por $-2$: $-2k^2 + 12k - 18$. Restando $k$: $-2k^2 + 11k - 18$.'
+        }
+      },
+      {
+        id: 'M1-ALG-02',
+        axis: 'algebra',
+        axisLabel: 'Álgebra y Funciones',
+        stem: 'Para un desayuno escolar se compraron $4$ cajas de leche y $4$ paquetes de galletas, gastando en total $\\$10\\,800$. Si cada paquete de galletas cuesta $\\$400$ más que una caja de leche, ¿cuál es el precio de una caja de leche?',
+        options: [
+          { key: 'A', text: '$\\$1\\,150$' },
+          { key: 'B', text: '$\\$1\\,300$' },
+          { key: 'C', text: '$\\$1\\,550$' },
+          { key: 'D', text: '$\\$2\\,600$' }
+        ],
+        correct: 'A',
+        distractors: {
+          B: {
+            skill: 'Propiedad distributiva en modelamiento',
+            diagnosis: 'Sumaste $\\$400$ una sola vez en lugar de multiplicarlo por los $4$ paquetes ($4 \\cdot 400$).'
+          },
+          C: {
+            skill: 'Verificación de la variable preguntada',
+            diagnosis: 'Respondiste el precio de las galletas ($\\$1\\,550$) en vez del precio de la leche.'
+          },
+          D: {
+            skill: 'Planteamiento completo de la ecuación',
+            diagnosis: 'Planteaste $4x + 400 = 10\\,800$, olvidando sumar las $4$ cajas de leche y las $4$ galletas.'
+          }
+        },
+        step1: {
+          prompt: 'Si $1$ paquete de galletas vale $(x + 400)$, ¿cuánto valen $4$ paquetes?',
+          options: [
+            { key: 'A', text: '$4x + 400$' },
+            { key: 'B', text: '$4x + 1\\,600$' },
+            { key: 'C', text: '$x + 1\\,600$' },
+            { key: 'D', text: '$4x - 1\\,600$' }
+          ],
+          correct: 'B',
+          hint: 'Multiplica $4(x + 400) = 4x + 1\\,600$.'
+        },
+        step2: {
+          prompt: 'Suma $4$ leches ($4x$) y $4$ galletas ($4x + 1\\,600$) igualando a $10\\,800$.',
+          options: [
+            { key: 'A', text: '$8x + 400 = 10\\,800$' },
+            { key: 'B', text: '$8x + 1\\,600 = 10\\,800$' },
+            { key: 'C', text: '$4x + 1\\,600 = 10\\,800$' },
+            { key: 'D', text: '$8x - 1\\,600 = 10\\,800$' }
+          ],
+          correct: 'B',
+          hint: '$4x + 4x + 1\\,600 = 8x + 1\\,600 = 10\\,800$.'
+        },
+        clone: {
+          prompt: 'Se compraron $3$ cuadernos y $3$ lápices por $\\$9\\,600$. Si cada cuaderno cuesta $\\$600$ más que un lápiz, ¿cuánto cuesta un lápiz?',
+          options: [
+            { key: 'A', text: '$\\$1\\,300$' },
+            { key: 'B', text: '$\\$1\\,500$' },
+            { key: 'C', text: '$\\$1\\,900$' },
+            { key: 'D', text: '$\\$3\\,000$' }
+          ],
+          correct: 'A',
+          explanation: '$3x + 3(x + 600) = 9\\,600 \\Rightarrow 6x + 1\\,800 = 9\\,600 \\Rightarrow 6x = 7\\,800 \\Rightarrow x = \\$1\\,300$.'
+        }
+      },
+      {
+        id: 'M1-ALG-03',
+        axis: 'algebra',
+        axisLabel: 'Álgebra y Funciones',
+        stem: 'Una app de entregas cobra una membresía mensual de $\\$3\\,000$ más $\\$1\\,200$ por envío. Otra app cobra $\\$4\\,500$ de membresía mensual más $\\$900$ por envío. ¿Cuál es la cantidad mínima de envíos al mes para que convenga económicamente la segunda app?',
+        options: [
+          { key: 'A', text: '$4$' },
+          { key: 'B', text: '$5$' },
+          { key: 'C', text: '$6$' },
+          { key: 'D', text: '$15$' }
+        ],
+        correct: 'C',
+        distractors: {
+          A: {
+            skill: 'Sentido de la desigualdad',
+            diagnosis: 'Invertiste el sentido de la desigualdad: con $4$ envíos aún conviene la primera app.'
+          },
+          B: {
+            skill: 'Desigualdad estricta vs. punto de empate',
+            diagnosis: 'Elegiste el punto de empate ($x = 5$), pero para que convenga debe ser estrictamente menor.'
+          },
+          D: {
+            skill: 'Comparación de cargos fijos',
+            diagnosis: 'Dividiste $4\\,500 / 300$ ignorando que la primera app también tiene membresía de $\\$3\\,000$.'
+          }
+        },
+        step1: {
+          prompt: 'Pagas $\\$1\\,500$ más de cargo fijo pero ahorras $\\$300$ por envío. ¿Con cuántos envíos empatan?',
+          options: [
+            { key: 'A', text: '$3$' },
+            { key: 'B', text: '$5$' },
+            { key: 'C', text: '$6$' },
+            { key: 'D', text: '$15$' }
+          ],
+          correct: 'B',
+          hint: 'Divide la diferencia fija por el ahorro por envío: $1\\,500 : 300 = 5$ envíos.'
+        },
+        step2: {
+          prompt: 'Si empatan en $5$, ¿desde qué entero conviene estrictamente la segunda?',
+          options: [
+            { key: 'A', text: '$4$' },
+            { key: 'B', text: '$5$' },
+            { key: 'C', text: '$6$' },
+            { key: 'D', text: '$10$' }
+          ],
+          correct: 'C',
+          hint: 'El primer número entero mayor que $5$ es $6$.'
+        },
+        clone: {
+          prompt: 'Plan A: $\\$2\\,000$ fijos + $\\$1\\,000$ por bidón. Plan B: $\\$3\\,200$ fijos + $\\$800$ por bidón. ¿Cantidad mínima de bidones para que convenga el plan B?',
+          options: [
+            { key: 'A', text: '$5$' },
+            { key: 'B', text: '$6$' },
+            { key: 'C', text: '$7$' },
+            { key: 'D', text: '$16$' }
+          ],
+          correct: 'C',
+          explanation: 'Diferencia fija: $\\$1\\,200$; ahorro por bidón: $\\$200$. Empatan en $1\\,200 : 200 = 6$. Conviene desde $7$ bidones.'
+        }
+      },
+      {
+        id: 'M1-ALG-04',
+        axis: 'algebra',
+        axisLabel: 'Álgebra y Funciones',
+        stem: 'En una cafetería se vendieron en total $50$ productos entre cafés y sándwiches, recaudando $\\$120\\,000$. Si cada café cuesta $\\$2\\,000$ y cada sándwich cuesta $\\$3\\,000$, ¿cuántos sándwiches se vendieron?',
+        options: [
+          { key: 'A', text: '$20$' },
+          { key: 'B', text: '$24$' },
+          { key: 'C', text: '$30$' },
+          { key: 'D', text: '$40$' }
+        ],
+        correct: 'A',
+        distractors: {
+          B: {
+            skill: 'Modelamiento de sistemas de ecuaciones',
+            diagnosis: 'Dividiste $120\\,000$ por $5\\,000$ asumiendo que se vendió la misma cantidad de cafés y sándwiches.'
+          },
+          C: {
+            skill: 'Identificación de la incógnita solicitada',
+            diagnosis: 'Respondiste la cantidad de cafés ($30$) en vez de la cantidad de sándwiches.'
+          },
+          D: {
+            skill: 'Uso de ambas restricciones del sistema',
+            diagnosis: 'Dividiste $120\\,000 / 3\\,000$ ignorando que parte de los $50$ productos eran cafés.'
+          }
+        },
+        step1: {
+          prompt: 'Si hay $50$ productos y $s$ son sándwiches, ¿cuántos son cafés?',
+          options: [
+            { key: 'A', text: '$50 + s$' },
+            { key: 'B', text: '$50 - s$' },
+            { key: 'C', text: '$s - 50$' },
+            { key: 'D', text: '$50 / s$' }
+          ],
+          correct: 'B',
+          hint: 'Al total de $50$ le restas los $s$ sándwiches: $50 - s$.'
+        },
+        step2: {
+          prompt: 'Resuelve $2(50 - s) + 3s = 120$.',
+          options: [
+            { key: 'A', text: '$20$' },
+            { key: 'B', text: '$30$' },
+            { key: 'C', text: '$10$' },
+            { key: 'D', text: '$40$' }
+          ],
+          correct: 'A',
+          hint: '$100 - 2s + 3s = 120 \\Rightarrow 100 + s = 120 \\Rightarrow s = 20$.'
+        },
+        clone: {
+          prompt: 'Se vendieron $40$ entradas entre niños ($\\$3\\,000$) y adultos ($\\$5\\,000$), recaudando $\\$150\\,000$. ¿Cuántas entradas de adulto se vendieron?',
+          options: [
+            { key: 'A', text: '$15$' },
+            { key: 'B', text: '$25$' },
+            { key: 'C', text: '$30$' },
+            { key: 'D', text: '$19$' }
+          ],
+          correct: 'A',
+          explanation: '$3(40 - a) + 5a = 150 \\Rightarrow 120 + 2a = 150 \\Rightarrow 2a = 30 \\Rightarrow a = 15$.'
+        }
+      },
+      {
+        id: 'M1-ALG-05',
+        axis: 'algebra',
+        axisLabel: 'Álgebra y Funciones',
+        stem: 'Considera una función cuadrática $f$ cuyo gráfico tiene su eje de simetría en la recta vertical $x = 3$. Si se sabe que $f(7) = 12$, ¿para qué otro valor de $x$ se cumple que $f(x) = 12$?',
+        options: [
+          { key: 'A', text: '$-7$' },
+          { key: 'B', text: '$-4$' },
+          { key: 'C', text: '$-1$' },
+          { key: 'D', text: '$1$' }
+        ],
+        correct: 'C',
+        distractors: {
+          A: {
+            skill: 'Simetría respecto a $x = h$ vs. eje $Y$',
+            diagnosis: 'Asumiste simetría respecto al eje $Y$ ($x = 0$) en vez de usar el eje $x = 3$.'
+          },
+          B: {
+            skill: 'Ubicación del punto simétrico desde el eje',
+            diagnosis: 'Cambiaste el signo a la distancia $4$ sin restarla desde el eje $x = 3$.'
+          },
+          D: {
+            skill: 'Operatoria con números enteros negativos',
+            diagnosis: 'Calculaste $|3 - 4| = 1$ perdiendo el signo negativo del resultado.'
+          }
+        },
+        step1: {
+          prompt: '¿Qué distancia hay entre $x = 3$ y $x = 7$?',
+          options: [
+            { key: 'A', text: '$3$' },
+            { key: 'B', text: '$4$' },
+            { key: 'C', text: '$7$' },
+            { key: 'D', text: '$10$' }
+          ],
+          correct: 'B',
+          hint: 'Resta las coordenadas: $7 - 3 = 4$ unidades.'
+        },
+        step2: {
+          prompt: 'Muévete $4$ unidades a la izquierda desde $x = 3$. ¿Dónde llegas?',
+          options: [
+            { key: 'A', text: '$-1$' },
+            { key: 'B', text: '$1$' },
+            { key: 'C', text: '$-4$' },
+            { key: 'D', text: '$-7$' }
+          ],
+          correct: 'A',
+          hint: 'Resta $4$ desde $3$: $3 - 4 = -1$.'
+        },
+        clone: {
+          prompt: 'Una parábola tiene eje de simetría en $x = 2$. Si $g(6) = 9$, ¿para qué otro $x$ ocurre $g(x) = 9$?',
+          options: [
+            { key: 'A', text: '$-6$' },
+            { key: 'B', text: '$-4$' },
+            { key: 'C', text: '$-2$' },
+            { key: 'D', text: '$2$' }
+          ],
+          correct: 'C',
+          explanation: 'La distancia entre $2$ y $6$ es $4$. Moviéndonos $4$ a la izquierda de $2$: $2 - 4 = -2$.'
+        }
+      },
+
+      // ==================== EJE 3: GEOMETRÍA ====================
+      {
+        id: 'M1-GEO-01',
+        axis: 'geometria',
+        axisLabel: 'Geometría',
+        svg: 'geo01',
+        stem: 'Un taller fabrica estructuras metálicas con forma de letra Z (dos barras horizontales de $6\\text{ m}$ y una barra diagonal) inscritas en un rectángulo de $6\\text{ m}$ de ancho por $8\\text{ m}$ de alto. Si el taller dispone de $66\\text{ m}$ lineales de fierro, ¿cuántas letras Z completas puede fabricar?',
+        options: [
+          { key: 'A', text: '$2$' },
+          { key: 'B', text: '$3$' },
+          { key: 'C', text: '$4$' },
+          { key: 'D', text: '$5$' }
+        ],
+        correct: 'B',
+        distractors: {
+          A: {
+            skill: 'Teorema de Pitágoras',
+            diagnosis: 'Sumaste los catetos ($6 + 8 = 14$) para la diagonal en vez de aplicar Pitágoras.'
+          },
+          C: {
+            skill: 'Conteo completo de segmentos de la figura',
+            diagnosis: 'Olvidaste una de las dos barras horizontales de la Z ($6 + 10 = 16\\text{ m}$).'
+          },
+          D: {
+            skill: 'Inclusión de la diagonal en el perímetro lineal',
+            diagnosis: 'Ignoraste la barra diagonal y solo sumaste las horizontales ($6 + 6 = 12\\text{ m}$).'
+          }
+        },
+        step1: {
+          prompt: 'Calcula la diagonal $d = \\sqrt{6^2 + 8^2}$.',
+          options: [
+            { key: 'A', text: '$14\\text{ m}$' },
+            { key: 'B', text: '$10\\text{ m}$' },
+            { key: 'C', text: '$100\\text{ m}$' },
+            { key: 'D', text: '$12\\text{ m}$' }
+          ],
+          correct: 'B',
+          hint: '$\\sqrt{36 + 64} = \\sqrt{100} = 10\\text{ m}$ (trío pitagórico $6-8-10$).'
+        },
+        step2: {
+          prompt: '¿Cuántos metros usa una Z completa ($6 + 6 + 10$)?',
+          options: [
+            { key: 'A', text: '$16\\text{ m}$' },
+            { key: 'B', text: '$20\\text{ m}$' },
+            { key: 'C', text: '$22\\text{ m}$' },
+            { key: 'D', text: '$26\\text{ m}$' }
+          ],
+          correct: 'C',
+          hint: 'Dos barras de $6\\text{ m}$ más la diagonal de $10\\text{ m}$ suman $22\\text{ m}$.'
+        },
+        clone: {
+          prompt: 'Se fabrican letras N con dos barras verticales de $4\\text{ m}$, una diagonal y ancho $3\\text{ m}$. Con $52\\text{ m}$ de acero, ¿cuántas letras N completas se construyen?',
+          options: [
+            { key: 'A', text: '$3$' },
+            { key: 'B', text: '$4$' },
+            { key: 'C', text: '$5$' },
+            { key: 'D', text: '$6$' }
+          ],
+          correct: 'B',
+          explanation: 'La diagonal mide $\\sqrt{3^2 + 4^2} = 5\\text{ m}$. Cada N usa $4 + 4 + 5 = 13\\text{ m}$. Con $52\\text{ m}$ se hacen $52 : 13 = 4$ letras N.'
+        }
+      },
+      {
+        id: 'M1-GEO-02',
+        axis: 'geometria',
+        axisLabel: 'Geometría',
+        stem: 'En un mural se pintan dos círculos: el primero tiene un perímetro de $8\\pi\\text{ m}$ y el segundo tiene un perímetro de $6\\pi\\text{ m}$. ¿Cuál es la suma de las áreas de ambos círculos?',
+        options: [
+          { key: 'A', text: '$14\\pi\\text{ m}^2$' },
+          { key: 'B', text: '$25\\pi\\text{ m}^2$' },
+          { key: 'C', text: '$49\\pi\\text{ m}^2$' },
+          { key: 'D', text: '$100\\pi\\text{ m}^2$' }
+        ],
+        correct: 'B',
+        distractors: {
+          A: {
+            skill: 'Diferencia entre perímetro y área',
+            diagnosis: 'Sumaste los perímetros ($8\\pi + 6\\pi$) en vez de calcular y sumar las áreas.'
+          },
+          C: {
+            skill: 'Suma de áreas individuales',
+            diagnosis: 'Sumaste los radios antes de elevar al cuadrado: $(4 + 3)^2\\pi = 49\\pi$.'
+          },
+          D: {
+            skill: 'Relación entre diámetro y radio',
+            diagnosis: 'Usaste los diámetros ($8$ y $6$) como si fueran los radios: $(8^2 + 6^2)\\pi$.'
+          }
+        },
+        step1: {
+          prompt: 'Si $P = 2\\pi r = 8\\pi\\text{ m}$, ¿cuánto mide el radio $r$?',
+          options: [
+            { key: 'A', text: '$8\\text{ m}$' },
+            { key: 'B', text: '$4\\text{ m}$' },
+            { key: 'C', text: '$16\\text{ m}$' },
+            { key: 'D', text: '$2\\text{ m}$' }
+          ],
+          correct: 'B',
+          hint: 'Divide $8\\pi$ por $2\\pi$: el radio es la mitad del diámetro, o sea $4\\text{ m}$.'
+        },
+        step2: {
+          prompt: 'Si los radios son $4\\text{ m}$ y $3\\text{ m}$, ¿cuánto suman sus áreas ($\\pi r_1^2 + \\pi r_2^2$)?',
+          options: [
+            { key: 'A', text: '$7\\pi$' },
+            { key: 'B', text: '$25\\pi$' },
+            { key: 'C', text: '$49\\pi$' },
+            { key: 'D', text: '$14\\pi$' }
+          ],
+          correct: 'B',
+          hint: '$\\pi(4^2) + \\pi(3^2) = 16\\pi + 9\\pi = 25\\pi$.'
+        },
+        clone: {
+          prompt: 'Dos círculos tienen perímetros $10\\pi\\text{ m}$ y $4\\pi\\text{ m}$. ¿Cuál es la suma de sus áreas?',
+          options: [
+            { key: 'A', text: '$14\\pi\\text{ m}^2$' },
+            { key: 'B', text: '$29\\pi\\text{ m}^2$' },
+            { key: 'C', text: '$49\\pi\\text{ m}^2$' },
+            { key: 'D', text: '$116\\pi\\text{ m}^2$' }
+          ],
+          correct: 'B',
+          explanation: 'Los radios son $5\\text{ m}$ y $2\\text{ m}$. Sus áreas suman $25\\pi + 4\\pi = 29\\pi\\text{ m}^2$.'
+        }
+      },
+      {
+        id: 'M1-GEO-03',
+        axis: 'geometria',
+        axisLabel: 'Geometría',
+        stem: 'Un estanque con forma de paralelepípedo recto mide $5\\text{ m}$ de ancho, $10\\text{ m}$ de largo y $2\\text{ m}$ de profundidad. Contiene agua hasta una marca ubicada $40\\text{ cm}$ antes del borde superior. ¿Cuál es el volumen de agua en el estanque?',
+        options: [
+          { key: 'A', text: '$20\\text{ m}^3$' },
+          { key: 'B', text: '$80\\text{ m}^3$' },
+          { key: 'C', text: '$98\\text{ m}^3$' },
+          { key: 'D', text: '$100\\text{ m}^3$' }
+        ],
+        correct: 'B',
+        distractors: {
+          A: {
+            skill: 'Volumen ocupado vs. volumen vacío',
+            diagnosis: 'Calculaste el volumen del espacio vacío ($5 \\cdot 10 \\cdot 0,4 = 20\\text{ m}^3$) en vez del agua.'
+          },
+          C: {
+            skill: 'Conversión de centímetros a metros',
+            diagnosis: 'Convertiste $40\\text{ cm}$ como $0,04\\text{ m}$ en lugar de $0,4\\text{ m}$.'
+          },
+          D: {
+            skill: 'Altura efectiva del líquido',
+            diagnosis: 'Calculaste la capacidad total del estanque sin restar los $40\\text{ cm}$ vacíos.'
+          }
+        },
+        step1: {
+          prompt: '¿A cuántos metros equivalen $40\\text{ cm}$?',
+          options: [
+            { key: 'A', text: '$0,04\\text{ m}$' },
+            { key: 'B', text: '$0,4\\text{ m}$' },
+            { key: 'C', text: '$4\\text{ m}$' },
+            { key: 'D', text: '$0,004\\text{ m}$' }
+          ],
+          correct: 'B',
+          hint: 'Divide por $100$: $40 : 100 = 0,4\\text{ m}$.'
+        },
+        step2: {
+          prompt: 'Con base $50\\text{ m}^2$ y altura de agua $2 - 0,4 = 1,6\\text{ m}$, ¿cuál es el volumen?',
+          options: [
+            { key: 'A', text: '$80\\text{ m}^3$' },
+            { key: 'B', text: '$20\\text{ m}^3$' },
+            { key: 'C', text: '$98\\text{ m}^3$' },
+            { key: 'D', text: '$100\\text{ m}^3$' }
+          ],
+          correct: 'A',
+          hint: 'Multiplica área basal por altura: $50 \\cdot 1,6 = 80\\text{ m}^3$.'
+        },
+        clone: {
+          prompt: 'Una piscina mide $4\\text{ m} \\times 10\\text{ m} \\times 1,5\\text{ m}$ y tiene agua hasta $30\\text{ cm}$ debajo del borde. ¿Qué volumen de agua contiene?',
+          options: [
+            { key: 'A', text: '$12\\text{ m}^3$' },
+            { key: 'B', text: '$48\\text{ m}^3$' },
+            { key: 'C', text: '$58,8\\text{ m}^3$' },
+            { key: 'D', text: '$60\\text{ m}^3$' }
+          ],
+          correct: 'B',
+          explanation: '$30\\text{ cm} = 0,3\\text{ m}$, así que la altura del agua es $1,5 - 0,3 = 1,2\\text{ m}$. Volumen: $4 \\cdot 10 \\cdot 1,2 = 48\\text{ m}^3$.'
+        }
+      },
+      {
+        id: 'M1-GEO-04',
+        axis: 'geometria',
+        axisLabel: 'Geometría',
+        svg: 'geo04',
+        stem: 'Una estudiante de $1,5\\text{ m}$ de estatura proyecta una sombra de $2\\text{ m}$ cuando se ubica a $6\\text{ m}$ de distancia de un farol, de modo que el extremo de su sombra coincide con el extremo de la sombra del farol. ¿Cuál es la altura del farol?',
+        options: [
+          { key: 'A', text: '$4,5\\text{ m}$' },
+          { key: 'B', text: '$6,0\\text{ m}$' },
+          { key: 'C', text: '$7,5\\text{ m}$' },
+          { key: 'D', text: '$8,0\\text{ m}$' }
+        ],
+        correct: 'B',
+        distractors: {
+          A: {
+            skill: 'Base completa del triángulo grande (Tales)',
+            diagnosis: 'Usaste $6\\text{ m}$ como sombra total del farol sin sumar los $2\\text{ m}$ de sombra de la estudiante.'
+          },
+          C: {
+            skill: 'Proporcionalidad vs. suma directa',
+            diagnosis: 'Sumaste $6 + 1,5 = 7,5$ en vez de aplicar semejanza de triángulos.'
+          },
+          D: {
+            skill: 'Razón de semejanza correcta',
+            diagnosis: 'Invertiste la razón de semejanza entre las alturas y las sombras.'
+          }
+        },
+        step1: {
+          prompt: '¿Cuánto mide la sombra total desde la base del farol ($6\\text{ m} + 2\\text{ m}$)?',
+          options: [
+            { key: 'A', text: '$6\\text{ m}$' },
+            { key: 'B', text: '$4\\text{ m}$' },
+            { key: 'C', text: '$8\\text{ m}$' },
+            { key: 'D', text: '$12\\text{ m}$' }
+          ],
+          correct: 'C',
+          hint: 'La base del triángulo grande incluye la distancia al farol más la sombra: $6 + 2 = 8\\text{ m}$.'
+        },
+        step2: {
+          prompt: 'La sombra del farol ($8\\text{ m}$) es $4$ veces la de la estudiante ($2\\text{ m}$). Si ella mide $1,5\\text{ m}$, ¿cuánto mide el farol?',
+          options: [
+            { key: 'A', text: '$4,5\\text{ m}$' },
+            { key: 'B', text: '$6,0\\text{ m}$' },
+            { key: 'C', text: '$5,5\\text{ m}$' },
+            { key: 'D', text: '$3,0\\text{ m}$' }
+          ],
+          correct: 'B',
+          hint: 'Multiplica la estatura por $4$: $1,5 \\cdot 4 = 6,0\\text{ m}$.'
+        },
+        clone: {
+          prompt: 'Una persona de $1,8\\text{ m}$ proyecta una sombra de $3\\text{ m}$ estando a $9\\text{ m}$ de un edificio, coincidiendo extremos de sombra. ¿Altura del edificio?',
+          options: [
+            { key: 'A', text: '$5,4\\text{ m}$' },
+            { key: 'B', text: '$7,2\\text{ m}$' },
+            { key: 'C', text: '$10,8\\text{ m}$' },
+            { key: 'D', text: '$12,0\\text{ m}$' }
+          ],
+          correct: 'B',
+          explanation: 'Sombra total: $9 + 3 = 12\\text{ m}$ ($4$ veces $3\\text{ m}$). Altura del edificio: $1,8 \\cdot 4 = 7,2\\text{ m}$.'
+        }
+      },
+      {
+        id: 'M1-GEO-05',
+        axis: 'geometria',
+        axisLabel: 'Geometría',
+        stem: 'En un videojuego sobre un plano cartesiano, una nave parte en el punto $A(4, -2)$ y debe desplazarse en línea recta hasta una estación ubicada en $B(-1, 5)$. ¿Cuál es el vector de traslación $\\vec{v}$ que lleva la nave desde $A$ hasta $B$?',
+        options: [
+          { key: 'A', text: '$(5, -7)$' },
+          { key: 'B', text: '$(-5, 3)$' },
+          { key: 'C', text: '$(-5, 7)$' },
+          { key: 'D', text: '$(3, 3)$' }
+        ],
+        correct: 'C',
+        distractors: {
+          A: {
+            skill: 'Sentido del vector traslación (Destino - Origen)',
+            diagnosis: 'Calculaste $A - B$ en sentido opuesto; el vector de $A$ a $B$ siempre es $B - A$.'
+          },
+          B: {
+            skill: 'Resta de coordenada negativa',
+            diagnosis: 'Calculaste $5 - 2 = 3$ en vez de $5 - (-2) = 7$.'
+          },
+          D: {
+            skill: 'Fórmula de vector traslación',
+            diagnosis: 'Sumaste $A + B$ en vez de restar destino menos origen ($B - A$).'
+          }
+        },
+        step1: {
+          prompt: 'Para ir en $X$ desde $4$ hasta $-1$, ¿cuánto te desplazas?',
+          options: [
+            { key: 'A', text: '$+5$' },
+            { key: 'B', text: '$-5$' },
+            { key: 'C', text: '$+3$' },
+            { key: 'D', text: '$-3$' }
+          ],
+          correct: 'B',
+          hint: 'Destino menos origen: $-1 - 4 = -5$.'
+        },
+        step2: {
+          prompt: 'Para subir en $Y$ desde $-2$ hasta $5$, calcula $5 - (-2)$.',
+          options: [
+            { key: 'A', text: '$3$' },
+            { key: 'B', text: '$-7$' },
+            { key: 'C', text: '$7$' },
+            { key: 'D', text: '$-3$' }
+          ],
+          correct: 'C',
+          hint: 'Restar un negativo equivale a sumar: $5 - (-2) = 5 + 2 = 7$.'
+        },
+        clone: {
+          prompt: 'Un dron va de $P(3, -1)$ a $Q(-2, 4)$. ¿Cuál es el vector traslación?',
+          options: [
+            { key: 'A', text: '$(5, -5)$' },
+            { key: 'B', text: '$(-5, 3)$' },
+            { key: 'C', text: '$(-5, 5)$' },
+            { key: 'D', text: '$(1, 3)$' }
+          ],
+          correct: 'C',
+          explanation: '$Q - P = (-2 - 3,\\; 4 - (-1)) = (-5, 5)$.'
+        }
+      },
+
+      // ==================== EJE 4: PROBABILIDAD Y ESTADÍSTICA ====================
+      {
+        id: 'M1-PRO-01',
+        axis: 'probabilidad',
+        axisLabel: 'Probabilidad y Estadística',
+        stem: 'Un estudiante obtuvo las siguientes puntuaciones en cuatro controles de Matemática: $63$, $72$, $78$ y $x$. Si el promedio exacto de los cuatro controles fue $70$, ¿cuál es el valor de $x$?',
+        options: [
+          { key: 'A', text: '$67$' },
+          { key: 'B', text: '$69$' },
+          { key: 'C', text: '$70$' },
+          { key: 'D', text: '$71$' }
+        ],
+        correct: 'A',
+        distractors: {
+          B: {
+            skill: 'Compensación de desviaciones al promedio',
+            diagnosis: 'Restaste $1$ a $70$ ignorando que el excedente de $1$ punto se reparte en $3$ notas ($+3$).'
+          },
+          C: {
+            skill: 'Relación suma total y promedio',
+            diagnosis: 'Igualaste $x$ al promedio objetivo ($70$) sin considerar que las otras tres notas suman más de $210$.'
+          },
+          D: {
+            skill: 'Promedio parcial vs. dato faltante',
+            diagnosis: 'Respondiste el promedio de los $3$ datos dados ($71$) en vez de hallar $x$.'
+          }
+        },
+        step1: {
+          prompt: 'Si el promedio de $4$ controles es $70$, ¿cuánto deben sumar los $4$ en total?',
+          options: [
+            { key: 'A', text: '$70$' },
+            { key: 'B', text: '$210$' },
+            { key: 'C', text: '$280$' },
+            { key: 'D', text: '$140$' }
+          ],
+          correct: 'C',
+          hint: 'Multiplica el promedio por la cantidad de datos: $70 \\cdot 4 = 280$.'
+        },
+        step2: {
+          prompt: 'Los tres primeros suman $213$. ¿Cuánto falta para $280$?',
+          options: [
+            { key: 'A', text: '$67$' },
+            { key: 'B', text: '$70$' },
+            { key: 'C', text: '$71$' },
+            { key: 'D', text: '$63$' }
+          ],
+          correct: 'A',
+          hint: 'Resta: $280 - 213 = 67$.'
+        },
+        clone: {
+          prompt: 'Las cuatro notas son $55$, $65$, $75$ y $x$ con promedio $70$. ¿Cuál es el valor de $x$?',
+          options: [
+            { key: 'A', text: '$65$' },
+            { key: 'B', text: '$70$' },
+            { key: 'C', text: '$75$' },
+            { key: 'D', text: '$85$' }
+          ],
+          correct: 'D',
+          explanation: 'Deben sumar $70 \\cdot 4 = 280$. Las tres primeras suman $195$, así que $x = 280 - 195 = 85$.'
+        }
+      },
+      {
+        id: 'M1-PRO-02',
+        axis: 'probabilidad',
+        axisLabel: 'Probabilidad y Estadística',
+        stem: 'En una encuesta sobre horas de sueño, el $45\\%$ duerme menos de 6 horas, el $35\\%$ duerme entre 6 y 8 horas, y el resto duerme más de 8 horas. Si exactamente $16$ estudiantes duermen más de 8 horas, ¿cuántos estudiantes respondieron la encuesta en total?',
+        options: [
+          { key: 'A', text: '$20$' },
+          { key: 'B', text: '$32$' },
+          { key: 'C', text: '$80$' },
+          { key: 'D', text: '$320$' }
+        ],
+        correct: 'C',
+        distractors: {
+          A: {
+            skill: 'Porcentaje vs. frecuencia absoluta',
+            diagnosis: 'Confundiste el $20\\%$ restante con $20$ personas.'
+          },
+          B: {
+            skill: 'Factor de escala hacia el 100%',
+            diagnosis: 'Multiplicaste $16$ por $2$ en vez de multiplicar por $5$ (ya que $20\\%$ es la quinta parte).'
+          },
+          D: {
+            skill: 'Regla de tres con porcentajes',
+            diagnosis: 'Multiplicaste $16 \\cdot 20$ en vez de dividir $16$ por $0,20$.'
+          }
+        },
+        step1: {
+          prompt: 'Si las dos primeras categorías suman $80\\%$, ¿qué porcentaje es el resto?',
+          options: [
+            { key: 'A', text: '$10\\%$' },
+            { key: 'B', text: '$20\\%$' },
+            { key: 'C', text: '$30\\%$' },
+            { key: 'D', text: '$80\\%$' }
+          ],
+          correct: 'B',
+          hint: '$100\\% - 80\\% = 20\\%$.'
+        },
+        step2: {
+          prompt: 'El $20\\%$ cabe $5$ veces en $100\\%$. Si $20\\%$ son $16$ personas, ¿cuánto es el total?',
+          options: [
+            { key: 'A', text: '$32$' },
+            { key: 'B', text: '$80$' },
+            { key: 'C', text: '$160$' },
+            { key: 'D', text: '$320$' }
+          ],
+          correct: 'B',
+          hint: 'Multiplica $16 \\cdot 5 = 80$ personas.'
+        },
+        clone: {
+          prompt: 'En una encuesta, $50\\%$ usa micro, $25\\%$ camina y el resto ($12$ alumnos) usa bicicleta. ¿Cuántos fueron encuestados?',
+          options: [
+            { key: 'A', text: '$25$' },
+            { key: 'B', text: '$36$' },
+            { key: 'C', text: '$48$' },
+            { key: 'D', text: '$300$' }
+          ],
+          correct: 'C',
+          explanation: 'El resto es $25\\%$ (un cuarto del total). Como $25\\%$ son $12$, el total es $12 \\cdot 4 = 48$.'
+        }
+      },
+      {
+        id: 'M1-PRO-03',
+        axis: 'probabilidad',
+        axisLabel: 'Probabilidad y Estadística',
+        stem: 'Considera el siguiente grupo de datos: $14$, $8$, $16$, $14$ y $18$. ¿Cuál de las siguientes afirmaciones es verdadera?',
+        options: [
+          { key: 'A', text: 'El rango del grupo de datos es $4$.' },
+          { key: 'B', text: 'La mediana de los datos es $16$.' },
+          { key: 'C', text: 'La moda de los datos es $18$.' },
+          { key: 'D', text: 'El promedio de los datos es $14$.' }
+        ],
+        correct: 'D',
+        distractors: {
+          A: {
+            skill: 'Cálculo del rango (Máx - Mín)',
+            diagnosis: 'Restaste los extremos de la lista sin ordenar ($18 - 14$) en vez de restar máximo menos mínimo ($18 - 8$).'
+          },
+          B: {
+            skill: 'Ordenamiento previo para la mediana',
+            diagnosis: 'Tomaste el dato central sin ordenar la lista de menor a mayor.'
+          },
+          C: {
+            skill: 'Definición de moda vs. valor máximo',
+            diagnosis: 'Confundiste la moda (dato más repetido, $14$) con el valor máximo ($18$).'
+          }
+        },
+        step1: {
+          prompt: 'Ordena $14, 8, 16, 14, 18$. ¿Cuál es la mediana y el rango?',
+          options: [
+            { key: 'A', text: 'Mediana $16$, rango $4$' },
+            { key: 'B', text: 'Mediana $14$, rango $10$' },
+            { key: 'C', text: 'Mediana $14$, rango $4$' },
+            { key: 'D', text: 'Mediana $16$, rango $10$' }
+          ],
+          correct: 'B',
+          hint: 'Ordenados: $8, 14, 14, 16, 18$. El centro es $14$ y el rango es $18 - 8 = 10$.'
+        },
+        step2: {
+          prompt: 'Calcula el promedio de los $5$ datos (suman $70$).',
+          options: [
+            { key: 'A', text: '$12$' },
+            { key: 'B', text: '$14$' },
+            { key: 'C', text: '$15$' },
+            { key: 'D', text: '$16$' }
+          ],
+          correct: 'B',
+          hint: 'Divide la suma por la cantidad de datos: $70 : 5 = 14$.'
+        },
+        clone: {
+          prompt: 'Para los datos $10, 5, 20, 10$ y $15$, ¿qué afirmación es verdadera?',
+          options: [
+            { key: 'A', text: 'El rango es $5$.' },
+            { key: 'B', text: 'La mediana es $10$.' },
+            { key: 'C', text: 'La mediana es $20$.' },
+            { key: 'D', text: 'La moda es $20$.' }
+          ],
+          correct: 'B',
+          explanation: 'Ordenados: $5, 10, 10, 15, 20$. El dato central (mediana) es $10$.'
+        }
+      },
+      {
+        id: 'M1-PRO-04',
+        axis: 'probabilidad',
+        axisLabel: 'Probabilidad y Estadística',
+        stem: 'Una caja contiene $200$ lápices negros y $300$ lápices azules. Se sabe que el $5\\%$ de los lápices negros y el $10\\%$ de los lápices azules están fallados. Si se extrae un lápiz al azar de la caja, ¿cuál es la probabilidad de que esté fallado?',
+        options: [
+          { key: 'A', text: '$\\frac{15}{100}$' },
+          { key: 'B', text: '$\\frac{40}{100}$' },
+          { key: 'C', text: '$\\frac{40}{500}$' },
+          { key: 'D', text: '$\\frac{15}{500}$' }
+        ],
+        correct: 'C',
+        distractors: {
+          A: {
+            skill: 'Probabilidad ponderada por tamaño de grupo',
+            diagnosis: 'Sumaste los porcentajes ($5\\% + 10\\%$) ignorando que los grupos tienen distinto tamaño.'
+          },
+          B: {
+            skill: 'Espacio muestral total (Regla de Laplace)',
+            diagnosis: 'Dividiste los $40$ fallados por $100$ en vez de dividir por el total de $500$ lápices.'
+          },
+          D: {
+            skill: 'Cálculo de casos favorables desde porcentajes',
+            diagnosis: 'Usaste $5 + 10 = 15$ como numerador en vez de calcular cuántos lápices representan esos porcentajes.'
+          }
+        },
+        step1: {
+          prompt: 'Calcula $5\\%$ de $200$ más $10\\%$ de $300$. ¿Cuántos lápices fallados hay?',
+          options: [
+            { key: 'A', text: '$15$' },
+            { key: 'B', text: '$40$' },
+            { key: 'C', text: '$35$' },
+            { key: 'D', text: '$25$' }
+          ],
+          correct: 'B',
+          hint: '$5\\%$ de $200$ es $10$, y $10\\%$ de $300$ es $30$. Total: $10 + 30 = 40$.'
+        },
+        step2: {
+          prompt: 'Si hay $40$ fallados entre $500$ lápices totales, ¿cuál es la probabilidad?',
+          options: [
+            { key: 'A', text: '$\\frac{40}{100}$' },
+            { key: 'B', text: '$\\frac{40}{500}$' },
+            { key: 'C', text: '$\\frac{15}{500}$' },
+            { key: 'D', text: '$\\frac{40}{300}$' }
+          ],
+          correct: 'B',
+          hint: 'Casos favorables dividido por casos totales: $\\frac{40}{500}$.'
+        },
+        clone: {
+          prompt: 'Hay $100$ poleras blancas ($8\\%$ con falla) y $300$ negras ($4\\%$ con falla). ¿Probabilidad de sacar una con falla?',
+          options: [
+            { key: 'A', text: '$\\frac{12}{100}$' },
+            { key: 'B', text: '$\\frac{20}{100}$' },
+            { key: 'C', text: '$\\frac{20}{400}$' },
+            { key: 'D', text: '$\\frac{12}{400}$' }
+          ],
+          correct: 'C',
+          explanation: 'Falladas: $8$ blancas + $12$ negras = $20$. Total de poleras: $400$. Probabilidad: $\\frac{20}{400}$.'
+        }
+      },
+      {
+        id: 'M1-PRO-05',
+        axis: 'probabilidad',
+        axisLabel: 'Probabilidad y Estadística',
+        stem: 'En un juego de memorice hay $16$ tarjetas boca abajo formando $8$ pares de figuras distintas. Un jugador da vuelta una primera tarjeta y aparece una estrella. Si desconoce las demás figuras, ¿cuál es la probabilidad de encontrar la otra estrella al voltear una segunda tarjeta al azar?',
+        options: [
+          { key: 'A', text: '$\\frac{1}{16}$' },
+          { key: 'B', text: '$\\frac{1}{15}$' },
+          { key: 'C', text: '$\\frac{2}{16}$' },
+          { key: 'D', text: '$\\frac{2}{15}$' }
+        ],
+        correct: 'B',
+        distractors: {
+          A: {
+            skill: 'Probabilidad sin reposición (espacio muestral)',
+            diagnosis: 'No descontaste la tarjeta ya volteada del total de tarjetas disponibles.'
+          },
+          C: {
+            skill: 'Probabilidad condicional tras un evento',
+            diagnosis: 'Calculaste la probabilidad inicial ($\\frac{2}{16}$) ignorando que ya salió una estrella.'
+          },
+          D: {
+            skill: 'Actualización de casos favorables',
+            diagnosis: 'Dejaste $2$ en el numerador en vez de $1$, olvidando que una estrella ya está boca arriba.'
+          }
+        },
+        step1: {
+          prompt: 'Tras voltear $1$ tarjeta de $16$, ¿cuántas quedan boca abajo?',
+          options: [
+            { key: 'A', text: '$16$' },
+            { key: 'B', text: '$15$' },
+            { key: 'C', text: '$14$' },
+            { key: 'D', text: '$8$' }
+          ],
+          correct: 'B',
+          hint: 'Quedan $16 - 1 = 15$ tarjetas boca abajo.'
+        },
+        step2: {
+          prompt: 'De esas $15$, ¿cuántas tienen la otra estrella?',
+          options: [
+            { key: 'A', text: '$2$' },
+            { key: 'B', text: '$1$' },
+            { key: 'C', text: '$8$' },
+            { key: 'D', text: '$0$' }
+          ],
+          correct: 'B',
+          hint: 'Como son pares y ya viste una estrella, solo queda $1$ estrella oculta.'
+        },
+        clone: {
+          prompt: 'Un memorice tiene $24$ tarjetas ($12$ pares). Volteas un sol. ¿Probabilidad de sacar el otro sol al azar?',
+          options: [
+            { key: 'A', text: '$\\frac{1}{24}$' },
+            { key: 'B', text: '$\\frac{1}{23}$' },
+            { key: 'C', text: '$\\frac{2}{24}$' },
+            { key: 'D', text: '$\\frac{2}{23}$' }
+          ],
+          correct: 'B',
+          explanation: 'Quedan $23$ tarjetas boca abajo y solo $1$ tiene el otro sol: probabilidad $\\frac{1}{23}$.'
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 2. DIAGRAMAS SVG LIMPIOS PARA GEOMETRÍA
+    // =========================================================================
+    function getDiagramSVG(key) {
+      if (key === 'geo01') {
+        return `
+          <div class="my-4 bg-slate-50 border border-slate-200 rounded-2xl p-4 flex justify-center">
+            <svg viewBox="0 0 260 200" class="w-full max-w-[260px] h-auto" aria-label="Diagrama letra Z inscrita en rectángulo de 6m por 8m">
+              <!-- Rectángulo guía punteado -->
+              <rect x="65" y="26" width="120" height="144" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 4" rx="2" />
+              <!-- Letra Z metálica -->
+              <line x1="65" y1="26" x2="185" y2="26" stroke="#4f46e5" stroke-width="6" stroke-linecap="round" />
+              <line x1="185" y1="26" x2="65" y2="170" stroke="#4f46e5" stroke-width="6" stroke-linecap="round" />
+              <line x1="65" y1="170" x2="185" y2="170" stroke="#4f46e5" stroke-width="6" stroke-linecap="round" />
+              <!-- Ángulo recto indicador -->
+              <polyline points="173,170 173,158 185,158" fill="none" stroke="#94a3b8" stroke-width="1.5" />
+              <!-- Cotas -->
+              <text x="125" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">6 m</text>
+              <text x="125" y="191" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">6 m</text>
+              <text x="206" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">8 m</text>
+              <text x="115" y="95" text-anchor="middle" font-size="12" font-weight="700" fill="#4f46e5" transform="rotate(-50 115 95)">d = ?</text>
+            </svg>
+          </div>
+        `;
+      }
+      if (key === 'geo04') {
+        return `
+          <div class="my-4 bg-slate-50 border border-slate-200 rounded-2xl p-4 flex justify-center">
+            <svg viewBox="0 0 320 185" class="w-full max-w-[320px] h-auto" aria-label="Diagrama de Tales: farol, estudiante de 1,5m, sombra de 2m y distancia 6m">
+              <!-- Suelo -->
+              <line x1="20" y1="145" x2="300" y2="145" stroke="#64748b" stroke-width="2.5" stroke-linecap="round" />
+              <!-- Rayo de luz -->
+              <line x1="48" y1="25" x2="278" y2="145" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 4" />
+              <!-- Farol -->
+              <line x1="48" y1="25" x2="48" y2="145" stroke="#334155" stroke-width="5" stroke-linecap="round" />
+              <circle cx="48" cy="23" r="6" fill="#f59e0b" />
+              <!-- Estudiante -->
+              <line x1="220" y1="115" x2="220" y2="145" stroke="#4f46e5" stroke-width="4.5" stroke-linecap="round" />
+              <circle cx="220" cy="110" r="4.5" fill="#4f46e5" />
+              <!-- Etiquetas alturas -->
+              <text x="26" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">h = ?</text>
+              <text x="195" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="#4f46e5">1,5 m</text>
+              <!-- Llaves de distancia en el suelo -->
+              <line x1="48" y1="158" x2="218" y2="158" stroke="#0f766e" stroke-width="2" />
+              <line x1="48" y1="153" x2="48" y2="163" stroke="#0f766e" stroke-width="2" />
+              <line x1="218" y1="153" x2="218" y2="163" stroke="#0f766e" stroke-width="2" />
+              <text x="133" y="175" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">6 m</text>
+
+              <line x1="222" y1="158" x2="278" y2="158" stroke="#4f46e5" stroke-width="2" />
+              <line x1="222" y1="153" x2="222" y2="163" stroke="#4f46e5" stroke-width="2" />
+              <line x1="278" y1="153" x2="278" y2="163" stroke="#4f46e5" stroke-width="2" />
+              <text x="250" y="175" text-anchor="middle" font-size="12" font-weight="700" fill="#4f46e5">2 m</text>
+            </svg>
+          </div>
+        `;
+      }
+      return '';
+    }
+
+    // =========================================================================
+    // 3. ESTADO GLOBAL Y PERSISTENCIA (localStorage)
+    // =========================================================================
+    const STORAGE_KEY = 'paes_escalera_m1_v1';
+
+    let progress = loadProgress();
+
+    // Estado de navegación y sesión activa
+    let state = {
+      view: 'lobby', // 'lobby' | 'session' | 'dashboard'
+      sessionTitle: '',
+      queue: [], // array de IDs de preguntas
+      currentIndex: 0,
+      phase: 'mother', // 'mother' | 'mother_correct' | 'ladder_step1' | 'ladder_step2' | 'ladder_clone' | 'ladder_done'
+      selectedKey: null,
+      activeDiagnostic: null, // { skill, diagnosis, chosenKey }
+      stepHintVisible: false,
+      wrongKeysThisStep: [],
+      cloneResult: null // 'passed' | 'failed'
+    };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return {};
+        return JSON.parse(raw);
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      } catch (e) {
+        // Fallback silencioso si localStorage no está disponible
+      }
+    }
+
+    function getQuestionById(id) {
+      return QUESTIONS.find(q => q.id === id);
+    }
+
+    // =========================================================================
+    // 4. UTILIDADES DE RENDERIZADO KATEX
+    // =========================================================================
+    function renderMath() {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.getElementById('app'), {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // =========================================================================
+    // 5. CÁLCULO DE MÉTRICAS Y PUNTAJE ESTIMADO M1
+    // =========================================================================
+    function computeStats() {
+      const total = QUESTIONS.length;
+      let mastered = 0;
+      let recovered = 0;
+      let needsWork = 0;
+      let answered = 0;
+
+      const byAxis = {};
+      AXES.forEach(a => {
+        byAxis[a.id] = { total: 0, mastered: 0, recovered: 0, needsWork: 0, answered: 0 };
+      });
+
+      QUESTIONS.forEach(q => {
+        byAxis[q.axis].total++;
+        const rec = progress[q.id];
+        if (rec) {
+          answered++;
+          byAxis[q.axis].answered++;
+          if (rec.status === 'mastered') {
+            mastered++;
+            byAxis[q.axis].mastered++;
+          } else if (rec.status === 'recovered') {
+            recovered++;
+            byAxis[q.axis].recovered++;
+          } else if (rec.status === 'needs_work') {
+            needsWork++;
+            byAxis[q.axis].needsWork++;
+          }
+        }
+      });
+
+      // Puntaje referencial PAES M1 (100 a 1000):
+      // Dominada a la primera vale 1.0, Recuperada con escalera vale 0.75, Reforzar vale 0.15
+      let weightedPoints = 0;
+      if (answered > 0) {
+        weightedPoints = (mastered * 1.0 + recovered * 0.75 + needsWork * 0.15) / answered;
+      }
+      const estimatedScore = answered === 0 ? null : Math.round(100 + weightedPoints * 900);
+
+      return { total, mastered, recovered, needsWork, answered, byAxis, estimatedScore };
+    }
+
+    // =========================================================================
+    // 6. ACCIONES DE SESIÓN Y NAVEGACIÓN
+    // =========================================================================
+    function startAxisSession(axisId) {
+      const axis = AXES.find(a => a.id === axisId);
+      const ids = QUESTIONS.filter(q => q.axis === axisId).map(q => q.id);
+      launchSession(`Eje: ${axis.name}`, ids);
+    }
+
+    function startMixedDiagnostic() {
+      // 2 preguntas por cada uno de los 4 ejes (8 preguntas)
+      const ids = [];
+      AXES.forEach(axis => {
+        const axisQs = QUESTIONS.filter(q => q.axis === axis.id);
+        // Priorizar no respondidas si hay, sino las primeras 2
+        const sorted = [...axisQs].sort((a, b) => {
+          const aDone = progress[a.id] ? 1 : 0;
+          const bDone = progress[b.id] ? 1 : 0;
+          return aDone - bDone;
+        });
+        ids.push(sorted[0].id, sorted[1].id);
+      });
+      launchSession('Simulacro Diagnóstico Mixto (8 preguntas)', ids);
+    }
+
+    function startRetryPendingSession() {
+      const pendingIds = QUESTIONS
+        .filter(q => progress[q.id] && progress[q.id].status === 'needs_work')
+        .map(q => q.id);
+      if (pendingIds.length === 0) return;
+      launchSession('Refuerzo de Brechas Pendientes', pendingIds);
+    }
+
+    function launchSession(title, ids) {
+      state = {
+        view: 'session',
+        sessionTitle: title,
+        queue: ids,
+        currentIndex: 0,
+        phase: 'mother',
+        selectedKey: null,
+        activeDiagnostic: null,
+        stepHintVisible: false,
+        wrongKeysThisStep: [],
+        cloneResult: null
+      };
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goToLobby() {
+      state.view = 'lobby';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goToDashboard() {
+      state.view = 'dashboard';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function nextQuestion() {
+      if (state.currentIndex + 1 < state.queue.length) {
+        state.currentIndex++;
+        state.phase = 'mother';
+        state.selectedKey = null;
+        state.activeDiagnostic = null;
+        state.stepHintVisible = false;
+        state.wrongKeysThisStep = [];
+        state.cloneResult = null;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        goToDashboard();
+      }
+    }
+
+    // Manejador de respuesta en Pregunta Madre
+    function handleMotherAnswer(key) {
+      const q = getQuestionById(state.queue[state.currentIndex]);
+      state.selectedKey = key;
+
+      if (key === q.correct) {
+        // Acierto a la primera
+        progress[q.id] = {
+          status: 'mastered',
+          skill: null,
+          diagnosis: null,
+          firstTryCorrect: true,
+          updatedAt: Date.now()
+        };
+        saveProgress();
+        state.phase = 'mother_correct';
+      } else {
+        // Error: activar diagnóstico exacto + Escalera Cognitiva
+        const diag = q.distractors[key] || {
+          skill: 'Razonamiento procedimental',
+          diagnosis: 'Revisemos este ejercicio paso a paso para afirmar el concepto.'
+        };
+        state.activeDiagnostic = {
+          chosenKey: key,
+          skill: diag.skill,
+          diagnosis: diag.diagnosis
+        };
+        // Registrar temporalmente como en refuerzo por si sale a mitad de camino
+        progress[q.id] = {
+          status: 'needs_work',
+          skill: diag.skill,
+          diagnosis: diag.diagnosis,
+          firstTryCorrect: false,
+          updatedAt: Date.now()
+        };
+        saveProgress();
+
+        state.phase = 'ladder_step1';
+        state.stepHintVisible = false;
+        state.wrongKeysThisStep = [];
+      }
+      render();
+    }
+
+    // Manejador de respuesta en Peldaño 1 y Peldaño 2
+    function handleStepAnswer(stepNum, key) {
+      const q = getQuestionById(state.queue[state.currentIndex]);
+      const stepObj = stepNum === 1 ? q.step1 : q.step2;
+
+      if (key === stepObj.correct) {
+        // Avanzar al siguiente peldaño
+        state.stepHintVisible = false;
+        state.wrongKeysThisStep = [];
+        state.phase = stepNum === 1 ? 'ladder_step2' : 'ladder_clone';
+        render();
+      } else {
+        // Mostrar pista rápida de 1 línea y permitir reintentar
+        if (!state.wrongKeysThisStep.includes(key)) {
+          state.wrongKeysThisStep.push(key);
+        }
+        state.stepHintVisible = true;
+        render();
+      }
+    }
+
+    // Manejador de respuesta en Clon Isomórfico
+    function handleCloneAnswer(key) {
+      const q = getQuestionById(state.queue[state.currentIndex]);
+      state.selectedKey = key;
+
+      if (key === q.clone.correct) {
+        state.cloneResult = 'passed';
+        progress[q.id] = {
+          status: 'recovered',
+          skill: state.activeDiagnostic.skill,
+          diagnosis: state.activeDiagnostic.diagnosis,
+          firstTryCorrect: false,
+          updatedAt: Date.now()
+        };
+      } else {
+        state.cloneResult = 'failed';
+        progress[q.id] = {
+          status: 'needs_work',
+          skill: state.activeDiagnostic.skill,
+          diagnosis: state.activeDiagnostic.diagnosis,
+          firstTryCorrect: false,
+          updatedAt: Date.now()
+        };
+      }
+      saveProgress();
+      state.phase = 'ladder_done';
+      render();
+    }
+
+    // =========================================================================
+    // 7. VISTAS DE LA APLICACIÓN
+    // =========================================================================
+
+    // --- VISTA 1: LOBBY ---
+    function renderLobby() {
+      const stats = computeStats();
+      const globalPct = Math.round(((stats.mastered + stats.recovered) / stats.total) * 100);
+
+      const axisColorMap = {
+        indigo: { bg: 'bg-indigo-50', border: 'border-indigo-200', text: 'text-indigo-700', bar: 'bg-indigo-600' },
+        violet: { bg: 'bg-violet-50', border: 'border-violet-200', text: 'text-violet-700', bar: 'bg-violet-600' },
+        emerald: { bg: 'bg-emerald-50', border: 'border-emerald-200', text: 'text-emerald-700', bar: 'bg-emerald-600' },
+        amber: { bg: 'bg-amber-50', border: 'border-amber-200', text: 'text-amber-700', bar: 'bg-amber-500' }
+      };
+
+      const axisCardsHTML = AXES.map(axis => {
+        const aStat = stats.byAxis[axis.id];
+        const doneCount = aStat.mastered + aStat.recovered;
+        const pct = Math.round((doneCount / aStat.total) * 100);
+        const c = axisColorMap[axis.color];
+
+        return `
+          <button onclick="startAxisSession('${axis.id}')" class="option-btn text-left bg-white rounded-2xl p-5 border border-slate-200/90 shadow-card hover:border-indigo-300 hover:shadow-soft transition flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl ${c.bg} border ${c.border} flex items-center justify-center text-xl shrink-0">
+                  ${axis.icon}
+                </div>
+                <div>
+                  <h3 class="font-bold text-slate-900 text-base leading-snug">${axis.name}</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">${axis.desc}</p>
+                </div>
+              </div>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${c.bg} ${c.text} shrink-0">${aStat.total} preg.</span>
+            </div>
+
+            <div class="w-full">
+              <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+                <span class="text-slate-500">Dominadas / Recuperadas</span>
+                <span class="text-slate-800">${doneCount} / ${aStat.total}</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full ${c.bar} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-6 animate-fade-up">
+          <!-- Hero + Progreso Global -->
+          <section class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-soft">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+              <div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold mb-2">
+                  ✨ Piloto Adaptativo PAES M1
+                </span>
+                <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Entrena sin miedo a equivocarte</h1>
+                <p class="text-sm text-slate-600 mt-1">Si fallas una pregunta, nuestra <strong>Escalera Cognitiva</strong> detecta tu brecha exacta y te guía paso a paso hasta dominarla.</p>
+              </div>
+            </div>
+
+            <!-- Barra de Progreso Global -->
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70">
+              <div class="flex items-center justify-between text-xs sm:text-sm font-bold mb-2">
+                <span class="text-slate-700">Progreso Global (20 Preguntas M1)</span>
+                <span class="text-indigo-600">${stats.mastered + stats.recovered} / ${stats.total} (${globalPct}%)</span>
+              </div>
+              <div class="w-full h-3 bg-slate-200/80 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-indigo-600 to-emerald-500 rounded-full transition-all duration-500" style="width: ${globalPct}%"></div>
+              </div>
+              <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                <div class="flex items-center gap-3">
+                  <span>✅ Dominadas: <strong class="text-slate-800">${stats.mastered}</strong></span>
+                  <span>🪜 Recuperadas: <strong class="text-emerald-700">${stats.recovered}</strong></span>
+                  <span>🎯 Reforzar: <strong class="text-amber-700">${stats.needsWork}</strong></span>
+                </div>
+                <button onclick="goToDashboard()" class="font-bold text-indigo-600 hover:text-indigo-800 underline underline-offset-2">
+                  Ver Mi Mapa de Brechas →
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Simulacro Diagnóstico Mixto -->
+          <section>
+            <button onclick="startMixedDiagnostic()" class="option-btn w-full text-left bg-gradient-to-br from-indigo-600 to-indigo-700 text-white rounded-3xl p-6 shadow-soft hover:from-indigo-700 hover:to-indigo-800 transition flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-indigo-100 text-xs font-bold mb-2">
+                  ⚡ Recomendado para empezar
+                </div>
+                <h2 class="text-xl font-extrabold tracking-tight">Simulacro Diagnóstico Mixto</h2>
+                <p class="text-indigo-100 text-sm mt-1">8 preguntas seleccionadas (2 por cada eje) para radiografiar tu nivel actual en minutos.</p>
+              </div>
+              <div class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white text-indigo-700 font-extrabold text-sm shadow-sm shrink-0">
+                <span>Iniciar Simulacro</span>
+                <span>→</span>
+              </div>
+            </button>
+          </section>
+
+          <!-- Práctica por Eje -->
+          <section>
+            <div class="flex items-center justify-between mb-3 px-1">
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Práctica por Eje Temático</h2>
+              <span class="text-xs font-semibold text-slate-500">4 ejes · 5 preguntas c/u</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              ${axisCardsHTML}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // --- VISTA 2: SESIÓN (MOTOR DE ESCALERA COGNITIVA) ---
+    function renderSession() {
+      const q = getQuestionById(state.queue[state.currentIndex]);
+      const progressPct = Math.round(((state.currentIndex) / state.queue.length) * 100);
+      const isLast = state.currentIndex + 1 === state.queue.length;
+
+      let bodyHTML = '';
+
+      // PASO A: PREGUNTA MADRE
+      if (state.phase === 'mother') {
+        const optionsHTML = q.options.map(opt => `
+          <button onclick="handleMotherAnswer('${opt.key}')" class="option-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 flex items-center gap-3.5 transition">
+            <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0">${opt.key}</span>
+            <span class="text-sm sm:text-base font-medium text-slate-800 leading-snug">${opt.text}</span>
+          </button>
+        `).join('');
+
+        bodyHTML = `
+          <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/90 shadow-soft animate-fade-up">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-mono text-xs font-bold">${q.id}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold">${q.axisLabel}</span>
+              </div>
+              <span class="text-xs font-bold text-slate-400">Pregunta ${state.currentIndex + 1} de ${state.queue.length}</span>
+            </div>
+
+            <div class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed mb-4">
+              ${q.stem}
+            </div>
+
+            ${q.svg ? getDiagramSVG(q.svg) : ''}
+
+            <div class="space-y-3 mt-5">
+              ${optionsHTML}
+            </div>
+          </div>
+        `;
+      }
+
+      // ACIERTO A LA PRIMERA
+      else if (state.phase === 'mother_correct') {
+        const correctOpt = q.options.find(o => o.key === q.correct);
+        bodyHTML = `
+          <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-emerald-200 shadow-soft text-center animate-pop">
+            <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-4">
+              🎯
+            </div>
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold uppercase tracking-wide mb-2">
+              ¡Seco/a! Dominada a la primera
+            </span>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-2">Respuesta correcta: ${correctOpt.key}</h2>
+            <p class="text-base font-semibold text-slate-700 bg-slate-50 inline-block px-4 py-2 rounded-xl border border-slate-200 mb-6">
+              ${correctOpt.text}
+            </p>
+            <div>
+              <button onclick="nextQuestion()" class="option-btn w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base shadow-sm transition">
+                ${isLast ? 'Ver Mi Mapa de Brechas →' : 'Siguiente Pregunta →'}
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // ESCALERA DE RECUPERACIÓN (PELDAÑO 1, PELDAÑO 2, CLON ISOMÓRFICO)
+      else if (state.phase === 'ladder_step1' || state.phase === 'ladder_step2' || state.phase === 'ladder_clone') {
+        const stepIdx = state.phase === 'ladder_step1' ? 1 : (state.phase === 'ladder_step2' ? 2 : 3);
+
+        const stepperHTML = `
+          <div class="flex items-center justify-between gap-2 mb-5">
+            ${[
+              { n: 1, label: 'Peldaño 1' },
+              { n: 2, label: 'Peldaño 2' },
+              { n: 3, label: 'Clon PAES' }
+            ].map(s => {
+              const isDone = stepIdx > s.n;
+              const isActive = stepIdx === s.n;
+              const pillClass = isDone
+                ? 'bg-emerald-100 text-emerald-700 border-emerald-200'
+                : (isActive ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-slate-100 text-slate-400 border-slate-200');
+              return `
+                <div class="flex-1 text-center py-2 px-2 rounded-xl border text-xs font-bold transition ${pillClass}">
+                  ${isDone ? '✓ ' : ''}${s.label}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        // Tarjeta breve de diagnóstico exacto
+        const diagnosticCard = `
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-5 animate-fade-up">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-xl bg-amber-200/80 text-amber-800 flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">
+                🪜
+              </div>
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wide text-amber-800">
+                  Escalera Activada · ${state.activeDiagnostic.skill}
+                </div>
+                <p class="text-sm text-amber-950 font-medium mt-0.5 leading-snug">
+                  ${state.activeDiagnostic.diagnosis}
+                </p>
+              </div>
+            </div>
+          </div>
+        `;
+
+        let cardTitle = '';
+        let promptText = '';
+        let optionsList = [];
+        let hintHTML = '';
+        let clickFn = '';
+
+        if (stepIdx === 1) {
+          cardTitle = 'Peldaño 1 · Micro-paso base';
+          promptText = q.step1.prompt;
+          optionsList = q.step1.options;
+          clickFn = 'handleStepAnswer(1, ';
+          if (state.stepHintVisible) {
+            hintHTML = `
+              <div class="mt-4 p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs sm:text-sm text-indigo-900 font-medium animate-fade-up">
+                💡 <strong>Pista rápida:</strong> ${q.step1.hint}
+              </div>
+            `;
+          }
+        } else if (stepIdx === 2) {
+          cardTitle = 'Peldaño 2 · Puente al ejercicio';
+          promptText = q.step2.prompt;
+          optionsList = q.step2.options;
+          clickFn = 'handleStepAnswer(2, ';
+          if (state.stepHintVisible) {
+            hintHTML = `
+              <div class="mt-4 p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs sm:text-sm text-indigo-900 font-medium animate-fade-up">
+                💡 <strong>Pista rápida:</strong> ${q.step2.hint}
+              </div>
+            `;
+          }
+        } else {
+          cardTitle = 'Validación · Clon Isomórfico PAES';
+          promptText = q.clone.prompt;
+          optionsList = q.clone.options;
+          clickFn = 'handleCloneAnswer(';
+        }
+
+        const stepOptionsHTML = optionsList.map(opt => {
+          const isWrongBefore = stepIdx < 3 && state.wrongKeysThisStep.includes(opt.key);
+          const btnStyle = isWrongBefore
+            ? 'border-rose-200 bg-rose-50/70 text-rose-400 cursor-not-allowed opacity-70'
+            : 'border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800';
+          return `
+            <button ${isWrongBefore ? 'disabled' : ''} onclick="${clickFn}'${opt.key}')" class="option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 ${btnStyle} flex items-center gap-3 transition">
+              <span class="w-8 h-8 rounded-xl ${isWrongBefore ? 'bg-rose-100 text-rose-500' : 'bg-slate-100 text-slate-700'} font-extrabold text-xs sm:text-sm flex items-center justify-center shrink-0">${opt.key}</span>
+              <span class="text-sm sm:text-base font-medium leading-snug">${opt.text}</span>
+            </button>
+          `;
+        }).join('');
+
+        bodyHTML = `
+          <div class="animate-fade-up">
+            ${diagnosticCard}
+            <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/90 shadow-soft">
+              ${stepperHTML}
+              <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 mb-2">${cardTitle}</div>
+              <div class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed mb-5">
+                ${promptText}
+              </div>
+              <div class="space-y-2.5">
+                ${stepOptionsHTML}
+              </div>
+              ${hintHTML}
+            </div>
+          </div>
+        `;
+      }
+
+      // RESULTADO FINAL DE LA ESCALERA (CLON APROBADO O PENDIENTE)
+      else if (state.phase === 'ladder_done') {
+        const passed = state.cloneResult === 'passed';
+        const correctCloneOpt = q.clone.options.find(o => o.key === q.clone.correct);
+
+        if (passed) {
+          bodyHTML = `
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-emerald-300 shadow-soft text-center animate-pop">
+              <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-4">
+                🏆
+              </div>
+              <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold uppercase tracking-wide mb-2">
+                ¡Brecha Superada!
+              </span>
+              <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-2">Transferencia lograda</h2>
+              <p class="text-sm text-slate-600 max-w-md mx-auto mb-5">
+                Superaste el clon PAES sin problemas. Marcamos <strong>${state.activeDiagnostic.skill}</strong> como <strong>Recuperada</strong> en tu mapa.
+              </p>
+              <button onclick="nextQuestion()" class="option-btn w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base shadow-sm transition">
+                ${isLast ? 'Ver Mi Mapa de Brechas →' : 'Siguiente Pregunta →'}
+              </button>
+            </div>
+          `;
+        } else {
+          bodyHTML = `
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-amber-300 shadow-soft animate-pop">
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl shrink-0">
+                  📌
+                </div>
+                <div>
+                  <span class="text-xs font-extrabold uppercase tracking-wide text-amber-700">Anotada para Reforzar</span>
+                  <h2 class="text-lg sm:text-xl font-black text-slate-900">La respuesta correcta del clon era ${correctCloneOpt.key} (${correctCloneOpt.text})</h2>
+                </div>
+              </div>
+              <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 text-sm text-slate-700 leading-relaxed mb-6">
+                <strong>Explicación breve:</strong> ${q.clone.explanation}
+              </div>
+              <p class="text-xs text-slate-500 mb-5">
+                Tranqui: dejamos <strong>${state.activeDiagnostic.skill}</strong> guardada en tu Mapa de Brechas para que puedas re-practicarla cuando quieras.
+              </p>
+              <button onclick="nextQuestion()" class="option-btn w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm sm:text-base shadow-sm transition">
+                ${isLast ? 'Ver Mi Mapa de Brechas →' : 'Continuar →'}
+              </button>
+            </div>
+          `;
+        }
+      }
+
+      return `
+        <div class="space-y-4">
+          <!-- Cabecera de Sesión -->
+          <div class="flex items-center justify-between gap-3">
+            <button onclick="goToLobby()" class="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-slate-500 hover:text-slate-800 transition">
+              <span>←</span>
+              <span>Volver al Lobby</span>
+            </button>
+            <span class="text-xs font-bold text-slate-500 truncate">${state.sessionTitle}</span>
+          </div>
+
+          <!-- Barra de Progreso de Sesión -->
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: ${progressPct}%"></div>
+          </div>
+
+          ${bodyHTML}
+        </div>
+      `;
+    }
+
+    // --- VISTA 3: MAPA DE DIAGNÓSTICO DE MICRO-HABILIDADES ---
+    function renderDashboard() {
+      const stats = computeStats();
+
+      // Brechas detectadas (todas las preguntas donde se activó la escalera)
+      const gaps = QUESTIONS
+        .filter(q => progress[q.id] && progress[q.id].skill)
+        .map(q => ({
+          id: q.id,
+          axisLabel: q.axisLabel,
+          status: progress[q.id].status,
+          skill: progress[q.id].skill,
+          diagnosis: progress[q.id].diagnosis
+        }));
+
+      const pendingCount = gaps.filter(g => g.status === 'needs_work').length;
+
+      const axisBarsHTML = AXES.map(axis => {
+        const a = stats.byAxis[axis.id];
+        const okCount = a.mastered + a.recovered;
+        const pct = a.answered === 0 ? 0 : Math.round((okCount / a.answered) * 100);
+        const totalPct = Math.round((okCount / a.total) * 100);
+
+        return `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <span class="font-bold text-slate-800">${axis.icon} ${axis.name}</span>
+              <span class="font-semibold text-slate-600">
+                ${a.answered === 0 ? 'Sin intentos' : `${okCount}/${a.answered} logradas (${pct}%)`}
+              </span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-indigo-600 rounded-full transition-all duration-500" style="width: ${totalPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const gapsHTML = gaps.length === 0
+        ? `
+          <div class="text-center py-8 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+            <div class="text-2xl mb-2">🧭</div>
+            <p class="text-sm font-semibold text-slate-700">Aún no se han registrado brechas.</p>
+            <p class="text-xs text-slate-500 mt-1">Cuando falles una pregunta, la Escalera Cognitiva registrará aquí la micro-habilidad exacta y si lograste superarla.</p>
+          </div>
+        `
+        : gaps.map(g => {
+            const isRecovered = g.status === 'recovered';
+            return `
+              <div class="p-4 rounded-2xl border ${isRecovered ? 'bg-emerald-50/60 border-emerald-200' : 'bg-amber-50/70 border-amber-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700">${g.id}</span>
+                    <span class="text-xs font-semibold text-slate-500">${g.axisLabel}</span>
+                  </div>
+                  <div class="font-bold text-sm text-slate-900">${g.skill}</div>
+                  <p class="text-xs text-slate-600 mt-0.5">${g.diagnosis}</p>
+                </div>
+                <span class="self-start sm:self-center shrink-0 px-3 py-1 rounded-full text-xs font-extrabold ${isRecovered ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-200/80 text-amber-900'}">
+                  ${isRecovered ? '✓ Recuperada' : '🎯 Reforzar'}
+                </span>
+              </div>
+            `;
+          }).join('');
+
+      return `
+        <div class="space-y-6 animate-fade-up">
+          <div class="flex items-center justify-between">
+            <button onclick="goToLobby()" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-600 hover:text-indigo-700 transition">
+              <span>←</span>
+              <span>Volver al Lobby</span>
+            </button>
+            <button onclick="openResetModal()" class="text-xs font-bold text-rose-600 hover:text-rose-800 px-3 py-1.5 rounded-xl hover:bg-rose-50 transition">
+              Reiniciar progreso
+            </button>
+          </div>
+
+          <!-- Puntaje Estimado M1 -->
+          <section class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-soft">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Mapa de Diagnóstico M1</span>
+                <h1 class="text-2xl font-black text-slate-900 mt-1">Tu Radiografía de Micro-Habilidades</h1>
+                <p class="text-sm text-slate-500 mt-1">Basado en ${stats.answered} de ${stats.total} preguntas respondidas hasta ahora.</p>
+              </div>
+              <div class="bg-indigo-50 border border-indigo-200 rounded-2xl px-6 py-4 text-center shrink-0">
+                <div class="text-[11px] font-bold uppercase tracking-wide text-indigo-600">Puntaje M1 Referencial</div>
+                <div class="text-3xl font-black text-indigo-900 mt-0.5">
+                  ${stats.estimatedScore !== null ? stats.estimatedScore : '—'}
+                </div>
+                <div class="text-[11px] font-medium text-indigo-700/80">escala 100 – 1000</div>
+              </div>
+            </div>
+
+            <!-- Precisión por Eje -->
+            <div class="mt-6 pt-6 border-t border-slate-100 space-y-4">
+              <h2 class="text-sm font-extrabold text-slate-900 uppercase tracking-wide">Precisión por Eje Temático</h2>
+              ${axisBarsHTML}
+            </div>
+          </section>
+
+          <!-- Lista de Brechas Detectadas -->
+          <section class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-soft">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900">Brechas Detectadas (${gaps.length})</h2>
+                <p class="text-xs text-slate-500">Micro-habilidades activadas mediante la Escalera Cognitiva.</p>
+              </div>
+              ${pendingCount > 0 ? `
+                <button onclick="startRetryPendingSession()" class="option-btn px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs sm:text-sm shadow-sm transition">
+                  Re-practicar ${pendingCount} pendiente${pendingCount > 1 ? 's' : ''} →
+                </button>
+              ` : ''}
+            </div>
+
+            <div class="space-y-3">
+              ${gapsHTML}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. RENDER PRINCIPAL Y EVENTOS DEL MODAL
+    // =========================================================================
+    function render() {
+      const app = document.getElementById('app');
+      if (state.view === 'lobby') {
+        app.innerHTML = renderLobby();
+      } else if (state.view === 'session') {
+        app.innerHTML = renderSession();
+      } else if (state.view === 'dashboard') {
+        app.innerHTML = renderDashboard();
+      }
+      // Renderizar LaTeX con KaTeX tras cada cambio de pantalla o estado
+      renderMath();
+    }
+
+    // Modal de reinicio
+    const resetModal = document.getElementById('reset-modal');
+    function openResetModal() {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    }
+    function closeResetModal() {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    }
+
+    document.getElementById('cancel-reset-btn').addEventListener('click', closeResetModal);
+    document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+      progress = {};
+      saveProgress();
+      closeResetModal();
+      goToLobby();
+    });
+
+    // Botones de navegación superior
+    document.getElementById('nav-home-btn').addEventListener('click', goToLobby);
+    document.getElementById('nav-map-btn').addEventListener('click', goToDashboard);
+
+    // Inicialización segura tras cargar KaTeX
+    window.addEventListener('DOMContentLoaded', () => {
+      render();
+      // Re-renderizar KaTeX en caso de que el script defer termine milisegundos después
+      window.addEventListener('load', renderMath);
+    });
+  </script>
+</body>
+</html>
