@@ -1,28 +1,56 @@
 <!DOCTYPE html>
-<html lang="es-CL">
+<html lang="es-CL" class="antialiased">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PAES Escalera M1 · Piloto Interactivo</title>
 
-  <!-- Google Fonts: Inter -->
+  <!-- Evitar destello de tema al cargar -->
+  <script>
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem('paes_escalera_theme');
+        if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Google Fonts: Plus Jakarta Sans (Display), Inter (Body), JetBrains Mono (Data) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
             sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            ink: {
+              950: '#0b1020',
+              900: '#111827',
+              800: '#1f2937',
+            }
           },
           boxShadow: {
-            'soft': '0 4px 20px -2px rgba(15, 23, 42, 0.06)',
-            'card': '0 2px 10px -1px rgba(15, 23, 42, 0.05)',
-            'btn': '0 4px 0 0 rgba(0, 0, 0, 0.14)',
+            'soft': '0 10px 30px -10px rgba(15, 23, 42, 0.08)',
+            'soft-dark': '0 12px 32px -10px rgba(0, 0, 0, 0.45)',
+            'card': '0 2px 10px -2px rgba(15, 23, 42, 0.05)',
+            'btn': '0 4px 0 0 #cbd5e1',
+            'btn-dark': '0 4px 0 0 #0f172a',
+            'btn-indigo': '0 4px 0 0 #3730a3',
+            'btn-emerald': '0 4px 0 0 #047857',
+            'btn-amber': '0 4px 0 0 #b45309',
+            'btn-slate': '0 4px 0 0 #1e293b',
           }
         }
       }
@@ -35,13 +63,68 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 
   <style>
-    body {
-      font-family: 'Inter', system-ui, sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
-      -webkit-tap-highlight-color: transparent;
+    :root {
+      --grid-color: rgba(148, 163, 184, 0.16);
+      --grid-major: rgba(148, 163, 184, 0.24);
+      --svg-bg: #f8fafc;
+      --svg-surface: #ffffff;
+      --svg-stroke: #334155;
+      --svg-muted: #94a3b8;
+      --svg-grid: #e2e8f0;
+      --svg-text: #0f172a;
+      --svg-subtext: #475569;
+      --svg-accent: #4f46e5;
+      --svg-accent-soft: #eef2ff;
+      --svg-teal: #0d9488;
+      --svg-teal-soft: #ccfbf1;
+      --svg-amber: #d97706;
+      --svg-amber-soft: #fef3c7;
+      --svg-water: rgba(14, 165, 233, 0.24);
+      --svg-water-stroke: #0284c7;
     }
 
+    html.dark {
+      --grid-color: rgba(148, 163, 184, 0.06);
+      --grid-major: rgba(148, 163, 184, 0.11);
+      --svg-bg: #0f172a;
+      --svg-surface: #1e293b;
+      --svg-stroke: #cbd5e1;
+      --svg-muted: #64748b;
+      --svg-grid: #334155;
+      --svg-text: #f1f5f9;
+      --svg-subtext: #94a3b8;
+      --svg-accent: #818cf8;
+      --svg-accent-soft: rgba(99, 102, 241, 0.18);
+      --svg-teal: #2dd4bf;
+      --svg-teal-soft: rgba(45, 212, 191, 0.15);
+      --svg-amber: #fbbf24;
+      --svg-amber-soft: rgba(251, 191, 36, 0.16);
+      --svg-water: rgba(56, 189, 248, 0.22);
+      --svg-water-stroke: #38bdf8;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      background-color: #fafbfc;
+      background-image:
+        linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px),
+        linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px);
+      background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+      background-position: -1px -1px;
+    }
+
+    html.dark body {
+      background-color: #0b1120;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    }
+
+    /* Animaciones minimalistas */
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
@@ -49,13 +132,25 @@
 
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
-      20%, 60% { transform: translateX(-5px); }
-      40%, 80% { transform: translateX(5px); }
+      18%, 54% { transform: translateX(-6px); }
+      36%, 72% { transform: translateX(6px); }
+      88% { transform: translateX(-3px); }
     }
 
     @keyframes popIn {
-      0% { opacity: 0; transform: scale(0.95); }
+      0% { opacity: 0; transform: scale(0.96); }
       100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.75; }
+    }
+
+    @keyframes streakPop {
+      0% { transform: scale(0.85); }
+      60% { transform: scale(1.12); }
+      100% { transform: scale(1); }
     }
 
     .animate-fade-up {
@@ -63,16 +158,113 @@
     }
 
     .animate-shake {
-      animation: shake 0.32s ease-in-out;
+      animation: shake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
     }
 
     .animate-pop {
       animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
+    .animate-streak {
+      animation: streakPop 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Botones táctiles 3D estilo Brilliant */
+    .btn-tactile {
+      position: relative;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+      box-shadow: 0 4px 0 0 #cbd5e1;
+    }
+    html.dark .btn-tactile {
+      box-shadow: 0 4px 0 0 #020617;
+    }
+    .btn-tactile:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 0 0 #cbd5e1;
+    }
+    html.dark .btn-tactile:hover:not(:disabled) {
+      box-shadow: 0 5px 0 0 #020617;
+    }
+    .btn-tactile:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 0 #cbd5e1;
+    }
+    html.dark .btn-tactile:active:not(:disabled) {
+      box-shadow: 0 1px 0 0 #020617;
+    }
+    .btn-tactile:disabled {
+      box-shadow: 0 2px 0 0 #e2e8f0;
+      transform: translateY(2px);
+    }
+    html.dark .btn-tactile:disabled {
+      box-shadow: 0 2px 0 0 #1e293b;
+    }
+
+    /* Variantes de color para CTA táctiles */
+    .btn-tactile-primary {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+      box-shadow: 0 4px 0 0 #312e81;
+    }
+    .btn-tactile-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 0 0 #312e81;
+    }
+    .btn-tactile-primary:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 0 #312e81;
+    }
+
+    .btn-tactile-emerald {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+      box-shadow: 0 4px 0 0 #065f46;
+    }
+    .btn-tactile-emerald:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 0 0 #065f46;
+    }
+    .btn-tactile-emerald:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 0 #065f46;
+    }
+
+    .btn-tactile-ink {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+      box-shadow: 0 4px 0 0 #020617;
+    }
+    html.dark .btn-tactile-ink {
+      box-shadow: 0 4px 0 0 #3730a3;
+    }
+    .btn-tactile-ink:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 0 0 #020617;
+    }
+    html.dark .btn-tactile-ink:hover:not(:disabled) {
+      box-shadow: 0 5px 0 0 #3730a3;
+    }
+    .btn-tactile-ink:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 0 #020617;
+    }
+    html.dark .btn-tactile-ink:active:not(:disabled) {
+      box-shadow: 0 1px 0 0 #3730a3;
+    }
+
+    .btn-tactile-amber {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+      box-shadow: 0 4px 0 0 #92400e;
+    }
+    .btn-tactile-amber:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 0 0 #92400e;
+    }
+    .btn-tactile-amber:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 0 #92400e;
+    }
+
     /* Mejoras tipográficas para KaTeX */
     .katex {
-      font-size: 1.06em;
+      font-size: 1.05em;
     }
     .katex-display {
       margin: 0.5rem 0;
@@ -80,36 +272,76 @@
       overflow-y: hidden;
     }
 
-    /* Botón táctil estilo Duolingo/Brilliant */
-    .option-btn {
-      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    /* Animación suave para el arco del velocímetro */
+    .gauge-arc {
+      transition: stroke-dashoffset 1s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .option-btn:active:not(:disabled) {
-      transform: translateY(2px);
+
+    /* Canvas de confeti no intrusivo */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-indigo-100 selection:text-indigo-900">
+<body class="min-h-screen flex flex-col text-slate-900 dark:text-slate-100 selection:bg-indigo-100 selection:text-indigo-900 dark:selection:bg-indigo-500/30 dark:selection:text-indigo-100 transition-colors duration-200">
+
+  <!-- Lienzo ligero para confeti -->
+  <canvas id="confetti-canvas"></canvas>
 
   <!-- Barra de Navegación Superior -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
-    <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-      <button id="nav-home-btn" class="flex items-center gap-2.5 text-left group focus:outline-none">
-        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black text-base shadow-sm group-hover:bg-indigo-700 transition">
-          E
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
+    <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <!-- Marca -->
+      <button id="nav-home-btn" class="flex items-center gap-2.5 text-left group focus:outline-none shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 dark:bg-indigo-500 text-white flex items-center justify-center shadow-sm group-hover:bg-indigo-600 dark:group-hover:bg-indigo-400 transition">
+          <!-- Ícono vectorial de escalera ascendente -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19h5v-5h5V9h6" />
+            <path d="M16 5h4v4" />
+          </svg>
         </div>
         <div>
-          <div class="font-extrabold text-slate-900 leading-tight text-sm sm:text-base tracking-tight">PAES Escalera <span class="text-indigo-600">M1</span></div>
-          <div class="text-[11px] font-medium text-slate-500 hidden sm:block">20 Preguntas · 4 Ejes Temáticos</div>
+          <div class="font-display font-extrabold text-slate-900 dark:text-white leading-tight text-sm sm:text-base tracking-tight">
+            Escalera <span class="text-indigo-600 dark:text-indigo-400">M1</span>
+          </div>
+          <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 hidden sm:block">Piloto Interactivo PAES</div>
         </div>
       </button>
 
-      <div class="flex items-center gap-2">
-        <button id="nav-map-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+      <!-- Controles derechos: Racha + Sonido + Tema + Mapa -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Indicador de racha en sesión (dinámico) -->
+        <div id="streak-pill" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200/90 dark:border-amber-500/30 text-amber-700 dark:text-amber-300 font-mono text-xs font-bold">
+          <svg class="w-3.5 h-3.5 text-amber-500 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12.7 2.3a.75.75 0 0 0-1.15.27c-.96 2.13-2.62 3.74-4.13 5.21C5.7 9.45 4.25 11.15 4.25 13.75a7.75 7.75 0 0 0 15.5 0c0-2.67-1.29-5.08-2.98-6.98a.75.75 0 0 0-1.26.25c-.28.88-.77 1.66-1.46 2.16.1-2.53-.33-5.05-1.35-6.88Z"/>
           </svg>
-          <span>Mapa de Brechas</span>
+          <span id="streak-count">0</span>
+          <span class="hidden sm:inline font-sans font-semibold">al hilo</span>
+        </div>
+
+        <!-- Botón Sonido -->
+        <button id="sound-toggle-btn" title="Activar o silenciar sonidos" aria-label="Activar o silenciar sonidos" class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition">
+          <!-- SVG dinámico por JS -->
+        </button>
+
+        <!-- Botón Modo Oscuro -->
+        <button id="theme-toggle-btn" title="Cambiar modo claro/oscuro" aria-label="Cambiar modo claro/oscuro" class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition">
+          <!-- SVG dinámico por JS -->
+        </button>
+
+        <!-- Mapa de Brechas -->
+        <button id="nav-map-btn" class="inline-flex items-center gap-1.5 px-3 h-9 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-indigo-300 dark:hover:border-indigo-500/50 hover:text-indigo-600 dark:hover:text-indigo-300 transition">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 22 12 12 22 2 12 12 2" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span class="hidden xs:inline sm:inline">Mapa</span>
+          <span class="hidden md:inline">de Brechas</span>
         </button>
       </div>
     </div>
@@ -120,31 +352,194 @@
     <!-- Renderizado dinámicamente por JS -->
   </main>
 
-  <!-- Modal de Confirmación de Reinicio (sin alert/confirm) -->
-  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 animate-pop">
-      <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center mb-4">
+  <!-- Toast de confirmación (ej. copiar resumen) -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-lg">
+    <svg class="w-4 h-4 text-emerald-400 dark:text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+    <span id="toast-text">Resumen copiado</span>
+  </div>
+
+  <!-- Modal de Confirmación de Reinicio -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 animate-pop">
+      <div class="w-11 h-11 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-4">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
         </svg>
       </div>
-      <h3 class="text-lg font-bold text-slate-900 mb-1">¿Reiniciar todo tu progreso?</h3>
-      <p class="text-sm text-slate-600 mb-6">Se borrarán las preguntas dominadas, las brechas recuperadas y tu puntaje estimado. Podrás empezar desde cero.</p>
+      <h3 class="font-display text-lg font-bold text-slate-900 dark:text-white mb-1">¿Reiniciar todo tu progreso?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-400 mb-6">Se borrarán las preguntas dominadas, las brechas recuperadas y tu puntaje referencial. Podrás comenzar desde cero.</p>
       <div class="flex items-center justify-end gap-2.5">
-        <button id="cancel-reset-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Cancelar</button>
+        <button id="cancel-reset-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancelar</button>
         <button id="confirm-reset-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">Sí, reiniciar</button>
       </div>
     </div>
   </div>
 
-  <!-- Footer sutil -->
-  <footer class="py-5 text-center text-xs text-slate-400 border-t border-slate-200/60 mt-auto">
-    PAES Escalera M1 · Piloto Adaptativo de Micro-Habilidades
+  <!-- Footer minimalista -->
+  <footer class="py-5 text-center text-xs text-slate-400 dark:text-slate-500 border-t border-slate-200/70 dark:border-slate-800/70 mt-auto">
+    PAES Escalera M1 · Aprendizaje Interactivo de Micro-Habilidades
   </footer>
 
   <script>
     // =========================================================================
-    // 1. BANCO DE 20 PREGUNTAS VERIFICADAS PAES M1 (4 EJES)
+    // 1. ÍCONOS VECTORIALES PROPIOS (UNIFORMES EN TODOS LOS DISPOSITIVOS)
+    // =========================================================================
+    const ICONS = {
+      numeros: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><path d="M14 17h6M17 14v6"/><path d="M5.5 7h3M7 5.5v3" stroke-width="1.8"/><path d="M15.5 7h3" stroke-width="1.8"/><path d="M5.5 17h3" stroke-width="1.8"/></svg>`,
+      algebra: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4 20V4"/><path d="M6 17c2.5-9 6.5-9 9 0s4.5-6 5-10"/></svg>`,
+      geometria: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L20 20L4 4Z"/><path d="M4 15h5v5"/></svg>`,
+      probabilidad: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V14"/><path d="M9.3 20V9"/><path d="M14.7 20V5"/><path d="M20 20V11"/><path d="M2 20h20"/></svg>`,
+      checkCircle: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>`,
+      stairs: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h5v-5h5v-5h6"/></svg>`,
+      target: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>`,
+      bolt: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+      bulb: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-1.3A7 7 0 0 0 12 2Z"/></svg>`,
+      trophy: `<svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`,
+      checkBadge: `<svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.9 2.3 3.7-.4.9 3.6 3.1 2-1.5 3.4 1.5 3.4-3.1 2-.9 3.6-3.7-.4L12 22l-2.9-2.3-3.7.4-.9-3.6-3.1-2 1.5-3.4-1.5-3.4 3.1-2 .9-3.6 3.7.4L12 2z"/><path d="M8.5 12.2l2.3 2.3 4.8-5"/></svg>`,
+      bookmark: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`,
+      compass: `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`,
+      share: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>`,
+      sun: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
+      moon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+      soundOn: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`,
+      soundOff: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`,
+      arrowRight: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`,
+      arrowLeft: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>`
+    };
+
+    // =========================================================================
+    // 2. AUDIO SUTIL (WEB AUDIO API SIN ARCHIVOS EXTERNOS) + CONFETI LIVIANO
+    // =========================================================================
+    const SOUND_KEY = 'paes_escalera_sound';
+    let soundEnabled = true;
+    try {
+      const savedSound = localStorage.getItem(SOUND_KEY);
+      if (savedSound === 'off') soundEnabled = false;
+    } catch (e) {}
+
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, startOffset, duration, type = 'sine', peakGain = 0.08) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + startOffset;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    const SFX = {
+      correct() {
+        playTone(523.25, 0, 0.16, 'triangle', 0.075);
+        playTone(659.25, 0.08, 0.22, 'triangle', 0.08);
+        playTone(783.99, 0.16, 0.28, 'sine', 0.07);
+      },
+      stepUp() {
+        playTone(440, 0, 0.12, 'triangle', 0.065);
+        playTone(587.33, 0.07, 0.18, 'triangle', 0.07);
+      },
+      wrong() {
+        playTone(210, 0, 0.14, 'sine', 0.075);
+        playTone(175, 0.09, 0.18, 'sine', 0.065);
+      },
+      tap() {
+        playTone(620, 0, 0.04, 'sine', 0.025);
+      }
+    };
+
+    // Confeti minimalista en Canvas (liviano, colores sobrios Brilliant)
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const colors = ['#4f46e5', '#10b981', '#f59e0b', '#8b5cf6', '#0ea5e9'];
+      const count = 48;
+      const cx = window.innerWidth / 2;
+      const cy = Math.min(window.innerHeight * 0.34, 280);
+
+      const particles = Array.from({ length: count }, () => {
+        const angle = (Math.random() * Math.PI * 1.4) - Math.PI * 1.2;
+        const speed = 4.5 + Math.random() * 6.5;
+        return {
+          x: cx + (Math.random() - 0.5) * 80,
+          y: cy + (Math.random() - 0.5) * 30,
+          vx: Math.cos(angle) * speed * (Math.random() > 0.5 ? 1 : -1) * 0.85,
+          vy: -Math.abs(Math.sin(angle) * speed) - 2,
+          size: 5 + Math.random() * 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.22,
+          alpha: 1,
+          shape: Math.random() > 0.4 ? 'rect' : 'circle'
+        };
+      });
+
+      let frame = 0;
+      function tick() {
+        frame++;
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        let alive = false;
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.24;
+          p.vx *= 0.99;
+          p.rot += p.vrot;
+          if (frame > 42) p.alpha -= 0.025;
+          if (p.alpha > 0.02 && p.y < window.innerHeight + 20) {
+            alive = true;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            if (p.shape === 'rect') {
+              ctx.fillRect(-p.size / 2, -p.size * 0.35, p.size, p.size * 0.65);
+            } else {
+              ctx.beginPath();
+              ctx.arc(0, 0, p.size * 0.38, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
+        if (alive && frame < 110) {
+          requestAnimationFrame(tick);
+        } else {
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // =========================================================================
+    // 3. BANCO DE 20 PREGUNTAS VERIFICADAS PAES M1 (4 EJES)
     // =========================================================================
     const AXES = [
       {
@@ -152,7 +547,7 @@
         name: 'Números',
         short: 'Números',
         color: 'indigo',
-        icon: '🔢',
+        icon: ICONS.numeros,
         desc: 'Operatoria, fracciones, porcentajes y potencias'
       },
       {
@@ -160,7 +555,7 @@
         name: 'Álgebra y Funciones',
         short: 'Álgebra',
         color: 'violet',
-        icon: '📈',
+        icon: ICONS.algebra,
         desc: 'Productos notables, ecuaciones, sistemas y parábolas'
       },
       {
@@ -168,7 +563,7 @@
         name: 'Geometría',
         short: 'Geometría',
         color: 'emerald',
-        icon: '📐',
+        icon: ICONS.geometria,
         desc: 'Pitágoras, círculos, volúmenes, Tales y vectores'
       },
       {
@@ -176,7 +571,7 @@
         name: 'Probabilidad y Estadística',
         short: 'Prob. y Est.',
         color: 'amber',
-        icon: '🎲',
+        icon: ICONS.probabilidad,
         desc: 'Promedios, tablas, medidas de tendencia y azar'
       }
     ];
@@ -247,6 +642,7 @@
         id: 'M1-NUM-02',
         axis: 'numeros',
         axisLabel: 'Números',
+        svg: 'num02',
         stem: 'Un senderista recorre un circuito de $40\\text{ km}$ en $3$ días. El primer día avanza $\\frac{1}{4}$ del total, el segundo día avanza $\\frac{2}{5}$ de lo que le faltaba y el tercer día completa el resto. ¿Cuántos kilómetros recorrió el tercer día?',
         options: [
           { key: 'A', text: '$12$' },
@@ -729,6 +1125,7 @@
         id: 'M1-ALG-05',
         axis: 'algebra',
         axisLabel: 'Álgebra y Funciones',
+        svg: 'alg05',
         stem: 'Considera una función cuadrática $f$ cuyo gráfico tiene su eje de simetría en la recta vertical $x = 3$. Si se sabe que $f(7) = 12$, ¿para qué otro valor de $x$ se cumple que $f(x) = 12$?',
         options: [
           { key: 'A', text: '$-7$' },
@@ -852,6 +1249,7 @@
         id: 'M1-GEO-02',
         axis: 'geometria',
         axisLabel: 'Geometría',
+        svg: 'geo02',
         stem: 'En un mural se pintan dos círculos: el primero tiene un perímetro de $8\\pi\\text{ m}$ y el segundo tiene un perímetro de $6\\pi\\text{ m}$. ¿Cuál es la suma de las áreas de ambos círculos?',
         options: [
           { key: 'A', text: '$14\\pi\\text{ m}^2$' },
@@ -912,6 +1310,7 @@
         id: 'M1-GEO-03',
         axis: 'geometria',
         axisLabel: 'Geometría',
+        svg: 'geo03',
         stem: 'Un estanque con forma de paralelepípedo recto mide $5\\text{ m}$ de ancho, $10\\text{ m}$ de largo y $2\\text{ m}$ de profundidad. Contiene agua hasta una marca ubicada $40\\text{ cm}$ antes del borde superior. ¿Cuál es el volumen de agua en el estanque?',
         options: [
           { key: 'A', text: '$20\\text{ m}^3$' },
@@ -1033,6 +1432,7 @@
         id: 'M1-GEO-05',
         axis: 'geometria',
         axisLabel: 'Geometría',
+        svg: 'geo05',
         stem: 'En un videojuego sobre un plano cartesiano, una nave parte en el punto $A(4, -2)$ y debe desplazarse en línea recta hasta una estación ubicada en $B(-1, 5)$. ¿Cuál es el vector de traslación $\\vec{v}$ que lleva la nave desde $A$ hasta $B$?',
         options: [
           { key: 'A', text: '$(5, -7)$' },
@@ -1155,6 +1555,7 @@
         id: 'M1-PRO-02',
         axis: 'probabilidad',
         axisLabel: 'Probabilidad y Estadística',
+        svg: 'pro02',
         stem: 'En una encuesta sobre horas de sueño, el $45\\%$ duerme menos de 6 horas, el $35\\%$ duerme entre 6 y 8 horas, y el resto duerme más de 8 horas. Si exactamente $16$ estudiantes duermen más de 8 horas, ¿cuántos estudiantes respondieron la encuesta en total?',
         options: [
           { key: 'A', text: '$20$' },
@@ -1275,6 +1676,7 @@
         id: 'M1-PRO-04',
         axis: 'probabilidad',
         axisLabel: 'Probabilidad y Estadística',
+        svg: 'pro04',
         stem: 'Una caja contiene $200$ lápices negros y $300$ lápices azules. Se sabe que el $5\\%$ de los lápices negros y el $10\\%$ de los lápices azules están fallados. Si se extrae un lápiz al azar de la caja, ¿cuál es la probabilidad de que esté fallado?',
         options: [
           { key: 'A', text: '$\\frac{15}{100}$' },
@@ -1394,83 +1796,471 @@
     ];
 
     // =========================================================================
-    // 2. DIAGRAMAS SVG LIMPIOS PARA GEOMETRÍA
+    // 4. DIAGRAMAS SVG INTERACTIVOS/LIMPIOS (ADAPTABLES A MODO CLARO Y OSCURO)
     // =========================================================================
     function getDiagramSVG(key) {
-      if (key === 'geo01') {
-        return `
-          <div class="my-4 bg-slate-50 border border-slate-200 rounded-2xl p-4 flex justify-center">
-            <svg viewBox="0 0 260 200" class="w-full max-w-[260px] h-auto" aria-label="Diagrama letra Z inscrita en rectángulo de 6m por 8m">
-              <!-- Rectángulo guía punteado -->
-              <rect x="65" y="26" width="120" height="144" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 4" rx="2" />
-              <!-- Letra Z metálica -->
-              <line x1="65" y1="26" x2="185" y2="26" stroke="#4f46e5" stroke-width="6" stroke-linecap="round" />
-              <line x1="185" y1="26" x2="65" y2="170" stroke="#4f46e5" stroke-width="6" stroke-linecap="round" />
-              <line x1="65" y1="170" x2="185" y2="170" stroke="#4f46e5" stroke-width="6" stroke-linecap="round" />
-              <!-- Ángulo recto indicador -->
-              <polyline points="173,170 173,158 185,158" fill="none" stroke="#94a3b8" stroke-width="1.5" />
-              <!-- Cotas -->
-              <text x="125" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">6 m</text>
-              <text x="125" y="191" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">6 m</text>
-              <text x="206" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">8 m</text>
-              <text x="115" y="95" text-anchor="middle" font-size="12" font-weight="700" fill="#4f46e5" transform="rotate(-50 115 95)">d = ?</text>
-            </svg>
-          </div>
-        `;
-      }
-      if (key === 'geo04') {
-        return `
-          <div class="my-4 bg-slate-50 border border-slate-200 rounded-2xl p-4 flex justify-center">
-            <svg viewBox="0 0 320 185" class="w-full max-w-[320px] h-auto" aria-label="Diagrama de Tales: farol, estudiante de 1,5m, sombra de 2m y distancia 6m">
-              <!-- Suelo -->
-              <line x1="20" y1="145" x2="300" y2="145" stroke="#64748b" stroke-width="2.5" stroke-linecap="round" />
-              <!-- Rayo de luz -->
-              <line x1="48" y1="25" x2="278" y2="145" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 4" />
-              <!-- Farol -->
-              <line x1="48" y1="25" x2="48" y2="145" stroke="#334155" stroke-width="5" stroke-linecap="round" />
-              <circle cx="48" cy="23" r="6" fill="#f59e0b" />
-              <!-- Estudiante -->
-              <line x1="220" y1="115" x2="220" y2="145" stroke="#4f46e5" stroke-width="4.5" stroke-linecap="round" />
-              <circle cx="220" cy="110" r="4.5" fill="#4f46e5" />
-              <!-- Etiquetas alturas -->
-              <text x="26" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">h = ?</text>
-              <text x="195" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="#4f46e5">1,5 m</text>
-              <!-- Llaves de distancia en el suelo -->
-              <line x1="48" y1="158" x2="218" y2="158" stroke="#0f766e" stroke-width="2" />
-              <line x1="48" y1="153" x2="48" y2="163" stroke="#0f766e" stroke-width="2" />
-              <line x1="218" y1="153" x2="218" y2="163" stroke="#0f766e" stroke-width="2" />
-              <text x="133" y="175" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">6 m</text>
+      const wrap = (svgInner, caption) => `
+        <div class="my-5 rounded-2xl border border-slate-200/90 dark:border-slate-700/80 bg-slate-50/90 dark:bg-slate-950/60 p-4 sm:p-5 flex flex-col items-center">
+          ${svgInner}
+          ${caption ? `<div class="mt-2 text-[11px] font-medium text-slate-400 dark:text-slate-500">${caption}</div>` : ''}
+        </div>
+      `;
 
-              <line x1="222" y1="158" x2="278" y2="158" stroke="#4f46e5" stroke-width="2" />
-              <line x1="222" y1="153" x2="222" y2="163" stroke="#4f46e5" stroke-width="2" />
-              <line x1="278" y1="153" x2="278" y2="163" stroke="#4f46e5" stroke-width="2" />
-              <text x="250" y="175" text-anchor="middle" font-size="12" font-weight="700" fill="#4f46e5">2 m</text>
-            </svg>
-          </div>
-        `;
+      // Números 02: Circuito de 40 km dividido en 3 etapas
+      if (key === 'num02') {
+        return wrap(`
+          <svg viewBox="0 0 360 112" class="w-full max-w-[360px] h-auto" aria-label="Esquema del recorrido de 40 km en 3 días">
+            <!-- Llave total superior -->
+            <line x1="20" y1="22" x2="340" y2="22" stroke="var(--svg-muted)" stroke-width="1.5" />
+            <line x1="20" y1="17" x2="20" y2="27" stroke="var(--svg-muted)" stroke-width="1.5" />
+            <line x1="340" y1="17" x2="340" y2="27" stroke="var(--svg-muted)" stroke-width="1.5" />
+            <rect x="142" y="10" width="76" height="22" rx="6" fill="var(--svg-surface)" stroke="var(--svg-grid)" stroke-width="1.2" />
+            <text x="180" y="25" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-text)">Total: 40 km</text>
+
+            <!-- Barra segmentada: Día 1 (25%=80px), Día 2 (30%=96px), Día 3 (45%=144px) -->
+            <rect x="20" y="42" width="80" height="32" rx="6" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.8" />
+            <text x="60" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">Día 1: 1/4</text>
+
+            <rect x="104" y="42" width="94" height="32" rx="6" fill="var(--svg-teal-soft)" stroke="var(--svg-teal)" stroke-width="1.8" />
+            <text x="151" y="62" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-teal)">Día 2: 2/5 resto</text>
+
+            <rect x="202" y="42" width="138" height="32" rx="6" fill="var(--svg-amber-soft)" stroke="var(--svg-amber)" stroke-width="1.8" stroke-dasharray="5 3" />
+            <text x="271" y="62" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--svg-amber)">Día 3: ¿? km</text>
+
+            <!-- Llave inferior "lo que faltaba tras día 1" -->
+            <line x1="104" y1="88" x2="340" y2="88" stroke="var(--svg-teal)" stroke-width="1.4" stroke-dasharray="3 3" />
+            <line x1="104" y1="83" x2="104" y2="93" stroke="var(--svg-teal)" stroke-width="1.4" />
+            <line x1="340" y1="83" x2="340" y2="93" stroke="var(--svg-teal)" stroke-width="1.4" />
+            <text x="222" y="104" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--svg-subtext)">Resto después del Día 1</text>
+          </svg>
+        `, 'Representación proporcional del circuito');
       }
+
+      // Álgebra 05: Parábola con eje de simetría x = 3
+      if (key === 'alg05') {
+        return wrap(`
+          <svg viewBox="0 0 320 190" class="w-full max-w-[320px] h-auto" aria-label="Parábola con eje de simetría en x = 3 y punto (7, 12)">
+            <!-- Cuadrícula sutil -->
+            <line x1="25" y1="155" x2="295" y2="155" stroke="var(--svg-stroke)" stroke-width="1.6" />
+            <line x1="105" y1="18" x2="105" y2="174" stroke="var(--svg-stroke)" stroke-width="1.6" />
+            <text x="292" y="148" text-anchor="end" font-size="11" font-weight="700" fill="var(--svg-subtext)">X</text>
+            <text x="96" y="26" text-anchor="end" font-size="11" font-weight="700" fill="var(--svg-subtext)">Y</text>
+            <text x="98" y="169" text-anchor="end" font-size="10" font-weight="600" fill="var(--svg-muted)">0</text>
+
+            <!-- Eje de simetría x = 3 (en x=165px; escala 20px por unidad) -->
+            <line x1="165" y1="20" x2="165" y2="168" stroke="var(--svg-teal)" stroke-width="2" stroke-dasharray="5 4" />
+            <rect x="142" y="10" width="46" height="19" rx="5" fill="var(--svg-teal-soft)" />
+            <text x="165" y="23" text-anchor="middle" font-size="11" font-weight="800" fill="var(--svg-teal)">x = 3</text>
+
+            <!-- Parábola abriendo hacia arriba centrada en x=165, vértice (165, 138) pasando por (85, 58) y (245, 58) -->
+            <path d="M 65 26 Q 165 250 265 26" fill="none" stroke="var(--svg-accent)" stroke-width="3" stroke-linecap="round" />
+
+            <!-- Línea horizontal y = 12 -->
+            <line x1="85" y1="62" x2="245" y2="62" stroke="var(--svg-amber)" stroke-width="1.6" stroke-dasharray="4 3" />
+            <text x="112" y="57" font-size="10.5" font-weight="700" fill="var(--svg-subtext)">y = 12</text>
+
+            <!-- Puntos simétricos: x=7 -> 105 + 7*20 = 245; x=? -> 85 -->
+            <circle cx="245" cy="62" r="5" fill="var(--svg-accent)" stroke="var(--svg-surface)" stroke-width="2" />
+            <text x="255" y="56" font-size="11" font-weight="800" fill="var(--svg-text)">(7, 12)</text>
+
+            <circle cx="85" cy="62" r="5" fill="var(--svg-amber)" stroke="var(--svg-surface)" stroke-width="2" />
+            <text x="76" y="56" text-anchor="end" font-size="11" font-weight="800" fill="var(--svg-amber)">(?, 12)</text>
+
+            <!-- Proyecciones al eje X -->
+            <line x1="245" y1="67" x2="245" y2="155" stroke="var(--svg-muted)" stroke-width="1.2" stroke-dasharray="3 3" />
+            <text x="245" y="169" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-text)">7</text>
+
+            <line x1="85" y1="67" x2="85" y2="155" stroke="var(--svg-amber)" stroke-width="1.2" stroke-dasharray="3 3" />
+            <text x="85" y="169" text-anchor="middle" font-size="11" font-weight="800" fill="var(--svg-amber)">x = ?</text>
+          </svg>
+        `, 'La parábola es simétrica respecto a x = 3');
+      }
+
+      // Geometría 01: Letra Z en rectángulo 6m x 8m
+      if (key === 'geo01') {
+        return wrap(`
+          <svg viewBox="0 0 260 198" class="w-full max-w-[260px] h-auto" aria-label="Diagrama letra Z inscrita en rectángulo de 6m por 8m">
+            <rect x="65" y="26" width="120" height="142" fill="var(--svg-surface)" stroke="var(--svg-muted)" stroke-width="1.8" stroke-dasharray="6 4" rx="3" />
+            <line x1="65" y1="26" x2="185" y2="26" stroke="var(--svg-accent)" stroke-width="5.5" stroke-linecap="round" />
+            <line x1="185" y1="26" x2="65" y2="168" stroke="var(--svg-accent)" stroke-width="5.5" stroke-linecap="round" />
+            <line x1="65" y1="168" x2="185" y2="168" stroke="var(--svg-accent)" stroke-width="5.5" stroke-linecap="round" />
+            <polyline points="173,168 173,156 185,156" fill="none" stroke="var(--svg-muted)" stroke-width="1.6" />
+            <text x="125" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="var(--svg-text)">6 m</text>
+            <text x="125" y="189" text-anchor="middle" font-size="13" font-weight="700" fill="var(--svg-text)">6 m</text>
+            <text x="206" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="var(--svg-teal)">8 m</text>
+            <text x="115" y="92" text-anchor="middle" font-size="12" font-weight="800" fill="var(--svg-accent)" transform="rotate(-50 115 92)">d = ?</text>
+          </svg>
+        `, 'Estructura metálica Z en rectángulo de 6 m × 8 m');
+      }
+
+      // Geometría 02: Dos círculos con perímetros 8π y 6π
+      if (key === 'geo02') {
+        return wrap(`
+          <svg viewBox="0 0 320 148" class="w-full max-w-[320px] h-auto" aria-label="Dos círculos de perímetros 8 pi metros y 6 pi metros">
+            <!-- Círculo 1 -->
+            <circle cx="96" cy="70" r="46" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="2.5" />
+            <circle cx="96" cy="70" r="2.8" fill="var(--svg-accent)" />
+            <line x1="96" y1="70" x2="142" y2="70" stroke="var(--svg-accent)" stroke-width="1.8" stroke-dasharray="4 3" />
+            <text x="119" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-accent)">r₁</text>
+            <text x="96" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="var(--svg-text)">P₁ = 8π m</text>
+
+            <!-- Signo más -->
+            <text x="172" y="76" text-anchor="middle" font-size="20" font-weight="800" fill="var(--svg-muted)">+</text>
+
+            <!-- Círculo 2 -->
+            <circle cx="238" cy="70" r="35" fill="var(--svg-teal-soft)" stroke="var(--svg-teal)" stroke-width="2.5" />
+            <circle cx="238" cy="70" r="2.8" fill="var(--svg-teal)" />
+            <line x1="238" y1="70" x2="273" y2="70" stroke="var(--svg-teal)" stroke-width="1.8" stroke-dasharray="4 3" />
+            <text x="255" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="var(--svg-teal)">r₂</text>
+            <text x="238" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="var(--svg-text)">P₂ = 6π m</text>
+          </svg>
+        `, 'Suma de las áreas de ambos círculos');
+      }
+
+      // Geometría 03: Estanque 3D con 40 cm vacíos
+      if (key === 'geo03') {
+        return wrap(`
+          <svg viewBox="0 0 330 175" class="w-full max-w-[330px] h-auto" aria-label="Estanque de 10 m por 5 m por 2 m con agua hasta 40 cm bajo el borde">
+            <!-- Caras traseras punteadas -->
+            <line x1="92" y1="26" x2="92" y2="112" stroke="var(--svg-muted)" stroke-width="1.2" stroke-dasharray="4 3" />
+            <line x1="48" y1="142" x2="92" y2="112" stroke="var(--svg-muted)" stroke-width="1.2" stroke-dasharray="4 3" />
+            <line x1="92" y1="112" x2="272" y2="112" stroke="var(--svg-muted)" stroke-width="1.2" stroke-dasharray="4 3" />
+
+            <!-- Volumen de agua (altura 80% = 69px desde abajo -> y=73 frontal, y=43 trasero) -->
+            <polygon points="48,73 228,73 272,43 92,43" fill="var(--svg-water)" stroke="var(--svg-water-stroke)" stroke-width="1.4" />
+            <polygon points="48,73 228,73 228,142 48,142" fill="var(--svg-water)" />
+            <polygon points="228,73 272,43 272,112 228,142" fill="var(--svg-water)" />
+
+            <!-- Aristas visibles del paralelepípedo -->
+            <polygon points="48,56 228,56 272,26 92,26" fill="none" stroke="var(--svg-stroke)" stroke-width="2" stroke-linejoin="round" />
+            <polygon points="48,56 228,56 228,142 48,142" fill="none" stroke="var(--svg-stroke)" stroke-width="2" stroke-linejoin="round" />
+            <polygon points="228,56 272,26 272,112 228,142" fill="none" stroke="var(--svg-stroke)" stroke-width="2" stroke-linejoin="round" />
+
+            <!-- Etiqueta espacio vacío 40 cm -->
+            <line x1="280" y1="26" x2="292" y2="26" stroke="var(--svg-amber)" stroke-width="1.6" />
+            <line x1="280" y1="43" x2="292" y2="43" stroke="var(--svg-amber)" stroke-width="1.6" />
+            <line x1="286" y1="26" x2="286" y2="43" stroke="var(--svg-amber)" stroke-width="2" />
+            <text x="296" y="38" font-size="11" font-weight="800" fill="var(--svg-amber)">40 cm</text>
+
+            <!-- Cotas -->
+            <text x="138" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="var(--svg-text)">10 m (largo)</text>
+            <text x="268" y="138" font-size="12" font-weight="700" fill="var(--svg-text)">5 m</text>
+            <text x="24" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="var(--svg-teal)">2 m</text>
+          </svg>
+        `, 'Nivel del agua a 40 cm del borde superior');
+      }
+
+      // Geometría 04: Tales (farol y estudiante)
+      if (key === 'geo04') {
+        return wrap(`
+          <svg viewBox="0 0 320 185" class="w-full max-w-[320px] h-auto" aria-label="Diagrama de Tales: farol, estudiante de 1,5m, sombra de 2m y distancia 6m">
+            <line x1="20" y1="145" x2="300" y2="145" stroke="var(--svg-muted)" stroke-width="2.2" stroke-linecap="round" />
+            <line x1="48" y1="25" x2="278" y2="145" stroke="var(--svg-amber)" stroke-width="2" stroke-dasharray="5 4" />
+            <line x1="48" y1="25" x2="48" y2="145" stroke="var(--svg-stroke)" stroke-width="5" stroke-linecap="round" />
+            <circle cx="48" cy="23" r="6" fill="var(--svg-amber)" />
+            <line x1="220" y1="115" x2="220" y2="145" stroke="var(--svg-accent)" stroke-width="4.5" stroke-linecap="round" />
+            <circle cx="220" cy="110" r="4.5" fill="var(--svg-accent)" />
+            <text x="25" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="var(--svg-text)">h = ?</text>
+            <text x="195" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="var(--svg-accent)">1,5 m</text>
+            <line x1="48" y1="158" x2="218" y2="158" stroke="var(--svg-teal)" stroke-width="2" />
+            <line x1="48" y1="153" x2="48" y2="163" stroke="var(--svg-teal)" stroke-width="2" />
+            <line x1="218" y1="153" x2="218" y2="163" stroke="var(--svg-teal)" stroke-width="2" />
+            <text x="133" y="175" text-anchor="middle" font-size="12" font-weight="700" fill="var(--svg-teal)">6 m</text>
+            <line x1="222" y1="158" x2="278" y2="158" stroke="var(--svg-accent)" stroke-width="2" />
+            <line x1="222" y1="153" x2="222" y2="163" stroke="var(--svg-accent)" stroke-width="2" />
+            <line x1="278" y1="153" x2="278" y2="163" stroke="var(--svg-accent)" stroke-width="2" />
+            <text x="250" y="175" text-anchor="middle" font-size="12" font-weight="700" fill="var(--svg-accent)">2 m</text>
+          </svg>
+        `, 'Triángulos semejantes por proyección de luz');
+      }
+
+      // Geometría 05: Vector traslación en el plano cartesiano
+      if (key === 'geo05') {
+        return wrap(`
+          <svg viewBox="0 0 280 185" class="w-full max-w-[280px] h-auto" aria-label="Plano cartesiano con punto A(4,-2) y destino B(-1,5)">
+            <defs>
+              <marker id="vec-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="var(--svg-accent)" />
+              </marker>
+            </defs>
+            <!-- Grilla (origen en x=130, y=126; 18px por unidad) -->
+            <g stroke="var(--svg-grid)" stroke-width="1">
+              <line x1="58" y1="18" x2="58" y2="174" /><line x1="94" y1="18" x2="94" y2="174" />
+              <line x1="166" y1="18" x2="166" y2="174" /><line x1="202" y1="18" x2="202" y2="174" /><line x1="238" y1="18" x2="238" y2="174" />
+              <line x1="36" y1="36" x2="250" y2="36" /><line x1="36" y1="72" x2="250" y2="72" />
+              <line x1="36" y1="108" x2="250" y2="108" /><line x1="36" y1="162" x2="250" y2="162" />
+            </g>
+            <!-- Ejes X e Y -->
+            <line x1="36" y1="126" x2="252" y2="126" stroke="var(--svg-stroke)" stroke-width="1.6" />
+            <line x1="130" y1="16" x2="130" y2="175" stroke="var(--svg-stroke)" stroke-width="1.6" />
+            <text x="248" y="120" text-anchor="end" font-size="10.5" font-weight="700" fill="var(--svg-subtext)">X</text>
+            <text x="122" y="25" text-anchor="end" font-size="10.5" font-weight="700" fill="var(--svg-subtext)">Y</text>
+
+            <!-- Punto A(4, -2) => (130+72=202, 126+36=162); Punto B(-1, 5) => (130-18=112, 126-90=36) -->
+            <line x1="202" y1="162" x2="117" y2="43" stroke="var(--svg-accent)" stroke-width="2.8" marker-end="url(#vec-arrow)" />
+            <circle cx="202" cy="162" r="4.8" fill="var(--svg-teal)" stroke="var(--svg-surface)" stroke-width="1.8" />
+            <circle cx="112" cy="36" r="4.8" fill="var(--svg-amber)" stroke="var(--svg-surface)" stroke-width="1.8" />
+
+            <text x="210" y="167" font-size="11.5" font-weight="800" fill="var(--svg-teal)">A(4, -2)</text>
+            <text x="103" y="34" text-anchor="end" font-size="11.5" font-weight="800" fill="var(--svg-amber)">B(-1, 5)</text>
+            <rect x="160" y="84" width="38" height="20" rx="5" fill="var(--svg-accent-soft)" />
+            <text x="179" y="98" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--svg-accent)">v = ?</text>
+          </svg>
+        `, 'Desplazamiento desde el origen A hacia el destino B');
+      }
+
+      // Probabilidad 02: Barra de distribución porcentual de sueño
+      if (key === 'pro02') {
+        return wrap(`
+          <svg viewBox="0 0 360 105" class="w-full max-w-[360px] h-auto" aria-label="Distribución de horas de sueño: 45%, 35% y resto equivalente a 16 estudiantes">
+            <text x="180" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--svg-subtext)">Distribución total de encuestados (100%)</text>
+            <!-- 45% = 144px, 35% = 112px, 20% = 64px (total 320px desde x=20) -->
+            <rect x="20" y="30" width="141" height="36" rx="6" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.8" />
+            <text x="90" y="52" text-anchor="middle" font-size="12" font-weight="800" fill="var(--svg-accent)">45%</text>
+            <text x="90" y="82" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--svg-subtext)">&lt; 6 horas</text>
+
+            <rect x="165" y="30" width="108" height="36" rx="6" fill="var(--svg-teal-soft)" stroke="var(--svg-teal)" stroke-width="1.8" />
+            <text x="219" y="52" text-anchor="middle" font-size="12" font-weight="800" fill="var(--svg-teal)">35%</text>
+            <text x="219" y="82" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--svg-subtext)">6 a 8 horas</text>
+
+            <rect x="277" y="30" width="63" height="36" rx="6" fill="var(--svg-amber-soft)" stroke="var(--svg-amber)" stroke-width="1.8" stroke-dasharray="4 3" />
+            <text x="308" y="52" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--svg-amber)">?%</text>
+            <text x="308" y="82" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-amber)">16 est.</text>
+          </svg>
+        `, 'El porcentaje restante corresponde a 16 estudiantes');
+      }
+
+      // Probabilidad 04: Dos grupos de lápices con tasas distintas de falla
+      if (key === 'pro04') {
+        return wrap(`
+          <svg viewBox="0 0 350 110" class="w-full max-w-[350px] h-auto" aria-label="200 lápices negros con 5% fallados y 300 lápices azules con 10% fallados">
+            <!-- Grupo Negros -->
+            <rect x="16" y="16" width="144" height="76" rx="12" fill="var(--svg-surface)" stroke="var(--svg-stroke)" stroke-width="1.6" />
+            <text x="88" y="39" text-anchor="middle" font-size="12" font-weight="800" fill="var(--svg-text)">200 Negros</text>
+            <rect x="34" y="51" width="108" height="14" rx="5" fill="var(--svg-grid)" />
+            <rect x="34" y="51" width="12" height="14" rx="4" fill="var(--svg-amber)" />
+            <text x="88" y="81" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-amber)">5% fallados</text>
+
+            <!-- Grupo Azules -->
+            <rect x="174" y="16" width="160" height="76" rx="12" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="1.6" />
+            <text x="254" y="39" text-anchor="middle" font-size="12" font-weight="800" fill="var(--svg-accent)">300 Azules</text>
+            <rect x="192" y="51" width="124" height="14" rx="5" fill="var(--svg-surface)" />
+            <rect x="192" y="51" width="22" height="14" rx="4" fill="var(--svg-amber)" />
+            <text x="254" y="81" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--svg-amber)">10% fallados</text>
+          </svg>
+        `, 'Composición de la caja por color y proporción con falla');
+      }
+
       return '';
     }
 
     // =========================================================================
-    // 3. ESTADO GLOBAL Y PERSISTENCIA (localStorage)
+    // 5. COMPONENTES VISUALES: ESCALERA ASCENDENTE, VELOCÍMETRO Y RADAR
+    // =========================================================================
+    function renderVisualStaircase(stepIdx) {
+      // stepIdx: 1 (Peldaño 1), 2 (Peldaño 2), 3 (Clon PAES)
+      const steps = [
+        { n: 1, label: 'Peldaño 1', sub: 'Base', x: 24, y: 78, w: 94, h: 28 },
+        { n: 2, label: 'Peldaño 2', sub: 'Puente', x: 126, y: 50, w: 94, h: 56 },
+        { n: 3, label: 'Clon PAES', sub: 'Validación', x: 228, y: 22, w: 108, h: 84 }
+      ];
+
+      const blocks = steps.map(s => {
+        const done = stepIdx > s.n;
+        const active = stepIdx === s.n;
+        const fill = done
+          ? 'fill-emerald-500/15 dark:fill-emerald-400/20'
+          : (active ? 'fill-indigo-600 dark:fill-indigo-500' : 'fill-slate-100 dark:fill-slate-800/80');
+        const stroke = done
+          ? 'stroke-emerald-500 dark:stroke-emerald-400'
+          : (active ? 'stroke-indigo-700 dark:stroke-indigo-400' : 'stroke-slate-300 dark:stroke-slate-700');
+        const titleFill = done
+          ? 'fill-emerald-700 dark:fill-emerald-300'
+          : (active ? 'fill-white' : 'fill-slate-500 dark:fill-slate-400');
+        const subFill = done
+          ? 'fill-emerald-600/80 dark:fill-emerald-300/80'
+          : (active ? 'fill-indigo-100' : 'fill-slate-400 dark:fill-slate-500');
+
+        const cx = s.x + s.w / 2;
+        const cy = s.y + s.h / 2;
+
+        // Marcador flotante sobre el peldaño activo
+        const activeBadge = active ? `
+          <g>
+            <circle cx="${cx}" cy="${s.y - 11}" r="5.5" class="fill-indigo-600 dark:fill-indigo-400" />
+            <circle cx="${cx}" cy="${s.y - 11}" r="9.5" class="fill-indigo-500/20 dark:fill-indigo-400/25" />
+          </g>
+        ` : (done ? `
+          <g transform="translate(${cx - 7}, ${s.y - 18})">
+            <circle cx="7" cy="7" r="7" class="fill-emerald-500" />
+            <path d="M4.2 7.2l1.8 1.8 3.8-4" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+        ` : '');
+
+        return `
+          <g>
+            ${activeBadge}
+            <rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="8" class="${fill} ${stroke} transition-all duration-300" stroke-width="1.8" />
+            <text x="${cx}" y="${s.h < 40 ? cy + 4 : cy - 2}" text-anchor="middle" font-size="11.5" font-weight="800" class="${titleFill}">${s.label}</text>
+            ${s.h >= 40 ? `<text x="${cx}" y="${cy + 13}" text-anchor="middle" font-size="9.5" font-weight="600" class="${subFill}">${s.sub}</text>` : ''}
+          </g>
+        `;
+      }).join('');
+
+      return `
+        <div class="mb-5 rounded-2xl bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 px-3 pt-3 pb-2">
+          <div class="flex items-center justify-between px-1 mb-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Escalera Cognitiva</span>
+            <span class="font-mono text-[11px] font-bold text-indigo-600 dark:text-indigo-400">Paso ${stepIdx} / 3</span>
+          </div>
+          <svg viewBox="0 0 360 112" class="w-full max-w-[380px] mx-auto h-auto" aria-label="Progreso en la Escalera Cognitiva: paso ${stepIdx} de 3">
+            <!-- Base del suelo -->
+            <line x1="16" y1="106" x2="344" y2="106" stroke="var(--svg-grid)" stroke-width="2" stroke-linecap="round" />
+            <!-- Conectores ascendentes -->
+            <path d="M 118 92 L 126 92 M 220 78 L 228 78" stroke="var(--svg-muted)" stroke-width="1.5" stroke-dasharray="2 2" />
+            ${blocks}
+          </svg>
+        </div>
+      `;
+    }
+
+    function renderScoreGauge(score) {
+      // Escala 100 a 1000 -> ratio 0 a 1
+      const hasScore = score !== null;
+      const ratio = hasScore ? Math.max(0, Math.min(1, (score - 100) / 900)) : 0;
+      const r = 82;
+      const cx = 110;
+      const cy = 104;
+      const circumference = Math.PI * r; // Semicírculo
+      const offset = circumference * (1 - ratio);
+
+      // Posición del punto indicador en el arco (de pi a 0)
+      const angle = Math.PI * (1 - ratio);
+      const dotX = cx + r * Math.cos(angle);
+      const dotY = cy - r * Math.sin(angle);
+
+      let tierLabel = 'Comienza a practicar';
+      let tierColor = 'text-slate-500 dark:text-slate-400';
+      if (hasScore) {
+        if (score >= 850) { tierLabel = 'Nivel Sobresaliente'; tierColor = 'text-emerald-600 dark:text-emerald-400'; }
+        else if (score >= 700) { tierLabel = 'Nivel Sólido'; tierColor = 'text-indigo-600 dark:text-indigo-400'; }
+        else if (score >= 500) { tierLabel = 'En Progreso'; tierColor = 'text-amber-600 dark:text-amber-400'; }
+        else { tierLabel = 'Base en Construcción'; tierColor = 'text-rose-600 dark:text-rose-400'; }
+      }
+
+      return `
+        <div class="flex flex-col items-center justify-center">
+          <svg viewBox="0 0 220 132" class="w-full max-w-[230px] h-auto overflow-visible" aria-label="Medidor de puntaje PAES M1 referencial">
+            <defs>
+              <linearGradient id="gauge-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#f59e0b" />
+                <stop offset="50%" stop-color="#4f46e5" />
+                <stop offset="100%" stop-color="#10b981" />
+              </linearGradient>
+            </defs>
+            <!-- Pista base -->
+            <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="var(--svg-grid)" stroke-width="14" stroke-linecap="round" />
+            <!-- Arco de progreso -->
+            <path class="gauge-arc" d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="url(#gauge-grad)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${circumference.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" />
+            <!-- Indicador de punto -->
+            ${hasScore ? `<circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="7" fill="var(--svg-surface)" stroke="#4f46e5" stroke-width="3.5" />` : ''}
+            <!-- Etiquetas de escala -->
+            <text x="${cx - r}" y="${cy + 20}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-muted)">100</text>
+            <text x="${cx}" y="${cy - r - 10}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-muted)">550</text>
+            <text x="${cx + r}" y="${cy + 20}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--svg-muted)">1000</text>
+            <!-- Valor central -->
+            <text x="${cx}" y="${cy - 18}" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="0.06em" fill="var(--svg-subtext)">PUNTAJE M1</text>
+            <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="34" font-weight="800" class="font-mono" fill="var(--svg-text)">${hasScore ? score : '—'}</text>
+          </svg>
+          <span class="text-xs font-bold -mt-1 ${tierColor}">${tierLabel}</span>
+        </div>
+      `;
+    }
+
+    function renderRadarChart(stats) {
+      // 4 ejes en cruz: Top (Números), Right (Álgebra), Bottom (Geometría), Left (Prob. y Est.)
+      const cx = 135;
+      const cy = 115;
+      const maxR = 76;
+
+      const axisOrder = ['numeros', 'algebra', 'geometria', 'probabilidad'];
+      const angles = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
+
+      const values = axisOrder.map(id => {
+        const a = stats.byAxis[id];
+        const achieved = a.mastered + a.recovered;
+        // Progreso real sobre el eje (de 0 a 1)
+        return a.total > 0 ? achieved / a.total : 0;
+      });
+
+      // Anillos concéntricos (25%, 50%, 75%, 100%)
+      const rings = [0.25, 0.5, 0.75, 1].map(lvl => {
+        const r = maxR * lvl;
+        const pts = angles.map(ang => `${(cx + r * Math.cos(ang)).toFixed(1)},${(cy + r * Math.sin(ang)).toFixed(1)}`).join(' ');
+        return `<polygon points="${pts}" fill="none" stroke="var(--svg-grid)" stroke-width="${lvl === 1 ? 1.5 : 1}" ${lvl < 1 ? 'stroke-dasharray="3 3"' : ''} />`;
+      }).join('');
+
+      // Polígono del estudiante (mínimo visual de 0.08 si todo es 0 para que sea legible)
+      const dataCoords = values.map((v, i) => {
+        const rv = Math.max(v, 0.06) * maxR;
+        return {
+          x: cx + rv * Math.cos(angles[i]),
+          y: cy + rv * Math.sin(angles[i]),
+          pct: Math.round(v * 100)
+        };
+      });
+      const polyPoints = dataCoords.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+
+      const labelMeta = [
+        { text: 'Números', x: cx, y: cy - maxR - 18, anchor: 'middle', pctY: cy - maxR - 6 },
+        { text: 'Álgebra', x: cx + maxR + 12, y: cy - 2, anchor: 'start', pctY: cy + 11 },
+        { text: 'Geometría', x: cx, y: cy + maxR + 18, anchor: 'middle', pctY: cy + maxR + 30 },
+        { text: 'Prob. y Est.', x: cx - maxR - 12, y: cy - 2, anchor: 'end', pctY: cy + 11 }
+      ];
+
+      return `
+        <div class="flex flex-col items-center justify-center">
+          <svg viewBox="0 0 270 236" class="w-full max-w-[270px] h-auto" aria-label="Gráfico de radar del equilibrio en los 4 ejes M1">
+            ${rings}
+            <!-- Ejes en cruz -->
+            <line x1="${cx}" y1="${cy - maxR}" x2="${cx}" y2="${cy + maxR}" stroke="var(--svg-grid)" stroke-width="1.2" />
+            <line x1="${cx - maxR}" y1="${cy}" x2="${cx + maxR}" y2="${cy}" stroke="var(--svg-grid)" stroke-width="1.2" />
+            <!-- Área de dominio -->
+            <polygon points="${polyPoints}" fill="var(--svg-accent-soft)" stroke="var(--svg-accent)" stroke-width="2.4" stroke-linejoin="round" />
+            <!-- Vértices -->
+            ${dataCoords.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.2" fill="var(--svg-accent)" stroke="var(--svg-surface)" stroke-width="1.8" />`).join('')}
+            <!-- Etiquetas de los 4 ejes -->
+            ${labelMeta.map((l, i) => `
+              <text x="${l.x}" y="${l.y}" text-anchor="${l.anchor}" font-size="11" font-weight="700" fill="var(--svg-text)">${l.text}</text>
+              <text x="${l.x}" y="${l.pctY}" text-anchor="${l.anchor}" font-size="10" font-weight="700" class="font-mono" fill="var(--svg-accent)">${dataCoords[i].pct}%</text>
+            `).join('')}
+          </svg>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. ESTADO GLOBAL Y PERSISTENCIA (localStorage)
     // =========================================================================
     const STORAGE_KEY = 'paes_escalera_m1_v1';
 
     let progress = loadProgress();
 
-    // Estado de navegación y sesión activa
     let state = {
       view: 'lobby', // 'lobby' | 'session' | 'dashboard'
       sessionTitle: '',
-      queue: [], // array de IDs de preguntas
+      queue: [],
       currentIndex: 0,
       phase: 'mother', // 'mother' | 'mother_correct' | 'ladder_step1' | 'ladder_step2' | 'ladder_clone' | 'ladder_done'
       selectedKey: null,
-      activeDiagnostic: null, // { skill, diagnosis, chosenKey }
+      activeDiagnostic: null,
       stepHintVisible: false,
       wrongKeysThisStep: [],
-      cloneResult: null // 'passed' | 'failed'
+      lastWrongKey: null,
+      shakeDiagnostic: false,
+      cloneResult: null,
+      streak: 0,
+      bestStreak: 0
     };
 
     function loadProgress() {
@@ -1486,17 +2276,34 @@
     function saveProgress() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
-      } catch (e) {
-        // Fallback silencioso si localStorage no está disponible
-      }
+      } catch (e) {}
     }
 
     function getQuestionById(id) {
       return QUESTIONS.find(q => q.id === id);
     }
 
+    function updateStreakUI(pulse = false) {
+      const pill = document.getElementById('streak-pill');
+      const countEl = document.getElementById('streak-count');
+      if (!pill || !countEl) return;
+      if (state.view === 'session' && state.streak > 0) {
+        pill.classList.remove('hidden');
+        pill.classList.add('inline-flex');
+        countEl.textContent = state.streak;
+        if (pulse) {
+          pill.classList.remove('animate-streak');
+          void pill.offsetWidth;
+          pill.classList.add('animate-streak');
+        }
+      } else {
+        pill.classList.add('hidden');
+        pill.classList.remove('inline-flex');
+      }
+    }
+
     // =========================================================================
-    // 4. UTILIDADES DE RENDERIZADO KATEX
+    // 7. UTILIDADES DE KATEX Y TOAST
     // =========================================================================
     function renderMath() {
       if (typeof renderMathInElement === 'function') {
@@ -1510,8 +2317,23 @@
       }
     }
 
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      const txt = document.getElementById('toast-text');
+      if (!el || !txt) return;
+      txt.textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('inline-flex', 'animate-pop');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('inline-flex', 'animate-pop');
+      }, 2400);
+    }
+
     // =========================================================================
-    // 5. CÁLCULO DE MÉTRICAS Y PUNTAJE ESTIMADO M1
+    // 8. CÁLCULO DE MÉTRICAS Y PUNTAJE ESTIMADO M1
     // =========================================================================
     function computeStats() {
       const total = QUESTIONS.length;
@@ -1544,8 +2366,6 @@
         }
       });
 
-      // Puntaje referencial PAES M1 (100 a 1000):
-      // Dominada a la primera vale 1.0, Recuperada con escalera vale 0.75, Reforzar vale 0.15
       let weightedPoints = 0;
       if (answered > 0) {
         weightedPoints = (mastered * 1.0 + recovered * 0.75 + needsWork * 0.15) / answered;
@@ -1555,21 +2375,42 @@
       return { total, mastered, recovered, needsWork, answered, byAxis, estimatedScore };
     }
 
+    function copyProgressSummary() {
+      const stats = computeStats();
+      const scoreTxt = stats.estimatedScore !== null ? `${stats.estimatedScore} pts (ref. M1)` : 'Sin puntaje aún';
+      const lines = [
+        `PAES Escalera M1 · Mi Mapa de Brechas`,
+        `Puntaje referencial: ${scoreTxt}`,
+        `Avance: ${stats.mastered + stats.recovered}/${stats.total} preguntas logradas (${stats.mastered} dominadas, ${stats.recovered} recuperadas)`,
+        ...AXES.map(a => {
+          const st = stats.byAxis[a.id];
+          const pct = Math.round(((st.mastered + st.recovered) / st.total) * 100);
+          return `- ${a.name}: ${st.mastered + st.recovered}/${st.total} (${pct}%)`;
+        })
+      ];
+      const text = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Resumen copiado al portapapeles')).catch(() => showToast('No se pudo copiar automáticamente'));
+      } else {
+        showToast('Tu navegador no permite copiado automático');
+      }
+    }
+
     // =========================================================================
-    // 6. ACCIONES DE SESIÓN Y NAVEGACIÓN
+    // 9. ACCIONES DE SESIÓN Y NAVEGACIÓN
     // =========================================================================
     function startAxisSession(axisId) {
+      SFX.tap();
       const axis = AXES.find(a => a.id === axisId);
       const ids = QUESTIONS.filter(q => q.axis === axisId).map(q => q.id);
       launchSession(`Eje: ${axis.name}`, ids);
     }
 
     function startMixedDiagnostic() {
-      // 2 preguntas por cada uno de los 4 ejes (8 preguntas)
+      SFX.tap();
       const ids = [];
       AXES.forEach(axis => {
         const axisQs = QUESTIONS.filter(q => q.axis === axis.id);
-        // Priorizar no respondidas si hay, sino las primeras 2
         const sorted = [...axisQs].sort((a, b) => {
           const aDone = progress[a.id] ? 1 : 0;
           const bDone = progress[b.id] ? 1 : 0;
@@ -1577,10 +2418,11 @@
         });
         ids.push(sorted[0].id, sorted[1].id);
       });
-      launchSession('Simulacro Diagnóstico Mixto (8 preguntas)', ids);
+      launchSession('Simulacro Diagnóstico Mixto', ids);
     }
 
     function startRetryPendingSession() {
+      SFX.tap();
       const pendingIds = QUESTIONS
         .filter(q => progress[q.id] && progress[q.id].status === 'needs_work')
         .map(q => q.id);
@@ -1599,25 +2441,32 @@
         activeDiagnostic: null,
         stepHintVisible: false,
         wrongKeysThisStep: [],
-        cloneResult: null
+        lastWrongKey: null,
+        shakeDiagnostic: false,
+        cloneResult: null,
+        streak: 0,
+        bestStreak: 0
       };
       render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function goToLobby() {
+      SFX.tap();
       state.view = 'lobby';
       render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function goToDashboard() {
+      SFX.tap();
       state.view = 'dashboard';
       render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function nextQuestion() {
+      SFX.tap();
       if (state.currentIndex + 1 < state.queue.length) {
         state.currentIndex++;
         state.phase = 'mother';
@@ -1625,6 +2474,8 @@
         state.activeDiagnostic = null;
         state.stepHintVisible = false;
         state.wrongKeysThisStep = [];
+        state.lastWrongKey = null;
+        state.shakeDiagnostic = false;
         state.cloneResult = null;
         render();
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1633,13 +2484,11 @@
       }
     }
 
-    // Manejador de respuesta en Pregunta Madre
     function handleMotherAnswer(key) {
       const q = getQuestionById(state.queue[state.currentIndex]);
       state.selectedKey = key;
 
       if (key === q.correct) {
-        // Acierto a la primera
         progress[q.id] = {
           status: 'mastered',
           skill: null,
@@ -1648,9 +2497,14 @@
           updatedAt: Date.now()
         };
         saveProgress();
+        state.streak++;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
         state.phase = 'mother_correct';
+        SFX.correct();
+        render();
+        updateStreakUI(true);
+        launchConfetti();
       } else {
-        // Error: activar diagnóstico exacto + Escalera Cognitiva
         const diag = q.distractors[key] || {
           skill: 'Razonamiento procedimental',
           diagnosis: 'Revisemos este ejercicio paso a paso para afirmar el concepto.'
@@ -1660,7 +2514,6 @@
           skill: diag.skill,
           diagnosis: diag.diagnosis
         };
-        // Registrar temporalmente como en refuerzo por si sale a mitad de camino
         progress[q.id] = {
           status: 'needs_work',
           skill: diag.skill,
@@ -1669,36 +2522,40 @@
           updatedAt: Date.now()
         };
         saveProgress();
-
+        state.streak = 0;
         state.phase = 'ladder_step1';
         state.stepHintVisible = false;
         state.wrongKeysThisStep = [];
+        state.lastWrongKey = null;
+        state.shakeDiagnostic = true;
+        SFX.wrong();
+        render();
+        state.shakeDiagnostic = false;
       }
-      render();
     }
 
-    // Manejador de respuesta en Peldaño 1 y Peldaño 2
     function handleStepAnswer(stepNum, key) {
       const q = getQuestionById(state.queue[state.currentIndex]);
       const stepObj = stepNum === 1 ? q.step1 : q.step2;
 
       if (key === stepObj.correct) {
-        // Avanzar al siguiente peldaño
         state.stepHintVisible = false;
         state.wrongKeysThisStep = [];
+        state.lastWrongKey = null;
         state.phase = stepNum === 1 ? 'ladder_step2' : 'ladder_clone';
+        SFX.stepUp();
         render();
       } else {
-        // Mostrar pista rápida de 1 línea y permitir reintentar
         if (!state.wrongKeysThisStep.includes(key)) {
           state.wrongKeysThisStep.push(key);
         }
+        state.lastWrongKey = key;
         state.stepHintVisible = true;
+        SFX.wrong();
         render();
       }
     }
 
-    // Manejador de respuesta en Clon Isomórfico
     function handleCloneAnswer(key) {
       const q = getQuestionById(state.queue[state.currentIndex]);
       state.selectedKey = key;
@@ -1712,8 +2569,17 @@
           firstTryCorrect: false,
           updatedAt: Date.now()
         };
+        state.streak = Math.max(state.streak + 1, 1);
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+        saveProgress();
+        state.phase = 'ladder_done';
+        SFX.correct();
+        render();
+        updateStreakUI(true);
+        launchConfetti();
       } else {
         state.cloneResult = 'failed';
+        state.streak = 0;
         progress[q.id] = {
           status: 'needs_work',
           skill: state.activeDiagnostic.skill,
@@ -1721,14 +2587,15 @@
           firstTryCorrect: false,
           updatedAt: Date.now()
         };
+        saveProgress();
+        state.phase = 'ladder_done';
+        SFX.wrong();
+        render();
       }
-      saveProgress();
-      state.phase = 'ladder_done';
-      render();
     }
 
     // =========================================================================
-    // 7. VISTAS DE LA APLICACIÓN
+    // 10. VISTAS DE LA APLICACIÓN (ESTILO MINIMALISTA E INTERACTIVO)
     // =========================================================================
 
     // --- VISTA 1: LOBBY ---
@@ -1737,10 +2604,26 @@
       const globalPct = Math.round(((stats.mastered + stats.recovered) / stats.total) * 100);
 
       const axisColorMap = {
-        indigo: { bg: 'bg-indigo-50', border: 'border-indigo-200', text: 'text-indigo-700', bar: 'bg-indigo-600' },
-        violet: { bg: 'bg-violet-50', border: 'border-violet-200', text: 'text-violet-700', bar: 'bg-violet-600' },
-        emerald: { bg: 'bg-emerald-50', border: 'border-emerald-200', text: 'text-emerald-700', bar: 'bg-emerald-600' },
-        amber: { bg: 'bg-amber-50', border: 'border-amber-200', text: 'text-amber-700', bar: 'bg-amber-500' }
+        indigo: {
+          iconWrap: 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border-indigo-200/80 dark:border-indigo-500/30',
+          badge: 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300',
+          bar: 'bg-indigo-600 dark:bg-indigo-400'
+        },
+        violet: {
+          iconWrap: 'bg-violet-50 dark:bg-violet-500/15 text-violet-600 dark:text-violet-400 border-violet-200/80 dark:border-violet-500/30',
+          badge: 'bg-violet-50 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300',
+          bar: 'bg-violet-600 dark:bg-violet-400'
+        },
+        emerald: {
+          iconWrap: 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-200/80 dark:border-emerald-500/30',
+          badge: 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+          bar: 'bg-emerald-600 dark:bg-emerald-400'
+        },
+        amber: {
+          iconWrap: 'bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-200/80 dark:border-amber-500/30',
+          badge: 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300',
+          bar: 'bg-amber-500 dark:bg-amber-400'
+        }
       };
 
       const axisCardsHTML = AXES.map(axis => {
@@ -1750,26 +2633,26 @@
         const c = axisColorMap[axis.color];
 
         return `
-          <button onclick="startAxisSession('${axis.id}')" class="option-btn text-left bg-white rounded-2xl p-5 border border-slate-200/90 shadow-card hover:border-indigo-300 hover:shadow-soft transition flex flex-col justify-between gap-4">
+          <button onclick="startAxisSession('${axis.id}')" class="btn-tactile text-left bg-white dark:bg-slate-900 rounded-2xl p-5 border-2 border-slate-200/90 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500/70 flex flex-col justify-between gap-4">
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl ${c.bg} border ${c.border} flex items-center justify-center text-xl shrink-0">
+                <div class="w-11 h-11 rounded-xl border ${c.iconWrap} flex items-center justify-center shrink-0">
                   ${axis.icon}
                 </div>
                 <div>
-                  <h3 class="font-bold text-slate-900 text-base leading-snug">${axis.name}</h3>
-                  <p class="text-xs text-slate-500 mt-0.5">${axis.desc}</p>
+                  <h3 class="font-display font-bold text-slate-900 dark:text-white text-base leading-snug">${axis.name}</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">${axis.desc}</p>
                 </div>
               </div>
-              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${c.bg} ${c.text} shrink-0">${aStat.total} preg.</span>
+              <span class="font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg ${c.badge} shrink-0">${aStat.total} ítems</span>
             </div>
 
             <div class="w-full">
               <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
-                <span class="text-slate-500">Dominadas / Recuperadas</span>
-                <span class="text-slate-800">${doneCount} / ${aStat.total}</span>
+                <span class="text-slate-500 dark:text-slate-400">Dominio del eje</span>
+                <span class="font-mono text-slate-800 dark:text-slate-200">${doneCount}/${aStat.total}</span>
               </div>
-              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                 <div class="h-full ${c.bar} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
               </div>
             </div>
@@ -1779,64 +2662,78 @@
 
       return `
         <div class="space-y-6 animate-fade-up">
-          <!-- Hero + Progreso Global -->
-          <section class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-soft">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
-              <div>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold mb-2">
-                  ✨ Piloto Adaptativo PAES M1
-                </span>
-                <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Entrena sin miedo a equivocarte</h1>
-                <p class="text-sm text-slate-600 mt-1">Si fallas una pregunta, nuestra <strong>Escalera Cognitiva</strong> detecta tu brecha exacta y te guía paso a paso hasta dominarla.</p>
-              </div>
+          <!-- Hero minimalista + Progreso Global -->
+          <section class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-7 border border-slate-200/90 dark:border-slate-800 shadow-soft dark:shadow-soft-dark">
+            <div class="mb-5">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold mb-3">
+                <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                Práctica Adaptativa PAES M1
+              </span>
+              <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                Resuelve, detecta brechas y sube de nivel
+              </h1>
+              <p class="text-sm text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed max-w-xl">
+                Cada error activa automáticamente la <strong class="text-slate-900 dark:text-slate-200">Escalera Cognitiva</strong>: dos micro-pasos interactivos y un clon PAES para asegurar que dominaste el concepto.
+              </p>
             </div>
 
             <!-- Barra de Progreso Global -->
-            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70">
+            <div class="bg-slate-50 dark:bg-slate-950/60 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800">
               <div class="flex items-center justify-between text-xs sm:text-sm font-bold mb-2">
-                <span class="text-slate-700">Progreso Global (20 Preguntas M1)</span>
-                <span class="text-indigo-600">${stats.mastered + stats.recovered} / ${stats.total} (${globalPct}%)</span>
+                <span class="text-slate-700 dark:text-slate-300">Progreso Global</span>
+                <span class="font-mono text-indigo-600 dark:text-indigo-400">${stats.mastered + stats.recovered} / ${stats.total} · ${globalPct}%</span>
               </div>
-              <div class="w-full h-3 bg-slate-200/80 rounded-full overflow-hidden">
-                <div class="h-full bg-gradient-to-r from-indigo-600 to-emerald-500 rounded-full transition-all duration-500" style="width: ${globalPct}%"></div>
+              <div class="w-full h-2.5 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-indigo-600 via-indigo-500 to-emerald-500 rounded-full transition-all duration-500" style="width: ${globalPct}%"></div>
               </div>
-              <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                <div class="flex items-center gap-3">
-                  <span>✅ Dominadas: <strong class="text-slate-800">${stats.mastered}</strong></span>
-                  <span>🪜 Recuperadas: <strong class="text-emerald-700">${stats.recovered}</strong></span>
-                  <span>🎯 Reforzar: <strong class="text-amber-700">${stats.needsWork}</strong></span>
+              <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
+                <div class="flex flex-wrap items-center gap-3.5">
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="text-emerald-600 dark:text-emerald-400">${ICONS.checkCircle}</span>
+                    Dominadas: <strong class="font-mono text-slate-900 dark:text-white">${stats.mastered}</strong>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="text-indigo-600 dark:text-indigo-400">${ICONS.stairs}</span>
+                    Recuperadas: <strong class="font-mono text-slate-900 dark:text-white">${stats.recovered}</strong>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="text-amber-600 dark:text-amber-400">${ICONS.target}</span>
+                    Reforzar: <strong class="font-mono text-slate-900 dark:text-white">${stats.needsWork}</strong>
+                  </span>
                 </div>
-                <button onclick="goToDashboard()" class="font-bold text-indigo-600 hover:text-indigo-800 underline underline-offset-2">
-                  Ver Mi Mapa de Brechas →
+                <button onclick="goToDashboard()" class="inline-flex items-center gap-1 font-bold text-indigo-600 dark:text-indigo-400 hover:underline underline-offset-4">
+                  <span>Ver Mapa de Brechas</span>
+                  ${ICONS.arrowRight}
                 </button>
               </div>
             </div>
           </section>
 
-          <!-- Simulacro Diagnóstico Mixto -->
+          <!-- CTA Principal: Simulacro Diagnóstico Mixto -->
           <section>
-            <button onclick="startMixedDiagnostic()" class="option-btn w-full text-left bg-gradient-to-br from-indigo-600 to-indigo-700 text-white rounded-3xl p-6 shadow-soft hover:from-indigo-700 hover:to-indigo-800 transition flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <button onclick="startMixedDiagnostic()" class="btn-tactile-ink w-full text-left bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-500 text-white rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-indigo-100 text-xs font-bold mb-2">
-                  ⚡ Recomendado para empezar
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-indigo-200 dark:text-indigo-100 text-xs font-bold mb-2">
+                  ${ICONS.bolt}
+                  <span>Recomendado para comenzar</span>
                 </div>
-                <h2 class="text-xl font-extrabold tracking-tight">Simulacro Diagnóstico Mixto</h2>
-                <p class="text-indigo-100 text-sm mt-1">8 preguntas seleccionadas (2 por cada eje) para radiografiar tu nivel actual en minutos.</p>
+                <h2 class="font-display text-xl font-extrabold tracking-tight">Simulacro Diagnóstico Mixto</h2>
+                <p class="text-slate-300 dark:text-indigo-100/90 text-sm mt-1">8 preguntas seleccionadas (2 por eje) para construir tu radar M1 en minutos.</p>
               </div>
-              <div class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white text-indigo-700 font-extrabold text-sm shadow-sm shrink-0">
-                <span>Iniciar Simulacro</span>
-                <span>→</span>
+              <div class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white text-slate-900 dark:text-indigo-700 font-display font-extrabold text-sm shrink-0">
+                <span>Iniciar</span>
+                ${ICONS.arrowRight}
               </div>
             </button>
           </section>
 
           <!-- Práctica por Eje -->
           <section>
-            <div class="flex items-center justify-between mb-3 px-1">
-              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Práctica por Eje Temático</h2>
-              <span class="text-xs font-semibold text-slate-500">4 ejes · 5 preguntas c/u</span>
+            <div class="flex items-center justify-between mb-3.5 px-1">
+              <h2 class="font-display text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Práctica por Eje Temático</h2>
+              <span class="font-mono text-xs font-semibold text-slate-500 dark:text-slate-400">4 ejes · 5 ítems c/u</span>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               ${axisCardsHTML}
             </div>
           </section>
@@ -1849,35 +2746,39 @@
       const q = getQuestionById(state.queue[state.currentIndex]);
       const progressPct = Math.round(((state.currentIndex) / state.queue.length) * 100);
       const isLast = state.currentIndex + 1 === state.queue.length;
+      const axisObj = AXES.find(a => a.id === q.axis);
 
       let bodyHTML = '';
 
       // PASO A: PREGUNTA MADRE
       if (state.phase === 'mother') {
         const optionsHTML = q.options.map(opt => `
-          <button onclick="handleMotherAnswer('${opt.key}')" class="option-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 flex items-center gap-3.5 transition">
-            <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0">${opt.key}</span>
-            <span class="text-sm sm:text-base font-medium text-slate-800 leading-snug">${opt.text}</span>
+          <button onclick="handleMotherAnswer('${opt.key}')" class="btn-tactile w-full text-left p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700/90 bg-white dark:bg-slate-900 hover:border-indigo-500 dark:hover:border-indigo-400 hover:bg-indigo-50/40 dark:hover:bg-indigo-500/10 flex items-center gap-3.5 group">
+            <span class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 group-hover:bg-indigo-600 group-hover:text-white text-slate-700 dark:text-slate-300 font-mono font-extrabold text-sm flex items-center justify-center shrink-0 transition-colors">${opt.key}</span>
+            <span class="text-sm sm:text-base font-medium text-slate-800 dark:text-slate-100 leading-snug">${opt.text}</span>
           </button>
         `).join('');
 
         bodyHTML = `
-          <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/90 shadow-soft animate-fade-up">
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-7 border border-slate-200/90 dark:border-slate-800 shadow-soft dark:shadow-soft-dark animate-fade-up">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div class="flex items-center gap-2">
-                <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-mono text-xs font-bold">${q.id}</span>
-                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold">${q.axisLabel}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs font-bold">${q.id}</span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">
+                  <span class="w-3.5 h-3.5 inline-flex items-center">${axisObj.icon}</span>
+                  <span>${q.axisLabel}</span>
+                </span>
               </div>
-              <span class="text-xs font-bold text-slate-400">Pregunta ${state.currentIndex + 1} de ${state.queue.length}</span>
+              <span class="font-mono text-xs font-bold text-slate-400 dark:text-slate-500">${state.currentIndex + 1} / ${state.queue.length}</span>
             </div>
 
-            <div class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed mb-4">
+            <div class="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-50 leading-relaxed mb-4">
               ${q.stem}
             </div>
 
             ${q.svg ? getDiagramSVG(q.svg) : ''}
 
-            <div class="space-y-3 mt-5">
+            <div class="space-y-3.5 mt-5">
               ${optionsHTML}
             </div>
           </div>
@@ -1888,20 +2789,21 @@
       else if (state.phase === 'mother_correct') {
         const correctOpt = q.options.find(o => o.key === q.correct);
         bodyHTML = `
-          <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-emerald-200 shadow-soft text-center animate-pop">
-            <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-4">
-              🎯
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border-2 border-emerald-400/70 dark:border-emerald-500/50 shadow-soft dark:shadow-soft-dark text-center animate-pop">
+            <div class="w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30 flex items-center justify-center mx-auto mb-4">
+              ${ICONS.checkBadge}
             </div>
-            <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold uppercase tracking-wide mb-2">
-              ¡Seco/a! Dominada a la primera
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold uppercase tracking-wider mb-2">
+              Dominada a la primera
             </span>
-            <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-2">Respuesta correcta: ${correctOpt.key}</h2>
-            <p class="text-base font-semibold text-slate-700 bg-slate-50 inline-block px-4 py-2 rounded-xl border border-slate-200 mb-6">
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mb-2">Respuesta correcta: ${correctOpt.key}</h2>
+            <p class="text-base font-semibold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800/80 inline-block px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 mb-6">
               ${correctOpt.text}
             </p>
             <div>
-              <button onclick="nextQuestion()" class="option-btn w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base shadow-sm transition">
-                ${isLast ? 'Ver Mi Mapa de Brechas →' : 'Siguiente Pregunta →'}
+              <button onclick="nextQuestion()" class="btn-tactile-emerald inline-flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-extrabold text-sm sm:text-base">
+                <span>${isLast ? 'Ver Mi Mapa de Brechas' : 'Siguiente Pregunta'}</span>
+                ${ICONS.arrowRight}
               </button>
             </div>
           </div>
@@ -1912,39 +2814,17 @@
       else if (state.phase === 'ladder_step1' || state.phase === 'ladder_step2' || state.phase === 'ladder_clone') {
         const stepIdx = state.phase === 'ladder_step1' ? 1 : (state.phase === 'ladder_step2' ? 2 : 3);
 
-        const stepperHTML = `
-          <div class="flex items-center justify-between gap-2 mb-5">
-            ${[
-              { n: 1, label: 'Peldaño 1' },
-              { n: 2, label: 'Peldaño 2' },
-              { n: 3, label: 'Clon PAES' }
-            ].map(s => {
-              const isDone = stepIdx > s.n;
-              const isActive = stepIdx === s.n;
-              const pillClass = isDone
-                ? 'bg-emerald-100 text-emerald-700 border-emerald-200'
-                : (isActive ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-slate-100 text-slate-400 border-slate-200');
-              return `
-                <div class="flex-1 text-center py-2 px-2 rounded-xl border text-xs font-bold transition ${pillClass}">
-                  ${isDone ? '✓ ' : ''}${s.label}
-                </div>
-              `;
-            }).join('')}
-          </div>
-        `;
-
-        // Tarjeta breve de diagnóstico exacto
         const diagnosticCard = `
-          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-5 animate-fade-up">
+          <div class="bg-amber-50/90 dark:bg-amber-500/10 border border-amber-200/90 dark:border-amber-500/30 rounded-2xl p-4 mb-5 ${state.shakeDiagnostic ? 'animate-shake' : 'animate-fade-up'}">
             <div class="flex items-start gap-3">
-              <div class="w-8 h-8 rounded-xl bg-amber-200/80 text-amber-800 flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">
-                🪜
+              <div class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
+                ${ICONS.stairs}
               </div>
               <div>
-                <div class="text-xs font-extrabold uppercase tracking-wide text-amber-800">
-                  Escalera Activada · ${state.activeDiagnostic.skill}
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                  Brecha detectada · ${state.activeDiagnostic.skill}
                 </div>
-                <p class="text-sm text-amber-950 font-medium mt-0.5 leading-snug">
+                <p class="text-sm text-amber-950 dark:text-amber-100/90 font-medium mt-0.5 leading-snug">
                   ${state.activeDiagnostic.diagnosis}
                 </p>
               </div>
@@ -1965,8 +2845,9 @@
           clickFn = 'handleStepAnswer(1, ';
           if (state.stepHintVisible) {
             hintHTML = `
-              <div class="mt-4 p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs sm:text-sm text-indigo-900 font-medium animate-fade-up">
-                💡 <strong>Pista rápida:</strong> ${q.step1.hint}
+              <div class="mt-4 p-3.5 rounded-xl bg-indigo-50/90 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/30 text-xs sm:text-sm text-indigo-950 dark:text-indigo-200 font-medium flex items-start gap-2.5 animate-fade-up">
+                <span class="text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5">${ICONS.bulb}</span>
+                <span><strong>Pista:</strong> ${q.step1.hint}</span>
               </div>
             `;
           }
@@ -1977,13 +2858,14 @@
           clickFn = 'handleStepAnswer(2, ';
           if (state.stepHintVisible) {
             hintHTML = `
-              <div class="mt-4 p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs sm:text-sm text-indigo-900 font-medium animate-fade-up">
-                💡 <strong>Pista rápida:</strong> ${q.step2.hint}
+              <div class="mt-4 p-3.5 rounded-xl bg-indigo-50/90 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/30 text-xs sm:text-sm text-indigo-950 dark:text-indigo-200 font-medium flex items-start gap-2.5 animate-fade-up">
+                <span class="text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5">${ICONS.bulb}</span>
+                <span><strong>Pista:</strong> ${q.step2.hint}</span>
               </div>
             `;
           }
         } else {
-          cardTitle = 'Validación · Clon Isomórfico PAES';
+          cardTitle = 'Clon PAES · Validación final';
           promptText = q.clone.prompt;
           optionsList = q.clone.options;
           clickFn = 'handleCloneAnswer(';
@@ -1991,27 +2873,28 @@
 
         const stepOptionsHTML = optionsList.map(opt => {
           const isWrongBefore = stepIdx < 3 && state.wrongKeysThisStep.includes(opt.key);
+          const shouldShake = stepIdx < 3 && state.lastWrongKey === opt.key;
           const btnStyle = isWrongBefore
-            ? 'border-rose-200 bg-rose-50/70 text-rose-400 cursor-not-allowed opacity-70'
-            : 'border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800';
+            ? 'border-rose-300 dark:border-rose-500/40 bg-rose-50/80 dark:bg-rose-500/10 text-rose-500 dark:text-rose-400 cursor-not-allowed opacity-75'
+            : 'border-slate-200 dark:border-slate-700/90 bg-white dark:bg-slate-900 hover:border-indigo-500 dark:hover:border-indigo-400 hover:bg-indigo-50/40 dark:hover:bg-indigo-500/10 text-slate-800 dark:text-slate-100';
           return `
-            <button ${isWrongBefore ? 'disabled' : ''} onclick="${clickFn}'${opt.key}')" class="option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 ${btnStyle} flex items-center gap-3 transition">
-              <span class="w-8 h-8 rounded-xl ${isWrongBefore ? 'bg-rose-100 text-rose-500' : 'bg-slate-100 text-slate-700'} font-extrabold text-xs sm:text-sm flex items-center justify-center shrink-0">${opt.key}</span>
+            <button ${isWrongBefore ? 'disabled' : ''} onclick="${clickFn}'${opt.key}')" class="btn-tactile ${shouldShake ? 'animate-shake' : ''} w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 ${btnStyle} flex items-center gap-3 group">
+              <span class="w-8 h-8 rounded-xl font-mono font-extrabold text-xs sm:text-sm flex items-center justify-center shrink-0 transition-colors ${isWrongBefore ? 'bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-300' : 'bg-slate-100 dark:bg-slate-800 group-hover:bg-indigo-600 group-hover:text-white text-slate-700 dark:text-slate-300'}">${opt.key}</span>
               <span class="text-sm sm:text-base font-medium leading-snug">${opt.text}</span>
             </button>
           `;
         }).join('');
 
         bodyHTML = `
-          <div class="animate-fade-up">
+          <div>
             ${diagnosticCard}
-            <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/90 shadow-soft">
-              ${stepperHTML}
-              <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 mb-2">${cardTitle}</div>
-              <div class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed mb-5">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-7 border border-slate-200/90 dark:border-slate-800 shadow-soft dark:shadow-soft-dark animate-fade-up">
+              ${renderVisualStaircase(stepIdx)}
+              <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-2">${cardTitle}</div>
+              <div class="text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-50 leading-relaxed mb-5">
                 ${promptText}
               </div>
-              <div class="space-y-2.5">
+              <div class="space-y-3">
                 ${stepOptionsHTML}
               </div>
               ${hintHTML}
@@ -2020,49 +2903,51 @@
         `;
       }
 
-      // RESULTADO FINAL DE LA ESCALERA (CLON APROBADO O PENDIENTE)
+      // RESULTADO FINAL DE LA ESCALERA
       else if (state.phase === 'ladder_done') {
         const passed = state.cloneResult === 'passed';
         const correctCloneOpt = q.clone.options.find(o => o.key === q.clone.correct);
 
         if (passed) {
           bodyHTML = `
-            <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-emerald-300 shadow-soft text-center animate-pop">
-              <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-4">
-                🏆
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border-2 border-emerald-400/70 dark:border-emerald-500/50 shadow-soft dark:shadow-soft-dark text-center animate-pop">
+              <div class="w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30 flex items-center justify-center mx-auto mb-4">
+                ${ICONS.trophy}
               </div>
-              <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold uppercase tracking-wide mb-2">
-                ¡Brecha Superada!
+              <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold uppercase tracking-wider mb-2">
+                Brecha Superada
               </span>
-              <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-2">Transferencia lograda</h2>
-              <p class="text-sm text-slate-600 max-w-md mx-auto mb-5">
-                Superaste el clon PAES sin problemas. Marcamos <strong>${state.activeDiagnostic.skill}</strong> como <strong>Recuperada</strong> en tu mapa.
+              <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mb-2">Transferencia lograda</h2>
+              <p class="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto mb-6 leading-relaxed">
+                Superaste el clon PAES sin problemas. Marcamos <strong class="text-slate-900 dark:text-slate-100">${state.activeDiagnostic.skill}</strong> como <strong class="text-emerald-600 dark:text-emerald-400">Recuperada</strong> en tu mapa.
               </p>
-              <button onclick="nextQuestion()" class="option-btn w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base shadow-sm transition">
-                ${isLast ? 'Ver Mi Mapa de Brechas →' : 'Siguiente Pregunta →'}
+              <button onclick="nextQuestion()" class="btn-tactile-emerald inline-flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-extrabold text-sm sm:text-base">
+                <span>${isLast ? 'Ver Mi Mapa de Brechas' : 'Siguiente Pregunta'}</span>
+                ${ICONS.arrowRight}
               </button>
             </div>
           `;
         } else {
           bodyHTML = `
-            <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-amber-300 shadow-soft animate-pop">
-              <div class="flex items-center gap-3 mb-4">
-                <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl shrink-0">
-                  📌
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border-2 border-amber-300 dark:border-amber-500/50 shadow-soft dark:shadow-soft-dark animate-shake">
+              <div class="flex items-center gap-3.5 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-500/30 flex items-center justify-center shrink-0">
+                  ${ICONS.bookmark}
                 </div>
                 <div>
-                  <span class="text-xs font-extrabold uppercase tracking-wide text-amber-700">Anotada para Reforzar</span>
-                  <h2 class="text-lg sm:text-xl font-black text-slate-900">La respuesta correcta del clon era ${correctCloneOpt.key} (${correctCloneOpt.text})</h2>
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400">Guardada para reforzar</span>
+                  <h2 class="font-display text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">La respuesta del clon era ${correctCloneOpt.key} (${correctCloneOpt.text})</h2>
                 </div>
               </div>
-              <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 text-sm text-slate-700 leading-relaxed mb-6">
-                <strong>Explicación breve:</strong> ${q.clone.explanation}
+              <div class="bg-slate-50 dark:bg-slate-950/60 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-5">
+                <strong class="text-slate-900 dark:text-white">Explicación breve:</strong> ${q.clone.explanation}
               </div>
-              <p class="text-xs text-slate-500 mb-5">
-                Tranqui: dejamos <strong>${state.activeDiagnostic.skill}</strong> guardada en tu Mapa de Brechas para que puedas re-practicarla cuando quieras.
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-6">
+                Dejamos <strong class="text-slate-800 dark:text-slate-200">${state.activeDiagnostic.skill}</strong> guardada en tu Mapa de Brechas para re-practicarla cuando quieras.
               </p>
-              <button onclick="nextQuestion()" class="option-btn w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm sm:text-base shadow-sm transition">
-                ${isLast ? 'Ver Mi Mapa de Brechas →' : 'Continuar →'}
+              <button onclick="nextQuestion()" class="btn-tactile-primary inline-flex items-center justify-center gap-2 w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-display font-extrabold text-sm sm:text-base">
+                <span>${isLast ? 'Ver Mi Mapa de Brechas' : 'Continuar'}</span>
+                ${ICONS.arrowRight}
               </button>
             </div>
           `;
@@ -2073,19 +2958,23 @@
         <div class="space-y-4">
           <!-- Cabecera de Sesión -->
           <div class="flex items-center justify-between gap-3">
-            <button onclick="goToLobby()" class="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-slate-500 hover:text-slate-800 transition">
-              <span>←</span>
+            <button onclick="goToLobby()" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+              ${ICONS.arrowLeft}
               <span>Volver al Lobby</span>
             </button>
-            <span class="text-xs font-bold text-slate-500 truncate">${state.sessionTitle}</span>
+            <span class="text-xs font-bold text-slate-500 dark:text-slate-400 truncate">${state.sessionTitle}</span>
           </div>
 
-          <!-- Barra de Progreso de Sesión -->
-          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-            <div class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: ${progressPct}%"></div>
+          <!-- Barra de Progreso Segmentada -->
+          <div class="w-full h-2 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-indigo-600 dark:bg-indigo-400 rounded-full transition-all duration-300" style="width: ${progressPct}%"></div>
           </div>
 
           ${bodyHTML}
+
+          <div class="hidden sm:flex items-center justify-center gap-4 pt-1 text-[11px] font-medium text-slate-400 dark:text-slate-500">
+            <span>Atajos: teclas <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-slate-600 dark:text-slate-300">A–D</kbd> para responder · <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-slate-600 dark:text-slate-300">Enter</kbd> para continuar</span>
+          </div>
         </div>
       `;
     }
@@ -2094,7 +2983,6 @@
     function renderDashboard() {
       const stats = computeStats();
 
-      // Brechas detectadas (todas las preguntas donde se activó la escalera)
       const gaps = QUESTIONS
         .filter(q => progress[q.id] && progress[q.id].skill)
         .map(q => ({
@@ -2116,13 +3004,16 @@
         return `
           <div class="space-y-1.5">
             <div class="flex items-center justify-between text-xs sm:text-sm">
-              <span class="font-bold text-slate-800">${axis.icon} ${axis.name}</span>
-              <span class="font-semibold text-slate-600">
-                ${a.answered === 0 ? 'Sin intentos' : `${okCount}/${a.answered} logradas (${pct}%)`}
+              <span class="inline-flex items-center gap-2 font-bold text-slate-800 dark:text-slate-200">
+                <span class="text-indigo-600 dark:text-indigo-400 w-4 h-4 inline-flex items-center">${axis.icon}</span>
+                <span>${axis.name}</span>
+              </span>
+              <span class="font-mono text-xs font-semibold text-slate-600 dark:text-slate-400">
+                ${a.answered === 0 ? 'Sin intentos' : `${okCount}/${a.answered} (${pct}%)`}
               </span>
             </div>
-            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
-              <div class="h-full bg-indigo-600 rounded-full transition-all duration-500" style="width: ${totalPct}%"></div>
+            <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-indigo-600 dark:bg-indigo-400 rounded-full transition-all duration-500" style="width: ${totalPct}%"></div>
             </div>
           </div>
         `;
@@ -2130,26 +3021,28 @@
 
       const gapsHTML = gaps.length === 0
         ? `
-          <div class="text-center py-8 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-            <div class="text-2xl mb-2">🧭</div>
-            <p class="text-sm font-semibold text-slate-700">Aún no se han registrado brechas.</p>
-            <p class="text-xs text-slate-500 mt-1">Cuando falles una pregunta, la Escalera Cognitiva registrará aquí la micro-habilidad exacta y si lograste superarla.</p>
+          <div class="text-center py-9 px-4 bg-slate-50 dark:bg-slate-950/60 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
+            <div class="w-12 h-12 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500 flex items-center justify-center mx-auto mb-3">
+              ${ICONS.compass}
+            </div>
+            <p class="text-sm font-bold text-slate-700 dark:text-slate-200">Aún no se han registrado brechas</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">Cuando falles una pregunta, la Escalera Cognitiva mapeará aquí la micro-habilidad exacta y tu avance al superarla.</p>
           </div>
         `
         : gaps.map(g => {
             const isRecovered = g.status === 'recovered';
             return `
-              <div class="p-4 rounded-2xl border ${isRecovered ? 'bg-emerald-50/60 border-emerald-200' : 'bg-amber-50/70 border-amber-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="p-4 rounded-2xl border ${isRecovered ? 'bg-emerald-50/60 dark:bg-emerald-500/10 border-emerald-200/90 dark:border-emerald-500/30' : 'bg-amber-50/70 dark:bg-amber-500/10 border-amber-200/90 dark:border-amber-500/30'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <div class="flex flex-wrap items-center gap-2 mb-1">
-                    <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700">${g.id}</span>
-                    <span class="text-xs font-semibold text-slate-500">${g.axisLabel}</span>
+                    <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300">${g.id}</span>
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${g.axisLabel}</span>
                   </div>
-                  <div class="font-bold text-sm text-slate-900">${g.skill}</div>
-                  <p class="text-xs text-slate-600 mt-0.5">${g.diagnosis}</p>
+                  <div class="font-bold text-sm text-slate-900 dark:text-white">${g.skill}</div>
+                  <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-snug">${g.diagnosis}</p>
                 </div>
-                <span class="self-start sm:self-center shrink-0 px-3 py-1 rounded-full text-xs font-extrabold ${isRecovered ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-200/80 text-amber-900'}">
-                  ${isRecovered ? '✓ Recuperada' : '🎯 Reforzar'}
+                <span class="self-start sm:self-center shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold ${isRecovered ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300' : 'bg-amber-200/80 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300'}">
+                  ${isRecovered ? `${ICONS.checkCircle}<span>Recuperada</span>` : `${ICONS.target}<span>Reforzar</span>`}
                 </span>
               </div>
             `;
@@ -2157,50 +3050,75 @@
 
       return `
         <div class="space-y-6 animate-fade-up">
-          <div class="flex items-center justify-between">
-            <button onclick="goToLobby()" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-600 hover:text-indigo-700 transition">
-              <span>←</span>
+          <!-- Acciones superiores -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button onclick="goToLobby()" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition">
+              ${ICONS.arrowLeft}
               <span>Volver al Lobby</span>
             </button>
-            <button onclick="openResetModal()" class="text-xs font-bold text-rose-600 hover:text-rose-800 px-3 py-1.5 rounded-xl hover:bg-rose-50 transition">
-              Reiniciar progreso
-            </button>
+            <div class="flex items-center gap-2">
+              <button onclick="copyProgressSummary()" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-500/60 px-3 py-1.5 rounded-xl transition">
+                ${ICONS.share}
+                <span>Copiar resumen</span>
+              </button>
+              <button onclick="openResetModal()" class="text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 px-3 py-1.5 rounded-xl transition">
+                Reiniciar
+              </button>
+            </div>
           </div>
 
-          <!-- Puntaje Estimado M1 -->
-          <section class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-soft">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-              <div>
-                <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Mapa de Diagnóstico M1</span>
-                <h1 class="text-2xl font-black text-slate-900 mt-1">Tu Radiografía de Micro-Habilidades</h1>
-                <p class="text-sm text-slate-500 mt-1">Basado en ${stats.answered} de ${stats.total} preguntas respondidas hasta ahora.</p>
-              </div>
-              <div class="bg-indigo-50 border border-indigo-200 rounded-2xl px-6 py-4 text-center shrink-0">
-                <div class="text-[11px] font-bold uppercase tracking-wide text-indigo-600">Puntaje M1 Referencial</div>
-                <div class="text-3xl font-black text-indigo-900 mt-0.5">
-                  ${stats.estimatedScore !== null ? stats.estimatedScore : '—'}
+          <!-- Panel visual principal: Velocímetro + Radar -->
+          <section class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-7 border border-slate-200/90 dark:border-slate-800 shadow-soft dark:shadow-soft-dark">
+            <div class="mb-6">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Radiografía PAES M1</span>
+              <h1 class="font-display text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">Mapa de Equilibrio y Puntaje</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Calculado con ${stats.answered} de ${stats.total} preguntas respondidas hasta ahora.</p>
+            </div>
+
+            <!-- Grid Velocímetro + Radar -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center pb-6 border-b border-slate-100 dark:border-slate-800">
+              <div class="rounded-2xl bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 p-5 flex flex-col items-center justify-center">
+                ${renderScoreGauge(stats.estimatedScore)}
+                <div class="mt-4 grid grid-cols-3 gap-2 w-full text-center pt-3 border-t border-slate-200/70 dark:border-slate-800">
+                  <div>
+                    <div class="font-mono text-base font-extrabold text-emerald-600 dark:text-emerald-400">${stats.mastered}</div>
+                    <div class="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Dominadas</div>
+                  </div>
+                  <div>
+                    <div class="font-mono text-base font-extrabold text-indigo-600 dark:text-indigo-400">${stats.recovered}</div>
+                    <div class="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Recuperadas</div>
+                  </div>
+                  <div>
+                    <div class="font-mono text-base font-extrabold text-amber-600 dark:text-amber-400">${stats.needsWork}</div>
+                    <div class="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Reforzar</div>
+                  </div>
                 </div>
-                <div class="text-[11px] font-medium text-indigo-700/80">escala 100 – 1000</div>
+              </div>
+
+              <div class="rounded-2xl bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 p-4 flex flex-col items-center justify-center">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Equilibrio por Eje</div>
+                ${renderRadarChart(stats)}
               </div>
             </div>
 
-            <!-- Precisión por Eje -->
-            <div class="mt-6 pt-6 border-t border-slate-100 space-y-4">
-              <h2 class="text-sm font-extrabold text-slate-900 uppercase tracking-wide">Precisión por Eje Temático</h2>
+            <!-- Detalle por eje -->
+            <div class="mt-6 space-y-4">
+              <h2 class="text-xs font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Precisión por Eje Temático</h2>
               ${axisBarsHTML}
             </div>
           </section>
 
           <!-- Lista de Brechas Detectadas -->
-          <section class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-soft">
+          <section class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-7 border border-slate-200/90 dark:border-slate-800 shadow-soft dark:shadow-soft-dark">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
               <div>
-                <h2 class="text-lg font-extrabold text-slate-900">Brechas Detectadas (${gaps.length})</h2>
-                <p class="text-xs text-slate-500">Micro-habilidades activadas mediante la Escalera Cognitiva.</p>
+                <h2 class="font-display text-lg font-extrabold text-slate-900 dark:text-white">Brechas Detectadas (${gaps.length})</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Micro-habilidades activadas mediante la Escalera Cognitiva.</p>
               </div>
               ${pendingCount > 0 ? `
-                <button onclick="startRetryPendingSession()" class="option-btn px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs sm:text-sm shadow-sm transition">
-                  Re-practicar ${pendingCount} pendiente${pendingCount > 1 ? 's' : ''} →
+                <button onclick="startRetryPendingSession()" class="btn-tactile-amber inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-extrabold text-xs sm:text-sm">
+                  <span>Re-practicar ${pendingCount} pendiente${pendingCount > 1 ? 's' : ''}</span>
+                  ${ICONS.arrowRight}
                 </button>
               ` : ''}
             </div>
@@ -2214,7 +3132,7 @@
     }
 
     // =========================================================================
-    // 8. RENDER PRINCIPAL Y EVENTOS DEL MODAL
+    // 11. RENDER PRINCIPAL, TEMA, SONIDO, TECLADO Y MODAL
     // =========================================================================
     function render() {
       const app = document.getElementById('app');
@@ -2225,13 +3143,64 @@
       } else if (state.view === 'dashboard') {
         app.innerHTML = renderDashboard();
       }
-      // Renderizar LaTeX con KaTeX tras cada cambio de pantalla o estado
+      updateStreakUI(false);
       renderMath();
     }
+
+    // Controles de Tema y Sonido
+    function syncHeaderControls() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const themeBtn = document.getElementById('theme-toggle-btn');
+      const soundBtn = document.getElementById('sound-toggle-btn');
+      if (themeBtn) themeBtn.innerHTML = isDark ? ICONS.sun : ICONS.moon;
+      if (soundBtn) {
+        soundBtn.innerHTML = soundEnabled ? ICONS.soundOn : ICONS.soundOff;
+        soundBtn.classList.toggle('opacity-55', !soundEnabled);
+      }
+    }
+
+    document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem('paes_escalera_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      SFX.tap();
+      syncHeaderControls();
+    });
+
+    document.getElementById('sound-toggle-btn').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      try { localStorage.setItem(SOUND_KEY, soundEnabled ? 'on' : 'off'); } catch (e) {}
+      if (soundEnabled) SFX.tap();
+      syncHeaderControls();
+    });
+
+    // Atajos de teclado (A-D / 1-4 y Enter) para experiencia ágil en escritorio
+    document.addEventListener('keydown', (e) => {
+      if (state.view !== 'session') return;
+      if (!document.getElementById('reset-modal').classList.contains('hidden')) return;
+
+      const key = e.key.toUpperCase();
+      const mapNum = { '1': 'A', '2': 'B', '3': 'C', '4': 'D' };
+      const letter = mapNum[key] || (['A', 'B', 'C', 'D'].includes(key) ? key : null);
+
+      if (letter) {
+        if (state.phase === 'mother') {
+          handleMotherAnswer(letter);
+        } else if (state.phase === 'ladder_step1' && !state.wrongKeysThisStep.includes(letter)) {
+          handleStepAnswer(1, letter);
+        } else if (state.phase === 'ladder_step2' && !state.wrongKeysThisStep.includes(letter)) {
+          handleStepAnswer(2, letter);
+        } else if (state.phase === 'ladder_clone') {
+          handleCloneAnswer(letter);
+        }
+      } else if (e.key === 'Enter' && (state.phase === 'mother_correct' || state.phase === 'ladder_done')) {
+        nextQuestion();
+      }
+    });
 
     // Modal de reinicio
     const resetModal = document.getElementById('reset-modal');
     function openResetModal() {
+      SFX.tap();
       resetModal.classList.remove('hidden');
       resetModal.classList.add('flex');
     }
@@ -2246,16 +3215,17 @@
       saveProgress();
       closeResetModal();
       goToLobby();
+      showToast('Progreso reiniciado');
     });
 
     // Botones de navegación superior
     document.getElementById('nav-home-btn').addEventListener('click', goToLobby);
     document.getElementById('nav-map-btn').addEventListener('click', goToDashboard);
 
-    // Inicialización segura tras cargar KaTeX
+    // Inicialización
     window.addEventListener('DOMContentLoaded', () => {
+      syncHeaderControls();
       render();
-      // Re-renderizar KaTeX en caso de que el script defer termine milisegundos después
       window.addEventListener('load', renderMath);
     });
   </script>
