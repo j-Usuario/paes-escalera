@@ -3,1085 +3,1381 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PAES M1 — Diagnóstico Guiado y Clases Rápidas</title>
+  <title>Escalera M1 · Simulador PAES con Guía y Clases Rápidas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
   <style>
-    :root {
-      --bg: #f4f6fb;
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-soft: #eff6ff;
-      --success: #059669;
-      --success-soft: #ecfdf5;
-      --danger: #dc2626;
-      --danger-soft: #fef2f2;
-      --warn: #d97706;
-      --warn-soft: #fffbeb;
-      --purple: #7c3aed;
-      --purple-soft: #f5f3ff;
-      --radius: 14px;
-      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
-    }
+    body { font-family: 'Inter', sans-serif; }
+    .font-display { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
 
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
+    .btn-tactile {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
     }
+    .btn-tactile:active { transform: scale(0.985); }
 
-    /* Header */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .header-inner {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 1.05rem;
-      letter-spacing: -0.02em;
-    }
-    .brand-badge {
-      background: var(--primary);
-      color: #fff;
-      padding: 4px 9px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-    .nav-tabs {
-      display: flex;
-      gap: 6px;
-      background: var(--surface-2);
-      padding: 4px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-    .nav-tab {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 0.88rem;
-      padding: 8px 13px;
-      border-radius: 9px;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .nav-tab.active {
-      background: var(--surface);
-      color: var(--primary);
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
-    }
-    .help-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s;
-    }
-    .help-btn:hover { background: var(--primary-soft); color: var(--primary); border-color: #bfdbfe; }
+    .animate-fade-up { animation: fadeUp 0.25s ease-out both; }
 
-    /* Main Layout */
-    main {
-      max-width: 900px;
-      margin: 22px auto 64px;
-      padding: 0 16px;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px;
-      box-shadow: var(--shadow);
-      margin-bottom: 18px;
-    }
-    .hidden { display: none !important; }
-
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 11px 18px;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 0.93rem;
-      cursor: pointer;
-      border: 1px solid transparent;
-      transition: all 0.15s;
-      text-decoration: none;
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
-    .btn-secondary:hover { background: #eef2f7; }
-    .btn-warn { background: var(--warn-soft); color: #92400e; border-color: #fcd34d; }
-    .btn-warn:hover { background: #fef3c7; }
-    .btn-purple { background: var(--purple-soft); color: var(--purple); border-color: #ddd6fe; }
-    .btn-purple:hover { background: #ede9fe; }
-    .btn-danger-ghost { background: transparent; color: var(--danger); border-color: #fecaca; }
-    .btn-danger-ghost:hover { background: var(--danger-soft); }
-    .btn-ghost { background: transparent; color: var(--muted); padding: 8px 10px; }
-    .btn-ghost:hover { color: var(--text); background: var(--surface-2); }
-    .btn-sm { padding: 7px 12px; font-size: 0.84rem; border-radius: 8px; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    /* Contextual Guide Banner (Tooltip) */
-    .guide-banner {
-      background: linear-gradient(135deg, #eff6ff, #f5f3ff);
-      border: 1px solid #bfdbfe;
-      border-left: 4px solid var(--primary);
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-bottom: 18px;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-    .guide-banner-text { flex: 1; min-width: 240px; font-size: 0.9rem; }
-    .guide-banner-text strong { color: var(--primary); display: block; margin-bottom: 3px; }
-    .guide-banner-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-
-    /* Pills & Badges */
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-    .pill-blue { background: var(--primary-soft); color: var(--primary); }
-    .pill-green { background: var(--success-soft); color: var(--success); }
-    .pill-red { background: var(--danger-soft); color: var(--danger); }
-    .pill-amber { background: var(--warn-soft); color: #b45309; }
-    .pill-purple { background: var(--purple-soft); color: var(--purple); }
-    .pill-gray { background: #f1f5f9; color: #475569; }
-
-    /* Diagnostic Hub */
-    .mode-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
-      margin-top: 16px;
-    }
-    .mode-card {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      background: var(--surface-2);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-    }
-    .mode-card.featured {
-      background: #fff;
-      border: 2px solid var(--primary);
-      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.08);
-    }
-    .mode-card h3 { margin: 6px 0; font-size: 1.1rem; }
-    .mode-card p { margin: 0; color: var(--muted); font-size: 0.9rem; }
-
-    /* Question UI */
-    .q-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-    .progress-track {
-      height: 8px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 18px;
-    }
-    .progress-fill {
-      height: 100%;
-      background: var(--primary);
-      transition: width 0.25s ease;
-    }
-    .q-stem {
-      font-size: 1.07rem;
-      font-weight: 500;
-      margin-bottom: 18px;
-    }
-    .options-list {
-      display: grid;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .option-btn {
-      width: 100%;
-      text-align: left;
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 13px 16px;
-      font-size: 0.97rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      transition: all 0.15s;
-    }
-    .option-btn:hover:not(:disabled) {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-    }
-    .option-key {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      flex-shrink: 0;
-    }
-    .option-btn.selected { border-color: var(--primary); background: var(--primary-soft); }
-    .option-btn.selected .option-key { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .option-btn.correct { border-color: var(--success); background: var(--success-soft); }
-    .option-btn.correct .option-key { background: var(--success); color: #fff; border-color: var(--success); }
-    .option-btn.wrong { border-color: var(--danger); background: var(--danger-soft); }
-    .option-btn.wrong .option-key { background: var(--danger); color: #fff; border-color: var(--danger); }
-
-    /* Omit / Don't know box */
-    .omit-box {
-      border-top: 1px dashed var(--border);
-      padding-top: 14px;
-      margin-top: 6px;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 6px;
-    }
-    .micro-note {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    /* Feedback Box */
-    .feedback-box {
-      border-radius: 12px;
-      padding: 16px;
-      margin-top: 14px;
-      border: 1px solid var(--border);
-    }
-    .feedback-box.ok { background: var(--success-soft); border-color: #a7f3d0; }
-    .feedback-box.err { background: var(--danger-soft); border-color: #fecaca; }
-    .proactive-alert {
-      background: var(--purple-soft);
-      border: 1.5px solid #c4b5fd;
-      border-radius: 12px;
-      padding: 15px;
-      margin-top: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    /* Filters */
-    .filter-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-      align-items: center;
-    }
-    .chip {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .search-input {
-      flex: 1;
-      min-width: 200px;
-      padding: 9px 13px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.92rem;
-    }
-
-    /* Results */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
-      margin: 16px 0;
-    }
-    .stat-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      text-align: center;
-    }
-    .stat-num { font-size: 1.6rem; font-weight: 800; line-height: 1.2; }
-    .stat-lbl { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
-    .route-list { display: grid; gap: 10px; margin-top: 10px; }
-    .route-item {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 13px 15px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      background: var(--surface);
-    }
-
-    /* Capsules Catalog */
-    .capsules-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 14px;
-    }
-    .capsule-card {
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 16px;
-      background: var(--surface);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      transition: transform 0.15s, box-shadow 0.15s;
-    }
-    .capsule-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07); }
-    .capsule-card.recommended { border-color: #f59e0b; background: #fffdf7; }
-
-    /* Modals */
-    .modal-backdrop {
+    /* =====================================================================
+       SPOTLIGHT + MANITO PALPITANTE + BURBUJA DE CÓMIC
+       ===================================================================== */
+    #comic-spotlight-ring {
       position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: rgba(15, 23, 42, 0.62);
-      backdrop-filter: blur(4px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      overflow-y: auto;
-    }
-    .modal {
-      background: var(--surface);
+      z-index: 90;
+      pointer-events: none;
       border-radius: 18px;
-      max-width: 640px;
-      width: 100%;
-      padding: 24px;
-      box-shadow: 0 25px 60px rgba(15, 23, 42, 0.3);
-      max-height: 92vh;
-      overflow-y: auto;
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.72), 0 0 0 4px #facc15, 0 0 28px 6px rgba(250, 204, 21, 0.55);
+      transition: top 0.28s cubic-bezier(.2,.8,.2,1), left 0.28s cubic-bezier(.2,.8,.2,1), width 0.28s cubic-bezier(.2,.8,.2,1), height 0.28s cubic-bezier(.2,.8,.2,1);
+      animation: ringPulse 1.5s ease-in-out infinite;
     }
-    .modal-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .modal h2 { margin: 0; font-size: 1.25rem; }
-    .close-x {
-      border: none;
-      background: var(--surface-2);
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      font-size: 1.1rem;
-      cursor: pointer;
-      flex-shrink: 0;
+    @keyframes ringPulse {
+      0%, 100% { box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.72), 0 0 0 4px #facc15, 0 0 20px 4px rgba(250, 204, 21, 0.5); }
+      50%      { box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.72), 0 0 0 7px #fde047, 0 0 36px 10px rgba(250, 204, 21, 0.85); }
     }
 
-    /* Two-column contrast in Pre-diagnostic Modal */
-    .contrast-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 12px;
-      margin: 16px 0;
+    #comic-guide-wrap {
+      position: fixed;
+      z-index: 95;
+      pointer-events: none;
+      transition: top 0.28s cubic-bezier(.2,.8,.2,1), left 0.28s cubic-bezier(.2,.8,.2,1);
     }
-    .contrast-box {
-      border-radius: 12px;
-      padding: 15px;
-      border: 1.5px solid var(--border);
-    }
-    .contrast-box.diag { background: var(--primary-soft); border-color: #93c5fd; }
-    .contrast-box.official { background: var(--success-soft); border-color: #6ee7b7; }
-    .contrast-box h4 { margin: 0 0 6px; font-size: 0.98rem; }
-    .contrast-box p { margin: 0; font-size: 0.88rem; }
 
-    /* Story Carousel (4 cards) */
-    .story-bars {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 16px;
+    /* Manito / flecha palpitante */
+    .comic-hand-pointer {
+      position: fixed;
+      z-index: 96;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+      transition: top 0.28s cubic-bezier(.2,.8,.2,1), left 0.28s cubic-bezier(.2,.8,.2,1);
     }
-    .story-bar {
-      height: 5px;
-      border-radius: 999px;
-      background: #e2e8f0;
-      cursor: pointer;
+    .hand-bob-up {
+      animation: handBobUp 0.9s ease-in-out infinite;
     }
-    .story-bar.done { background: var(--primary); }
-    .story-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      min-height: 230px;
+    .hand-bob-down {
+      animation: handBobDown 0.9s ease-in-out infinite;
     }
-    .formula-box {
-      background: #fff;
-      border: 1px solid #dbeafe;
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin: 8px 0;
-      overflow-x: auto;
+    @keyframes handBobUp {
+      0%, 100% { transform: translate(-50%, 0) scale(1); }
+      50%      { transform: translate(-50%, -11px) scale(1.12); }
     }
-    .visual-hint {
+    @keyframes handBobDown {
+      0%, 100% { transform: translate(-50%, 0) scale(1); }
+      50%      { transform: translate(-50%, 11px) scale(1.12); }
+    }
+
+    /* Burbuja estilo cómic */
+    .comic-bubble {
+      pointer-events: auto;
+      position: relative;
+      width: min(355px, calc(100vw - 24px));
+      background: #fffdf5;
+      color: #0f172a;
+      border: 3px solid #0f172a;
+      border-radius: 22px;
+      padding: 16px 18px 14px;
+      box-shadow: 6px 6px 0px #0f172a;
+      animation: bubblePop 0.25s cubic-bezier(.18,.89,.32,1.28) both;
+    }
+    .dark .comic-bubble {
       background: #fefce8;
-      border: 1px dashed #eab308;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.85rem;
-      color: #854d0e;
-      margin-top: 10px;
+      color: #0f172a;
+      border-color: #facc15;
+      box-shadow: 6px 6px 0px #facc15;
     }
-    .step-item {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 10px;
-      align-items: flex-start;
-    }
-    .step-num {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--primary);
-      color: #fff;
-      font-size: 0.8rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-    .trap-box {
-      background: var(--danger-soft);
-      border: 1px solid #fecaca;
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-    .fix-box {
-      background: var(--success-soft);
-      border: 1px solid #a7f3d0;
-      border-radius: 10px;
-      padding: 12px;
-    }
-    .story-nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 16px;
-      gap: 10px;
-      flex-wrap: wrap;
+    @keyframes bubblePop {
+      from { opacity: 0; transform: scale(0.9); }
+      to   { opacity: 1; transform: scale(1); }
     }
 
-    /* Checkbox & toggle */
-    .check-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.88rem;
-      color: var(--muted);
-      cursor: pointer;
+    /* Colita de la burbuja de cómic */
+    .comic-tail {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: #fffdf5;
+      border-left: 3px solid #0f172a;
+      border-top: 3px solid #0f172a;
+      transform: rotate(45deg);
     }
-    .timer-pill {
-      font-variant-numeric: tabular-nums;
-      background: #0f172a;
-      color: #fff;
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
+    .dark .comic-tail {
+      background: #fefce8;
+      border-color: #facc15;
+    }
+    .comic-tail.top {
+      top: -12px;
+    }
+    .comic-tail.bottom {
+      bottom: -12px;
+      transform: rotate(225deg);
+    }
+
+    /* Botón resaltado elevado para recibir clic directo */
+    .guide-target-elevated {
+      position: relative !important;
+      z-index: 92 !important;
     }
   </style>
 </head>
-<body>
-  <header>
-    <div class="header-inner">
-      <div class="brand">
-        <span class="brand-badge">PAES M1</span>
-        <span>Entrenador Guiado</span>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors">
+
+  <!-- Barra de Navegación Superior (mismo formato Escalera M1) -->
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
+    <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <!-- Marca -->
+      <button id="nav-home-btn" class="flex items-center gap-2.5 text-left group focus:outline-none shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 dark:bg-indigo-500 text-white flex items-center justify-center shadow-sm group-hover:bg-indigo-600 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19h5v-5h5V9h6" />
+            <path d="M16 5h4v4" />
+          </svg>
+        </div>
+        <div>
+          <div class="font-display font-extrabold text-slate-900 dark:text-white leading-tight text-sm sm:text-base tracking-tight">
+            Escalera <span class="text-indigo-600 dark:text-indigo-400">M1</span>
+          </div>
+          <div id="header-subtitle" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 hidden sm:block">Simulador M1</div>
+        </div>
+      </button>
+
+      <!-- Controles derechos: Clases + Mapa + Tema + Guía (?) -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Clases Rápidas -->
+        <button id="nav-classes-btn" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-9 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-violet-400 hover:text-violet-600 dark:hover:text-violet-300 transition">
+          <svg class="w-4 h-4 shrink-0 text-violet-600 dark:text-violet-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+          <span>Clases</span>
+        </button>
+
+        <!-- Mapa de Brechas -->
+        <button id="nav-map-btn" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-9 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 transition">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 22 12 12 22 2 12 12 2" /><circle cx="12" cy="12" r="3" />
+          </svg>
+          <span class="hidden sm:inline">Mapa</span>
+        </button>
+
+        <!-- Modo Oscuro -->
+        <button id="theme-toggle-btn" title="Cambiar modo claro/oscuro" class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 flex items-center justify-center transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+
+        <!-- Botón de Rescate / Reactivar Guía (?) -->
+        <button id="guide-help-btn" title="Activar guía interactiva" class="w-9 h-9 rounded-xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 font-extrabold text-sm flex items-center justify-center hover:bg-amber-100 transition">
+          ?
+        </button>
       </div>
-      <nav class="nav-tabs" aria-label="Navegación principal">
-        <button class="nav-tab active" data-tab="diagnostico">Diagnóstico / Ensayo</button>
-        <button class="nav-tab" data-tab="practica">Práctica Libre</button>
-        <button class="nav-tab" data-tab="clases">Clases Rápidas <span id="capsules-count-badge"></span></button>
-      </nav>
-      <button class="help-btn" id="open-help-btn" title="Ayuda, guías y ajustes">?</button>
     </div>
   </header>
 
-  <main>
-    <!-- TAB 1: DIAGNÓSTICO Y ENSAYOS -->
-    <section id="tab-diagnostico">
-      <div id="guide-diagnostico"></div>
+  <!-- Contenedor Principal Dinámico -->
+  <main id="app" class="flex-1 w-full max-w-3xl mx-auto px-4 py-6 sm:py-8"></main>
 
-      <!-- Hub inicial de evaluación -->
-      <div id="diag-hub" class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <div>
-            <span class="pill pill-blue">Paso 1 recomendado</span>
-            <h2 style="margin:8px 0 4px;">Mide tu nivel real antes de estudiar</h2>
-            <p style="margin:0; color:var(--muted); font-size:0.93rem;">
-              Identifica qué temas ya dominas, en cuáles cometes errores típicos y cuáles necesitas aprender desde cero con una clase rápida.
-            </p>
-          </div>
-          <button id="resume-diag-btn" class="btn btn-warn hidden">Retomar diagnóstico guardado</button>
+  <!-- OVERLAY DE GUÍA CÓMIC (Spotlight + Manito Palpitante + Burbuja de Diálogo) -->
+  <div id="comic-spotlight-ring" class="hidden"></div>
+  <div id="comic-hand" class="comic-hand-pointer hidden"></div>
+  <div id="comic-guide-wrap" class="hidden">
+    <div id="comic-bubble" class="comic-bubble">
+      <div id="comic-tail" class="comic-tail top"></div>
+      <div class="flex items-start gap-3">
+        <!-- Personaje / Avatar estilo cómic -->
+        <div class="w-10 h-10 rounded-full bg-amber-300 border-2 border-slate-900 flex items-center justify-center shrink-0 text-lg select-none shadow-[2px_2px_0_#0f172a]">
+          🧭
         </div>
-
-        <div class="mode-grid">
-          <div class="mode-card featured">
-            <div>
-              <span class="pill pill-blue">Recomendado al empezar</span>
-              <h3>Diagnóstico Express (16 preguntas)</h3>
-              <p>4 preguntas por cada eje DEMRE (~15 a 20 min). Incluye el botón <strong>"Omitir"</strong> para detectar vacíos reales sin adivinar al azar.</p>
-            </div>
-            <button class="btn btn-primary" id="start-express-btn">Empezar Diagnóstico Express</button>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span id="comic-step-tag" class="text-[11px] font-extrabold uppercase tracking-wider bg-slate-900 text-amber-300 px-2 py-0.5 rounded-md">Guía</span>
+            <button id="comic-close-x" class="text-slate-500 hover:text-slate-900 font-black text-base leading-none px-1" title="Cerrar">×</button>
           </div>
-
-          <div class="mode-card">
-            <div>
-              <span class="pill pill-green">Reglas PAES Oficiales</span>
-              <h3>Simulacro Estilo Oficial (16 preguntas)</h3>
-              <p>Con cronómetro y <strong>sin botón de omitir</strong>. Entrena el hábito real de la PAES (65 preguntas / 2h 20m): las malas no descuentan puntaje.</p>
-            </div>
-            <button class="btn btn-secondary" id="start-official-btn">Iniciar Simulacro Oficial</button>
-          </div>
-        </div>
-
-        <div id="last-diag-summary" class="hidden" style="margin-top:18px; padding-top:16px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <div id="last-diag-text" style="font-size:0.92rem;"></div>
-          <button class="btn btn-secondary btn-sm" id="view-last-results-btn">Ver mi último resultado y ruta</button>
+          <p id="comic-text" class="text-sm font-semibold text-slate-900 leading-snug"></p>
         </div>
       </div>
 
-      <!-- Runner de Diagnóstico / Simulacro -->
-      <div id="diag-runner" class="card hidden">
-        <div class="q-header">
-          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <span class="pill pill-blue" id="diag-mode-badge">Diagnóstico Express</span>
-            <span class="pill pill-gray" id="diag-axis-badge">Eje</span>
-            <span style="font-size:0.88rem; color:var(--muted); font-weight:600;" id="diag-counter">1 / 16</span>
-          </div>
-          <div style="display:flex; gap:8px; align-items:center;">
-            <span class="timer-pill hidden" id="diag-timer">00:00</span>
-            <button class="btn btn-secondary btn-sm" id="save-exit-diag-btn">Guardar y salir</button>
-          </div>
-        </div>
-        <div class="progress-track"><div class="progress-fill" id="diag-progress-fill" style="width:0%"></div></div>
-        <div class="q-stem" id="diag-stem"></div>
-        <div class="options-list" id="diag-options"></div>
-
-        <!-- Bloque Omitir (solo en Diagnóstico) -->
-        <div id="diag-omit-area" class="omit-box">
-          <button class="btn btn-warn btn-sm" id="diag-omit-btn">Omitir (no conozco este tema)</button>
-          <span class="micro-note">Solo en diagnóstico • En la PAES real <strong>no descuentan puntaje</strong> (ahí siempre responde todas).</span>
-        </div>
-
-        <!-- Recordatorio en Simulacro Oficial -->
-        <div id="official-reminder-area" class="omit-box hidden">
-          <span class="pill pill-green">Regla PAES Oficial</span>
-          <span class="micro-note">En la prueba real las respuestas incorrectas no restan puntos. Si dudas, descarta alternativas y marca siempre una respuesta.</span>
-        </div>
-
-        <div style="display:flex; justify-content:space-between; margin-top:18px; gap:10px;">
-          <button class="btn btn-secondary" id="diag-prev-btn">Anterior</button>
-          <button class="btn btn-primary" id="diag-next-btn">Siguiente</button>
-        </div>
-      </div>
-
-      <!-- Resultados del Diagnóstico -->
-      <div id="diag-results" class="card hidden">
-        <div id="guide-resultados"></div>
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <div>
-            <span class="pill pill-green" id="res-mode-pill">Diagnóstico completado</span>
-            <h2 style="margin:6px 0 0;">Tu mapa de partida PAES M1</h2>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-secondary btn-sm" id="back-to-hub-btn">Volver al menú</button>
-            <button class="btn btn-primary btn-sm" id="go-practice-from-res-btn">Ir a Práctica Libre</button>
-          </div>
-        </div>
-
-        <div class="stats-grid" id="res-stats"></div>
-        <div id="res-omit-pedagogical-note"></div>
-
-        <h3 style="margin:20px 0 8px;">Desglose por eje DEMRE</h3>
-        <div id="res-axes" class="stats-grid"></div>
-
-        <div id="res-omitted-section" style="margin-top:20px;"></div>
-        <div id="res-wrong-section" style="margin-top:20px;"></div>
-        <div id="res-correct-section" style="margin-top:20px;"></div>
-      </div>
-    </section>
-
-    <!-- TAB 2: PRÁCTICA LIBRE -->
-    <section id="tab-practica" class="hidden">
-      <div id="guide-practica"></div>
-
-      <div class="card">
-        <div class="filter-row" id="practice-filters">
-          <button class="chip active" data-axis="Todos">Todos los ejes</button>
-          <button class="chip" data-axis="Números">Números</button>
-          <button class="chip" data-axis="Álgebra y Funciones">Álgebra y Funciones</button>
-          <button class="chip" data-axis="Geometría">Geometría</button>
-          <button class="chip" data-axis="Probabilidad y Estadística">Probabilidad y Estadística</button>
-        </div>
-
-        <div class="q-header">
-          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <span class="pill pill-blue" id="prac-axis-badge">Eje</span>
-            <span class="pill pill-gray" id="prac-topic-badge">Subtema</span>
-          </div>
-          <span style="font-size:0.86rem; color:var(--muted); font-weight:600;" id="prac-counter">Pregunta 1</span>
-        </div>
-
-        <div class="q-stem" id="prac-stem"></div>
-        <div class="options-list" id="prac-options"></div>
-
-        <!-- Botón ANTES de responder -->
-        <div id="prac-before-box" class="omit-box">
-          <button class="btn btn-purple btn-sm" id="prac-dont-know-btn">No conozco este tema — Ver clase rápida (2 min)</button>
-          <span class="micro-note">Abre la explicación sin gastar tu intento. Luego vuelves a responder esta misma pregunta.</span>
-        </div>
-
-        <!-- Feedback DESPUÉS de responder -->
-        <div id="prac-feedback" class="hidden"></div>
-
-        <!-- Aviso proactivo tras 2 errores seguidos en el mismo subtema -->
-        <div id="prac-proactive" class="proactive-alert hidden">
-          <div>
-            <strong style="color:var(--purple);">Detectamos 2 errores seguidos en este mismo tema</strong>
-            <div style="font-size:0.88rem; color:var(--text);" id="prac-proactive-msg"></div>
-          </div>
-          <button class="btn btn-primary btn-sm" id="prac-proactive-btn">Hacer repaso de 2 min</button>
-        </div>
-
-        <div style="display:flex; justify-content:space-between; margin-top:18px; gap:10px; flex-wrap:wrap;">
-          <button class="btn btn-secondary" id="prac-prev-btn">Anterior</button>
-          <div style="display:flex; gap:8px;">
-            <button class="btn btn-secondary" id="prac-retry-btn" style="display:none;">Reintentar</button>
-            <button class="btn btn-primary" id="prac-next-btn">Siguiente pregunta</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: CLASES RÁPIDAS -->
-    <section id="tab-clases" class="hidden">
-      <div id="guide-clases"></div>
-
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-          <div>
-            <h2 style="margin:0;">Clases Rápidas en 4 Tarjetas</h2>
-            <p style="margin:4px 0 0; font-size:0.9rem; color:var(--muted);" id="capsules-source-note">Cargando micro-cápsulas...</p>
-          </div>
-          <span class="pill pill-green" id="capsules-completed-pill">0 vistas</span>
-        </div>
-
-        <div class="filter-row">
-          <input type="search" class="search-input" id="capsule-search" placeholder="Buscar tema (ej. porcentajes, Pitágoras, vértice)..." />
-        </div>
-        <div class="filter-row" id="capsule-axis-filters">
-          <button class="chip active" data-axis="Todos">Todos</button>
-          <button class="chip" data-axis="Recomendadas">Recomendadas para mí</button>
-          <button class="chip" data-axis="Números">Números</button>
-          <button class="chip" data-axis="Álgebra y Funciones">Álgebra y Funciones</button>
-          <button class="chip" data-axis="Geometría">Geometría</button>
-          <button class="chip" data-axis="Probabilidad y Estadística">Probabilidad y Estadística</button>
-        </div>
-
-        <div class="capsules-grid" id="capsules-grid"></div>
-      </div>
-    </section>
-  </main>
-
-  <!-- MODAL 1: BIENVENIDA PRIMERA VISITA -->
-  <div id="welcome-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal">
-      <span class="pill pill-blue">Bienvenido a tu preparador PAES M1</span>
-      <h2 style="margin-top:10px;">¿Cómo quieres empezar hoy?</h2>
-      <p style="color:var(--muted); margin-top:6px;">
-        Podemos guiarte paso a paso con un diagnóstico rápido para armar tu ruta de clases, o dejarte explorar a tu ritmo desde el primer segundo.
-      </p>
-      <div style="display:grid; gap:10px; margin-top:18px;">
-        <button class="btn btn-primary" id="welcome-new-btn">Soy nuevo, empezar mi evaluación y guía</button>
-        <button class="btn btn-secondary" id="welcome-free-btn">Ya sé usar la app, ir directo a practicar</button>
-        <button class="btn btn-ghost" id="welcome-mute-btn" style="font-size:0.86rem;">No mostrar mensajes de ayuda</button>
+      <div class="mt-3.5 pt-2.5 border-t-2 border-dashed border-slate-900/15 flex flex-wrap items-center justify-between gap-2">
+        <button id="comic-mute-btn" class="text-xs font-bold text-slate-500 hover:text-slate-900 underline underline-offset-2">
+          Ya sé usar la app (no mostrar más)
+        </button>
+        <button id="comic-next-btn" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-indigo-700 text-white text-xs font-extrabold border-2 border-slate-900 shadow-[2px_2px_0_#6366f1] transition">
+          Siguiente →
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 2: AVISO PREVIO AL DIAGNÓSTICO (OMITIR VS PAES OFICIAL) -->
-  <div id="pre-diag-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal">
-      <div class="modal-header">
+  <!-- MODAL: CARRUSEL DE 4 TARJETAS (CLASE RÁPIDA) -->
+  <div id="capsule-modal" class="fixed inset-0 z-[110] hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[92vh] overflow-y-auto animate-fade-up">
+      <div class="flex items-start justify-between gap-3 mb-4">
         <div>
-          <span class="pill pill-amber">Antes de comenzar</span>
-          <h2 style="margin-top:6px;">Regla importante sobre omitir preguntas</h2>
+          <div class="flex items-center gap-2 mb-1.5">
+            <span id="cap-eje" class="px-2.5 py-0.5 rounded-full bg-violet-100 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300 text-xs font-bold"></span>
+            <span id="cap-time" class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold"></span>
+          </div>
+          <h3 id="cap-title" class="font-display text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white leading-snug"></h3>
         </div>
-        <button class="close-x" id="close-pre-diag-btn" aria-label="Cerrar">×</button>
+        <button id="cap-close-btn" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-lg flex items-center justify-center shrink-0">×</button>
       </div>
 
-      <div class="contrast-grid">
-        <div class="contrast-box diag">
-          <h4>En este Diagnóstico: SÍ omite</h4>
-          <p>Si nunca te pasaron un tema o tendrías que adivinar al azar, usa <strong>"Omitir"</strong>. Así no inflamos tu nivel por suerte y sabemos qué clases rápidas mostrarte primero.</p>
-        </div>
-        <div class="contrast-box official">
-          <h4>En la PAES Oficial: NUNCA omitas</h4>
-          <p>En la prueba real del DEMRE las respuestas incorrectas y omitidas <strong>NO descuentan puntaje</strong>. Si tienes dudas el día de la prueba, descarta opciones y responde siempre todas.</p>
-        </div>
-      </div>
+      <!-- Barras tipo Stories -->
+      <div id="cap-bars" class="grid grid-cols-4 gap-1.5 mb-4"></div>
 
-      <label class="check-row" style="margin:8px 0 16px;">
-        <input type="checkbox" id="mute-pre-diag-check" />
-        No volver a mostrar este aviso
-      </label>
+      <!-- Tarjeta activa -->
+      <div id="cap-body" class="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 min-h-[220px]"></div>
 
-      <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-        <button class="btn btn-secondary" id="pre-diag-later-btn">Hacerlo más tarde y explorar libre</button>
-        <button class="btn btn-primary" id="pre-diag-start-btn">Entendido, comenzar diagnóstico</button>
+      <div class="flex items-center justify-between gap-2 mt-4">
+        <button id="cap-prev-btn" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 disabled:opacity-40">← Anterior</button>
+        <span id="cap-counter" class="text-xs font-bold text-slate-500">Tarjeta 1 de 4</span>
+        <button id="cap-next-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-extrabold">Siguiente →</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 3: CARRUSEL DE 4 TARJETAS (CLASE RÁPIDA) -->
-  <div id="capsule-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal">
-      <div id="guide-carrusel"></div>
-      <div class="modal-header">
-        <div>
-          <span class="pill pill-purple" id="cap-eje-pill">Eje</span>
-          <span class="pill pill-gray" id="cap-time-pill">90 seg</span>
-          <h2 id="cap-title" style="margin-top:6px;">Título</h2>
-        </div>
-        <button class="close-x" id="close-capsule-btn" aria-label="Cerrar">×</button>
+  <!-- MODAL: MENÚ DE GUÍA / AYUDA (?) -->
+  <div id="help-modal" class="fixed inset-0 z-[110] hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade-up">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-display text-lg font-extrabold text-slate-900 dark:text-white">Guía interactiva</h3>
+        <button id="help-close-btn" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">×</button>
       </div>
-
-      <div class="story-bars" id="cap-bars"></div>
-      <div class="story-card" id="cap-card-body"></div>
-
-      <div class="story-nav">
-        <button class="btn btn-secondary btn-sm" id="cap-prev-btn">← Anterior</button>
-        <span style="font-size:0.84rem; color:var(--muted); font-weight:600;" id="cap-step-label">Tarjeta 1 de 4</span>
-        <button class="btn btn-primary btn-sm" id="cap-next-btn">Siguiente →</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 4: AYUDA, GUÍAS Y AJUSTES (RESCATE REVERSIBLE) -->
-  <div id="help-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal">
-      <div class="modal-header">
-        <h2>Ayuda, Guías y Ajustes</h2>
-        <button class="close-x" id="close-help-btn" aria-label="Cerrar">×</button>
-      </div>
-      <p style="color:var(--muted); font-size:0.9rem; margin-top:0;">
-        Todo tu progreso se guarda localmente en este navegador (sin necesidad de cuenta ni servidor).
+      <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-4">
+        Puedes activar o apagar la manito guía en cualquier momento. Tu avance se guarda en este navegador.
       </p>
-
-      <div style="display:grid; gap:12px; margin-top:14px;">
-        <label class="check-row" style="padding:12px; border:1px solid var(--border); border-radius:10px; color:var(--text);">
-          <input type="checkbox" id="toggle-guides-check" />
-          <span><strong>Activar mensajes de guía contextuales</strong> (tips de primera visita)</span>
-        </label>
-
-        <button class="btn btn-secondary" id="replay-welcome-btn">Volver a ver pantalla de bienvenida</button>
-        <button class="btn btn-secondary" id="reset-guides-btn">Restaurar todos los avisos ocultos</button>
-
-        <div style="padding:12px; border:1px dashed var(--border); border-radius:10px;">
-          <strong style="font-size:0.88rem; display:block; margin-bottom:6px;">Cargar JSON de 32 cápsulas (opcional si abres en local)</strong>
-          <input type="file" id="import-json-input" accept=".json" style="font-size:0.85rem;" />
-        </div>
-
-        <button class="btn btn-danger-ghost" id="reset-all-btn">Reiniciar diagnóstico y todo el progreso</button>
+      <div class="space-y-2.5">
+        <button id="help-replay-btn" class="w-full py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-sm border-2 border-slate-900 shadow-[3px_3px_0_#0f172a]">
+          Repetir guía en esta pantalla
+        </button>
+        <button id="help-reactivate-all-btn" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-bold text-sm">
+          Volver a activar todas las guías
+        </button>
+        <button id="help-reset-progress-btn" class="w-full py-2.5 px-4 rounded-xl border border-rose-300 dark:border-rose-500/40 text-rose-600 dark:text-rose-400 font-bold text-sm">
+          Reiniciar todo el progreso
+        </button>
       </div>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // 1. BANCO DE PREGUNTAS (20 preguntas M1 verificadas: 16 para Diagnóstico + 4 pares extra)
+    // 1. CONFIGURACIÓN DE EJES Y DATOS BASE (Respaldo embebido + carga automática JSON)
     // =========================================================================
-    const QUESTIONS = [
-      // NÚMEROS
-      {
-        id: "q_num_01", diag: true, axis: "Números", subtopic_id: "num_01_enteros",
-        stem: "¿Cuál es el resultado de $4 - (-2)(-3 - 5)$?",
-        options: [
-          { key: "A", text: "$20$" },
-          { key: "B", text: "$-12$" },
-          { key: "C", text: "$-48$" },
-          { key: "D", text: "$0$" }
-        ],
-        correct: "B",
-        explanation: "Primero el paréntesis: $-3 - 5 = -8$. Luego multiplicación: $(-2)(-8) = 16$. Finalmente: $4 - 16 = -12$.",
-        distractors: {
-          A: "Invertiste dos veces el signo y convertiste $-(-2)(-8)$ en $+16$ en vez de $-16$.",
-          C: "Resolviste $4 - (-2) = 6$ antes de multiplicar por el paréntesis (error de prioridad PAPOMUDAS).",
-          D: "Sumaste incorrectamente los signos dentro del paréntesis."
-        }
-      },
-      {
-        id: "q_num_02", diag: true, axis: "Números", subtopic_id: "num_02_racionales",
-        stem: "Un senderista recorre un circuito de $40\\text{ km}$ en $3$ días. El primer día avanza $\\frac{1}{4}$ del total, el segundo día avanza $\\frac{2}{5}$ de lo que le faltaba y el tercer día completa el resto. ¿Cuántos kilómetros recorrió el tercer día?",
-        options: [
-          { key: "A", text: "$12\\text{ km}$" },
-          { key: "B", text: "$14\\text{ km}$" },
-          { key: "C", text: "$18\\text{ km}$" },
-          { key: "D", text: "$22\\text{ km}$" }
-        ],
-        correct: "C",
-        explanation: "Día 1: $\\frac{1}{4} \\cdot 40 = 10\\text{ km}$ (faltan $30\\text{ km}$). Día 2: $\\frac{2}{5} \\cdot 30 = 12\\text{ km}$. Día 3: $30 - 12 = 18\\text{ km}$.",
-        distractors: {
-          A: "Calculaste lo recorrido el 2° día ($12\\text{ km}$) en lugar de lo que faltaba para el 3° día.",
-          B: "Aplicaste $\\frac{2}{5}$ sobre el total de $40\\text{ km}$ en vez de aplicarlo sobre los $30\\text{ km}$ restantes.",
-          D: "Sumaste lo recorrido en los dos primeros días ($10 + 12 = 22\\text{ km}$) en lugar de restarlo al total."
-        }
-      },
-      {
-        id: "q_num_03", diag: true, axis: "Números", subtopic_id: "num_03_porcentajes_basico",
-        stem: "Tras un aumento del $25\\%$, la cuota mensual de un gimnasio quedó en $\\$35.000$. ¿Cuál era la cuota original antes del aumento?",
-        options: [
-          { key: "A", text: "$\\$26.250$" },
-          { key: "B", text: "$\\$28.000$" },
-          { key: "C", text: "$\\$30.000$" },
-          { key: "D", text: "$\\$27.500$" }
-        ],
-        correct: "B",
-        explanation: "La cuota con aumento equivale al $125\\%$ ($1,25x = 35.000$). Despejando: $x = \\frac{35.000}{1,25} = \\$28.000$.",
-        distractors: {
-          A: "Trampa clásica: restaste el $25\\%$ a $\\$35.000$, pero el $25\\%$ original se aplicó sobre el valor inicial, no sobre el final.",
-          C: "Estimaste una resta fija de $\\$5.000$ sin plantear la proporción respecto al $125\\%$.",
-          D: "Usaste un factor aproximado en vez de dividir exactamente por $1,25$."
-        }
-      },
-      {
-        id: "q_num_04", diag: true, axis: "Números", subtopic_id: "num_05_potencias",
-        stem: "¿Cuál es el resultado de $\\dfrac{2^5 \\cdot 4^3}{8^2}$?",
-        options: [
-          { key: "A", text: "$8$" },
-          { key: "B", text: "$16$" },
-          { key: "C", text: "$32$" },
-          { key: "D", text: "$64$" }
-        ],
-        correct: "C",
-        explanation: "Expresa todo en base $2$: $4^3 = (2^2)^3 = 2^6$ y $8^2 = (2^3)^2 = 2^6$. Así $\\frac{2^5 \\cdot 2^6}{2^6} = 2^5 = 32$.",
-        distractors: {
-          A: "Operaste los exponentes sin igualar primero las bases $4$ y $8$ a base $2$.",
-          B: "Sumaste exponentes en lugar de multiplicar al aplicar potencia de potencia.",
-          D: "Dejaste un factor $2$ de más al simplificar el denominador."
-        }
-      },
-      {
-        id: "q_num_05", diag: false, axis: "Números", subtopic_id: "num_03_porcentajes_basico",
-        stem: "Una chaqueta tiene un precio de lista de $\\$40.000$ y se ofrece con un $30\\%$ de descuento. ¿Cuánto pagas finalmente?",
-        options: [
-          { key: "A", text: "$\\$28.000$" },
-          { key: "B", text: "$\\$12.000$" },
-          { key: "C", text: "$\\$30.000$" },
-          { key: "D", text: "$\\$32.000$" }
-        ],
-        correct: "A",
-        explanation: "Con $30\\%$ de descuento pagas el $70\\%$: $0,7 \\cdot 40.000 = \\$28.000$.",
-        distractors: {
-          B: "Entregaste el monto del descuento ($\\$12.000$) en vez del precio final a pagar.",
-          C: "Restaste $\\$10.000$ fijos en vez de calcular el $30\\%$ de $\\$40.000$.",
-          D: "Calculaste un $20\\%$ de descuento en lugar de $30\\%$."
-        }
-      },
+    const AXES = [
+      { id: 'numeros', name: 'Números', desc: 'Enteros, racionales, porcentajes, potencias y raíces', color: 'indigo' },
+      { id: 'algebra', name: 'Álgebra y Funciones', desc: 'Productos notables, ecuaciones, inecuaciones y funciones', color: 'violet' },
+      { id: 'geometria', name: 'Geometría', desc: 'Pitágoras, círculo, volumen y transformaciones', color: 'emerald' },
+      { id: 'probabilidad', name: 'Probabilidad y Estadística', desc: 'Medidas de tendencia, gráficos, box-plot y Laplace', color: 'amber' }
+    ];
 
-      // ÁLGEBRA Y FUNCIONES
-      {
-        id: "q_alg_01", diag: true, axis: "Álgebra y Funciones", subtopic_id: "alg_02_productos_notables",
-        stem: "¿Cuál es la forma reducida de $(2x + 5)(2x - 5) - (x - 3)^2$?",
-        options: [
-          { key: "A", text: "$3x^2 - 6x - 16$" },
-          { key: "B", text: "$3x^2 - 34$" },
-          { key: "C", text: "$3x^2 + 6x - 16$" },
-          { key: "D", text: "$3x^2 + 6x - 34$" }
-        ],
-        correct: "D",
-        explanation: "$(2x+5)(2x-5) = 4x^2 - 25$ y $(x-3)^2 = x^2 - 6x + 9$. Restando: $4x^2 - 25 - x^2 + 6x - 9 = 3x^2 + 6x - 34$.",
-        distractors: {
-          A: "Olvidaste cambiar los signos internos al quitar el paréntesis precedido por el signo menos.",
-          B: "Omitiste el término central $-6x$ al desarrollar el cuadrado de binomio $(x - 3)^2$.",
-          C: "Cambiaste el signo a $-6x$ pero olvidaste cambiar el signo del $+9$."
-        }
-      },
-      {
-        id: "q_alg_02", diag: true, axis: "Álgebra y Funciones", subtopic_id: "alg_05_inecuaciones_lineales",
-        stem: "¿Cuál es el conjunto solución de la inecuación $5 - 3(x - 2) \\ge 2$?",
-        options: [
-          { key: "A", text: "$[3, +\\infty[$" },
-          { key: "B", text: "$]-\\infty, 3]$" },
-          { key: "C", text: "$]-\\infty, -3]$" },
-          { key: "D", text: "$]-\\infty, 3[$" }
-        ],
-        correct: "B",
-        explanation: "$5 - 3x + 6 \\ge 2 \\Rightarrow 11 - 3x \\ge 2 \\Rightarrow -3x \\ge -9$. Al dividir por $-3$, invierte el signo: $x \\le 3$, o $]-\\infty, 3]$.",
-        distractors: {
-          A: "Trampa clásica: dividiste por $-3$ sin invertir el signo de desigualdad $\\ge$.",
-          C: "Al distribuir $-3(x - 2)$ escribiste $-6$ en lugar de $+6$.",
-          D: "Dejaste el extremo $3$ abierto cuando la desigualdad $\\ge$ sí incluye la igualdad."
-        }
-      },
-      {
-        id: "q_alg_03", diag: true, axis: "Álgebra y Funciones", subtopic_id: "alg_07_funcion_lineal_afin",
-        stem: "¿Cuál es la función afín cuya gráfica pasa por los puntos $A(2, -1)$ y $B(6, 7)$?",
-        options: [
-          { key: "A", text: "$f(x) = 2x - 5$" },
-          { key: "B", text: "$f(x) = 2x + 5$" },
-          { key: "C", text: "$f(x) = \\frac{1}{2}x - 2$" },
-          { key: "D", text: "$f(x) = 2x - 3$" }
-        ],
-        correct: "A",
-        explanation: "Pendiente $m = \\frac{7 - (-1)}{6 - 2} = \\frac{8}{4} = 2$. Usando $(2,-1)$: $-1 = 2(2) + n \\Rightarrow n = -5$.",
-        distractors: {
-          B: "Despejaste mal el signo del coeficiente de posición $n$.",
-          C: "Invertiste la fórmula de pendiente dividiendo $\\Delta x / \\Delta y$ en vez de $\\Delta y / \\Delta x$.",
-          D: "Calculaste $-1 + 2 = 1$ al reemplazar el punto en vez de despejar correctamente."
-        }
-      },
-      {
-        id: "q_alg_04", diag: true, axis: "Álgebra y Funciones", subtopic_id: "alg_10_funcion_cuadratica_problemas",
-        stem: "La altura $h$ (en metros) de un balón lanzado hacia arriba a los $t$ segundos se modela por $h(t) = -5t^2 + 20t + 1$. ¿Cuál es la altura máxima que alcanza el balón?",
-        options: [
-          { key: "A", text: "$2\\text{ m}$" },
-          { key: "B", text: "$20\\text{ m}$" },
-          { key: "C", text: "$21\\text{ m}$" },
-          { key: "D", text: "$41\\text{ m}$" }
-        ],
-        correct: "C",
-        explanation: "El máximo ocurre en $t_v = -\\frac{20}{2(-5)} = 2\\text{ s}$. Evaluando: $h(2) = -5(4) + 20(2) + 1 = 21\\text{ m}$.",
-        distractors: {
-          A: "Marcaste el tiempo $t_v = 2\\text{ s}$ en que alcanza el máximo, no la altura máxima $h(2)$.",
-          B: "Olvidaste sumar la altura inicial $+1$ al evaluar la función en $t = 2$.",
-          D: "Sumaste $+20$ en vez de restar $-20$ al evaluar $-5(2)^2$."
-        }
-      },
-      {
-        id: "q_alg_05", diag: false, axis: "Álgebra y Funciones", subtopic_id: "alg_05_inecuaciones_lineales",
-        stem: "¿Qué valores de $x$ satisfacen la inecuación $8 - 2x < 14$?",
-        options: [
-          { key: "A", text: "$x < -3$" },
-          { key: "B", text: "$x > 3$" },
-          { key: "C", text: "$x > -3$" },
-          { key: "D", text: "$x \\ge -3$" }
-        ],
-        correct: "C",
-        explanation: "Resta $8$: $-2x < 6$. Divide por $-2$ invirtiendo el signo: $x > -3$.",
-        distractors: {
-          A: "Olvidaste dar vuelta el signo $<$ al dividir por el número negativo $-2$.",
-          B: "Cambiaste el signo de $6 / (-2)$ a positivo.",
-          D: "Agregaste el signo igual en una desigualdad estricta ($<$)."
-        }
-      },
+    const AXIS_NAME_TO_ID = {
+      'Números': 'numeros',
+      'Álgebra y Funciones': 'algebra',
+      'Geometría': 'geometria',
+      'Probabilidad y Estadística': 'probabilidad'
+    };
 
-      // GEOMETRÍA
-      {
-        id: "q_geo_01", diag: true, axis: "Geometría", subtopic_id: "geo_01_pitagoras",
-        stem: "Una escalera de $13\\text{ m}$ de largo se apoya sobre un muro vertical. Si su base está a $5\\text{ m}$ del muro, ¿qué altura alcanza sobre el muro?",
-        options: [
-          { key: "A", text: "$8\\text{ m}$" },
-          { key: "B", text: "$12\\text{ m}$" },
-          { key: "C", text: "$\\sqrt{194}\\text{ m}$" },
-          { key: "D", text: "$10\\text{ m}$" }
-        ],
-        correct: "B",
-        explanation: "La escalera es la hipotenusa ($c = 13$). Por Pitágoras: $5^2 + h^2 = 13^2 \\Rightarrow h^2 = 169 - 25 = 144 \\Rightarrow h = 12\\text{ m}$.",
-        distractors: {
-          A: "Restaste linealmente $13 - 5 = 8$ en vez de elevar al cuadrado.",
-          C: "Sumaste $13^2 + 5^2 = 194$ como si la altura buscada fuera la hipotenusa.",
-          D: "Estimaste sin usar el trío pitagórico $(5, 12, 13)$."
+    // Mapeo automático de IDs de questions_bank.json -> subtopic_id de las 32 cápsulas
+    const QUESTION_TO_CAPSULE = {
+      'M1-NUM-01': 'num_01_enteros', 'M1-NUM-02': 'num_02_racionales', 'M1-NUM-03': 'num_03_porcentajes_basico',
+      'M1-NUM-04': 'num_03_porcentajes_basico', 'M1-NUM-05': 'num_05_potencias', 'M1-NUM-06': 'num_01_enteros',
+      'M1-NUM-07': 'num_02_racionales', 'M1-NUM-08': 'num_02_racionales', 'M1-NUM-09': 'num_03_porcentajes_basico',
+      'M1-NUM-10': 'num_03_porcentajes_basico', 'M1-NUM-11': 'alg_06_proporcionalidad', 'M1-NUM-12': 'alg_06_proporcionalidad',
+      'M1-NUM-13': 'num_05_potencias', 'M1-NUM-14': 'num_05_potencias', 'M1-NUM-15': 'num_06_raices', 'M1-NUM-16': 'num_06_raices',
+      'M1-ALG-01': 'alg_02_productos_notables', 'M1-ALG-02': 'alg_04_ecuaciones_lineales', 'M1-ALG-03': 'alg_07_funcion_lineal_afin',
+      'M1-ALG-04': 'alg_08_sistemas_ecuaciones', 'M1-ALG-05': 'alg_09_funcion_cuadratica_elementos', 'M1-ALG-06': 'alg_01_expresiones_algebraicas',
+      'M1-ALG-07': 'alg_03_factorizacion', 'M1-ALG-08': 'alg_02_productos_notables', 'M1-ALG-09': 'alg_04_ecuaciones_lineales',
+      'M1-ALG-10': 'alg_05_inecuaciones_lineales', 'M1-ALG-11': 'alg_08_sistemas_ecuaciones', 'M1-ALG-12': 'alg_07_funcion_lineal_afin',
+      'M1-ALG-13': 'alg_07_funcion_lineal_afin', 'M1-ALG-14': 'alg_07_funcion_lineal_afin', 'M1-ALG-15': 'alg_10_funcion_cuadratica_problemas',
+      'M1-ALG-16': 'alg_09_funcion_cuadratica_elementos', 'M1-ALG-17': 'alg_09_funcion_cuadratica_elementos',
+      'M1-ALG-18': 'alg_06_proporcionalidad', 'M1-ALG-19': 'alg_09_funcion_cuadratica_elementos',
+      'M1-GEO-01': 'geo_01_pitagoras', 'M1-GEO-02': 'geo_03_circulo_circunferencia', 'M1-GEO-03': 'geo_04_prismas_cilindros',
+      'M1-GEO-04': 'geo_09_semejanza_thales', 'M1-GEO-05': 'geo_06_traslacion_vectores', 'M1-GEO-06': 'geo_02_perimetro_area_poligonos',
+      'M1-GEO-07': 'geo_02_perimetro_area_poligonos', 'M1-GEO-08': 'geo_03_circulo_circunferencia', 'M1-GEO-09': 'geo_01_pitagoras',
+      'M1-GEO-10': 'geo_04_prismas_cilindros', 'M1-GEO-11': 'geo_04_prismas_cilindros', 'M1-GEO-12': 'geo_08_rotacion',
+      'M1-GEO-13': 'geo_07_reflexion', 'M1-GEO-14': 'geo_09_semejanza_thales', 'M1-GEO-15': 'geo_06_traslacion_vectores',
+      'M1-PRO-01': 'pro_03_tendencia_central', 'M1-PRO-02': 'pro_02_graficos_estadisticos', 'M1-PRO-03': 'pro_03_tendencia_central',
+      'M1-PRO-04': 'pro_06_probabilidad_laplace', 'M1-PRO-05': 'pro_06_probabilidad_laplace', 'M1-PRO-06': 'pro_01_tablas_frecuencia',
+      'M1-PRO-07': 'pro_05_diagrama_cajon', 'M1-PRO-08': 'pro_02_graficos_estadisticos', 'M1-PRO-09': 'pro_03_tendencia_central',
+      'M1-PRO-10': 'pro_03_tendencia_central', 'M1-PRO-11': 'pro_06_probabilidad_laplace', 'M1-PRO-12': 'pro_06_probabilidad_laplace',
+      'M1-PRO-13': 'pro_07_reglas_probabilidad', 'M1-PRO-14': 'pro_07_reglas_probabilidad', 'M1-PRO-15': 'pro_04_medidas_posicion'
+    };
+
+    const FALLBACK_QUESTIONS = [
+      { id: 'M1-NUM-01', axis: 'numeros', axisLabel: 'Números', subtopic_id: 'num_01_enteros', stem: '¿Cuál es el resultado de $4 - (-2)(-3 - 5)$?', options: [{key:'A',text:'$20$'},{key:'B',text:'$-12$'},{key:'C',text:'$-48$'},{key:'D',text:'$0$'}], correct: 'B', explanation: 'Paréntesis: $-3-5=-8$. Multiplicación: $(-2)(-8)=16$. Resta: $4-16=-12$.', distractors: { A:{diagnosis:'Invertiste dos veces el signo negativo.'}, C:{diagnosis:'Restaste $4-(-2)$ antes de multiplicar.'}, D:{diagnosis:'Error de signos en el paréntesis.'} } },
+      { id: 'M1-NUM-04', axis: 'numeros', axisLabel: 'Números', subtopic_id: 'num_03_porcentajes_basico', stem: 'Tras un aumento del $25\\%$, la cuota mensual de un gimnasio quedó en $\\$35.000$. ¿Cuál era la cuota original?', options: [{key:'A',text:'$\\$26.250$'},{key:'B',text:'$\\$28.000$'},{key:'C',text:'$\\$30.000$'},{key:'D',text:'$\\$27.500$'}], correct: 'B', explanation: '$1,25x = 35.000 \\Rightarrow x = 35.000 / 1,25 = \\$28.000$.', distractors: { A:{diagnosis:'Restaste el $25\\%$ sobre el valor final en vez del inicial.'}, C:{diagnosis:'Restaste una cantidad fija sin usar el factor $1,25$.'}, D:{diagnosis:'Cálculo aproximado incorrecto.'} } },
+      { id: 'M1-NUM-13', axis: 'numeros', axisLabel: 'Números', subtopic_id: 'num_05_potencias', stem: '¿Cuál es el resultado de $\\dfrac{2^5 \\cdot 4^3}{8^2}$?', options: [{key:'A',text:'$8$'},{key:'B',text:'$16$'},{key:'C',text:'$32$'},{key:'D',text:'$64$'}], correct: 'C', explanation: 'Todo en base $2$: $4^3 = 2^6$ y $8^2 = 2^6$. Queda $2^5 = 32$.', distractors: { A:{diagnosis:'Operaste exponentes sin igualar bases.'}, B:{diagnosis:'Error al multiplicar exponentes.'}, D:{diagnosis:'Sobraste un factor $2$ al simplificar.'} } },
+      { id: 'M1-NUM-02', axis: 'numeros', axisLabel: 'Números', subtopic_id: 'num_02_racionales', stem: 'Un senderista recorre $40\\text{ km}$ en $3$ días: el día 1 avanza $\\frac{1}{4}$ del total, el día 2 avanza $\\frac{2}{5}$ de lo que le faltaba y el día 3 el resto. ¿Cuántos km recorrió el día 3?', options: [{key:'A',text:'$12$'},{key:'B',text:'$14$'},{key:'C',text:'$18$'},{key:'D',text:'$22$'}], correct: 'C', explanation: 'Día 1: $10\\text{ km}$ (faltan $30$). Día 2: $\\frac{2}{5}\\cdot 30 = 12\\text{ km}$. Día 3: $30-12=18\\text{ km}$.', distractors: { A:{diagnosis:'Entregaste lo recorrido el día 2.'}, B:{diagnosis:'Aplicaste $\\frac{2}{5}$ sobre el total de $40$ en vez del resto.'}, D:{diagnosis:'Sumaste día 1 + día 2 en vez de restar.'} } },
+
+      { id: 'M1-ALG-08', axis: 'algebra', axisLabel: 'Álgebra y Funciones', subtopic_id: 'alg_02_productos_notables', stem: '¿Cuál es la forma reducida de $(2x + 5)(2x - 5) - (x - 3)^2$?', options: [{key:'A',text:'$3x^2 - 6x - 16$'},{key:'B',text:'$3x^2 - 34$'},{key:'C',text:'$3x^2 + 6x - 16$'},{key:'D',text:'$3x^2 + 6x - 34$'}], correct: 'D', explanation: '$(4x^2 - 25) - (x^2 - 6x + 9) = 3x^2 + 6x - 34$.', distractors: { A:{diagnosis:'No cambiaste los signos al quitar el paréntesis tras el menos.'}, B:{diagnosis:'Olvidaste el término $-6x$ del cuadrado de binomio.'}, C:{diagnosis:'No cambiaste el signo de $+9$.'} } },
+      { id: 'M1-ALG-10', axis: 'algebra', axisLabel: 'Álgebra y Funciones', subtopic_id: 'alg_05_inecuaciones_lineales', stem: '¿Cuál es el conjunto solución de $5 - 3(x - 2) \\ge 2$?', options: [{key:'A',text:'$[3, +\\infty[$'},{key:'B',text:'$]-\\infty, 3]$'},{key:'C',text:'$]-\\infty, -3]$'},{key:'D',text:'$]-\\infty, 3[$'}], correct: 'B', explanation: '$11 - 3x \\ge 2 \\Rightarrow -3x \\ge -9 \\Rightarrow x \\le 3$.', distractors: { A:{diagnosis:'Dividiste por $-3$ sin invertir el signo $\\ge$.'}, C:{diagnosis:'Error de signo al distribuir $-3(-2)$. '}, D:{diagnosis:'Dejaste abierto el extremo $3$ pese a tener $\\ge$.'} } },
+      { id: 'M1-ALG-13', axis: 'algebra', axisLabel: 'Álgebra y Funciones', subtopic_id: 'alg_07_funcion_lineal_afin', stem: '¿Cuál es la función afín cuya gráfica pasa por $A(2, -1)$ y $B(6, 7)$?', options: [{key:'A',text:'$f(x) = 2x - 5$'},{key:'B',text:'$f(x) = 2x + 5$'},{key:'C',text:'$f(x) = \\frac{1}{2}x - 2$'},{key:'D',text:'$f(x) = 2x - 3$'}], correct: 'A', explanation: '$m = \\frac{7-(-1)}{6-2} = 2$. Con $(2,-1)$: $-1 = 4 + n \\Rightarrow n = -5$.', distractors: { B:{diagnosis:'Error de signo al despejar $n$.'}, C:{diagnosis:'Invertiste la pendiente ($\\Delta x/\\Delta y$).'}, D:{diagnosis:'Error aritmético al reemplazar.'} } },
+      { id: 'M1-ALG-15', axis: 'algebra', axisLabel: 'Álgebra y Funciones', subtopic_id: 'alg_10_funcion_cuadratica_problemas', stem: 'La altura $h(t)$ (m) de un balón se modela por $h(t) = -5t^2 + 20t + 1$. ¿Cuál es la altura máxima?', options: [{key:'A',text:'$2\\text{ m}$'},{key:'B',text:'$20\\text{ m}$'},{key:'C',text:'$21\\text{ m}$'},{key:'D',text:'$41\\text{ m}$'}], correct: 'C', explanation: '$t_v = -\\frac{20}{2(-5)} = 2\\text{ s}$. Evaluando: $h(2) = -20 + 40 + 1 = 21\\text{ m}$.', distractors: { A:{diagnosis:'Marcaste el tiempo $t_v$ en vez de la altura $h(t_v)$.'}, B:{diagnosis:'Olvidaste sumar el $+1$ inicial.'}, D:{diagnosis:'Sumaste $+20$ en vez de restar $-20$.'} } },
+
+      { id: 'M1-GEO-09', axis: 'geometria', axisLabel: 'Geometría', subtopic_id: 'geo_01_pitagoras', stem: 'Una escalera de $13\\text{ m}$ se apoya sobre un muro vertical con su base a $5\\text{ m}$ del muro. ¿Qué altura alcanza?', options: [{key:'A',text:'$8\\text{ m}$'},{key:'B',text:'$12\\text{ m}$'},{key:'C',text:'$\\sqrt{194}\\text{ m}$'},{key:'D',text:'$10\\text{ m}$'}], correct: 'B', explanation: '$5^2 + h^2 = 13^2 \\Rightarrow h^2 = 144 \\Rightarrow h = 12\\text{ m}$.', distractors: { A:{diagnosis:'Restaste $13-5$ sin elevar al cuadrado.'}, C:{diagnosis:'Sumaste los cuadrados como si buscaras la hipotenusa.'}, D:{diagnosis:'Cálculo incorrecto del cateto.'} } },
+      { id: 'M1-GEO-02', axis: 'geometria', axisLabel: 'Geometría', subtopic_id: 'geo_03_circulo_circunferencia', stem: 'Un círculo tiene un perímetro de $8\\pi\\text{ cm}$. ¿Cuál es su área?', options: [{key:'A',text:'$8\\pi\\text{ cm}^2$'},{key:'B',text:'$64\\pi\\text{ cm}^2$'},{key:'C',text:'$16\\pi\\text{ cm}^2$'},{key:'D',text:'$4\\pi\\text{ cm}^2$'}], correct: 'C', explanation: '$2\\pi r = 8\\pi \\Rightarrow r = 4$. Luego $A = \\pi r^2 = 16\\pi\\text{ cm}^2$.', distractors: { A:{diagnosis:'Confundiste perímetro con área.'}, B:{diagnosis:'Usaste el diámetro $8$ como si fuera el radio.'}, D:{diagnosis:'Dividiste por $2$ en vez de elevar al cuadrado.'} } },
+      { id: 'M1-GEO-10', axis: 'geometria', axisLabel: 'Geometría', subtopic_id: 'geo_04_prismas_cilindros', stem: 'Un cilindro recto tiene radio $3\\text{ cm}$ y altura $10\\text{ cm}$. ¿Cuál es su volumen?', options: [{key:'A',text:'$90\\pi\\text{ cm}^3$'},{key:'B',text:'$60\\pi\\text{ cm}^3$'},{key:'C',text:'$30\\pi\\text{ cm}^3$'},{key:'D',text:'$180\\pi\\text{ cm}^3$'}], correct: 'A', explanation: '$V = \\pi r^2 h = \\pi \\cdot 9 \\cdot 10 = 90\\pi\\text{ cm}^3$.', distractors: { B:{diagnosis:'Calculaste el área lateral ($2\\pi rh$).'}, C:{diagnosis:'Olvidaste elevar el radio al cuadrado.'}, D:{diagnosis:'Duplicaste el volumen.'} } },
+      { id: 'M1-GEO-12', axis: 'geometria', axisLabel: 'Geometría', subtopic_id: 'geo_08_rotacion', stem: 'Al punto $P(3, -5)$ se le aplica una rotación de $90^\\circ$ antihoraria respecto al origen. ¿Qué punto resulta?', options: [{key:'A',text:'$(-5, 3)$'},{key:'B',text:'$(-3, 5)$'},{key:'C',text:'$(-5, -3)$'},{key:'D',text:'$(5, 3)$'}], correct: 'D', explanation: 'Regla $90^\\circ$ antihorario: $(x, y) \\to (-y, x) = (5, 3)$.', distractors: { A:{diagnosis:'Intercambiaste sin cambiar el signo de $y$.'}, B:{diagnosis:'Aplicaste rotación de $180^\\circ$.'}, C:{diagnosis:'Giraste en sentido horario.'} } },
+
+      { id: 'M1-PRO-03', axis: 'probabilidad', axisLabel: 'Probabilidad y Estadística', subtopic_id: 'pro_03_tendencia_central', stem: 'Considera los datos $14, 8, 16, 14, 18$. ¿Cuál es su mediana?', options: [{key:'A',text:'$16$'},{key:'B',text:'$14$'},{key:'C',text:'$15$'},{key:'D',text:'$12$'}], correct: 'B', explanation: 'Ordenados: $8, 14, 14, 16, 18$. El dato central es $14$.', distractors: { A:{diagnosis:'Tomaste el dato del medio sin ordenar antes.'}, C:{diagnosis:'Promediaste valores incorrectos.'}, D:{diagnosis:'Descartaste el dato repetido.'} } },
+      { id: 'M1-PRO-07', axis: 'probabilidad', axisLabel: 'Probabilidad y Estadística', subtopic_id: 'pro_05_diagrama_cajon', stem: 'En un diagrama de cajón: $\\text{Mín}=12, Q_1=18, Q_2=25, Q_3=34, \\text{Máx}=48$. ¿Cuál es el rango intercuartílico ($RIC$)?', options: [{key:'A',text:'$36$'},{key:'B',text:'$7$'},{key:'C',text:'$16$'},{key:'D',text:'$25$'}], correct: 'C', explanation: '$RIC = Q_3 - Q_1 = 34 - 18 = 16$.', distractors: { A:{diagnosis:'Calculaste el rango total en vez del $RIC$.'}, B:{diagnosis:'Calculaste $Q_2 - Q_1$.'}, D:{diagnosis:'Indicaste la mediana $Q_2$.'} } },
+      { id: 'M1-PRO-11', axis: 'probabilidad', axisLabel: 'Probabilidad y Estadística', subtopic_id: 'pro_06_probabilidad_laplace', stem: 'Al lanzar dos dados comunes de $6$ caras, ¿cuál es la probabilidad de que la suma sea $8$?', options: [{key:'A',text:'$\\frac{5}{36}$'},{key:'B',text:'$\\frac{1}{6}$'},{key:'C',text:'$\\frac{3}{36}$'},{key:'D',text:'$\\frac{4}{36}$'}], correct: 'A', explanation: 'Casos favorables: $(2,6),(3,5),(4,4),(5,3),(6,2) \\Rightarrow 5/36$.', distractors: { B:{diagnosis:'Contaste $(4,4)$ dos veces.'}, C:{diagnosis:'No distinguiste el orden entre dado 1 y dado 2.'}, D:{diagnosis:'Olvidaste el caso $(4,4)$.'} } },
+      { id: 'M1-PRO-14', axis: 'probabilidad', axisLabel: 'Probabilidad y Estadística', subtopic_id: 'pro_07_reglas_probabilidad', stem: 'Una urna tiene $4$ fichas verdes y $6$ amarillas. Se sacan $2$ al azar SIN reposición. ¿Probabilidad de que ambas sean verdes?', options: [{key:'A',text:'$\\frac{4}{25}$'},{key:'B',text:'$\\frac{2}{5}$'},{key:'C',text:'$\\frac{7}{19}$'},{key:'D',text:'$\\frac{2}{15}$'}], correct: 'D', explanation: '$\\frac{4}{10} \\cdot \\frac{3}{9} = \\frac{12}{90} = \\frac{2}{15}$.', distractors: { A:{diagnosis:'Calculaste CON reposición.'}, B:{diagnosis:'Diste solo la 1ª extracción.'}, C:{diagnosis:'Sumaste fracciones en vez de multiplicar.'} } }
+    ];
+
+    const FALLBACK_CAPSULES = [
+      { subtopic_id: 'num_01_enteros', eje: 'Números', titulo: 'Enteros, signos y prioridad PAPOMUDAS', tiempo_estimado_seg: 90, tarjetas: [
+        { tipo:'idea_simple', titulo:'La idea en simple', contenido:'Los enteros ($\\mathbb{Z}$) reúnen positivos, negativos y cero. El orden de operaciones define el resultado.' },
+        { tipo:'regla_clave', titulo:'La regla clave', contenido:'Sigue PAPOMUDAS. Signos iguales en producto/división dan $+$; distintos dan $-$.', formulas:['(-) \\cdot (-) = (+)', '(+) \\cdot (-) = (-)'] },
+        { tipo:'ejemplo_calentamiento', titulo:'Ejemplo rápido', enunciado:'Calcula $12 - 3(2 - 6)$', pasos:['Paréntesis: $2 - 6 = -4$.','Multiplica: $-3(-4) = +12$.','Suma: $12 + 12 = 24$.'], respuesta_final:'$24$' },
+        { tipo:'trampa_paes', titulo:'Trampa clásica PAES', error_comun:'Restar $12 - 3$ antes de multiplicar por el paréntesis.', como_evitarlo:'Jamás resuelvas una resta pegada a un producto antes de multiplicar.' }
+      ]},
+      { subtopic_id: 'num_02_racionales', eje: 'Números', titulo: 'Fracciones y problemas del resto', tiempo_estimado_seg: 95, tarjetas: [
+        { tipo:'idea_simple', titulo:'La idea en simple', contenido:'Una fracción representa partes de un todo. En problemas por etapas, identifica siempre sobre qué cantidad se aplica.' },
+        { tipo:'regla_clave', titulo:'La regla clave', contenido:'Suma con igual denominador; multiplica hacia el lado; divide invirtiendo la 2ª fracción.', formulas:['\\frac{a}{b}:\\frac{c}{d} = \\frac{a}{b}\\cdot\\frac{d}{c}'] },
+        { tipo:'ejemplo_calentamiento', titulo:'Ejemplo rápido', enunciado:'Si gastas $\\frac{1}{4}$ de $40$ y luego $\\frac{1}{2}$ del resto, ¿cuánto queda?', pasos:['Gastas $\\frac{1}{4}\\cdot 40 = 10$, quedan $30$.','Luego $\\frac{1}{2}$ de $30 = 15$.','Quedan $15$.'], respuesta_final:'$15$' },
+        { tipo:'trampa_paes', titulo:'Trampa clásica PAES', error_comun:'Aplicar la segunda fracción al total inicial en vez de a lo que quedaba.', como_evitarlo:'Subraya las palabras "del resto" o "de lo que faltaba".' }
+      ]},
+      { subtopic_id: 'num_03_porcentajes_basico', eje: 'Números', titulo: 'Porcentajes y valor original', tiempo_estimado_seg: 90, tarjetas: [
+        { tipo:'idea_simple', titulo:'La idea en simple', contenido:'Un porcentaje es una fracción sobre 100. Aumentar $p\\%$ equivale a multiplicar por $(1 + p/100)$.' },
+        { tipo:'regla_clave', titulo:'La regla clave', contenido:'El valor inicial SIEMPRE es el $100\\%$.', formulas:['\\text{Final} = \\text{Inicial}\\cdot\\left(1 \\pm \\frac{p}{100}\\right)'] },
+        { tipo:'ejemplo_calentamiento', titulo:'Ejemplo rápido', enunciado:'Un precio subió $20\\%$ y quedó en $\\$24.000$. ¿Cuánto costaba?', pasos:['$\\$24.000$ equivale al $120\\%$: $1,2x = 24.000$.','Divide por $1,2$: $x = 20.000$.'], respuesta_final:'$\\$20.000$' },
+        { tipo:'trampa_paes', titulo:'Trampa clásica PAES', error_comun:'Restar el $20\\%$ directamente al valor final ($24.000$).', como_evitarlo:'Plantea siempre $1,20x = \\text{final}$ y despeja $x$.' }
+      ]},
+      { subtopic_id: 'num_05_potencias', eje: 'Números', titulo: 'Propiedades de potencias', tiempo_estimado_seg: 95, tarjetas: [
+        { tipo:'idea_simple', titulo:'La idea en simple', contenido:'Igualar bases ($4=2^2, 8=2^3$) reduce expresiones grandes en segundos.' },
+        { tipo:'regla_clave', titulo:'La regla clave', contenido:'Misma base: multiplica sumando exponentes, divide restándolos.', formulas:['a^m\\cdot a^n = a^{m+n}', '(a^m)^n = a^{mn}'] },
+        { tipo:'ejemplo_calentamiento', titulo:'Ejemplo rápido', enunciado:'Simplifica $\\frac{2^5 \\cdot 2^{-2}}{2^4}$', pasos:['Numerador: $2^3$.','División: $2^{3-4} = 2^{-1} = \\frac{1}{2}$.'], respuesta_final:'$\\frac{1}{2}$' },
+        { tipo:'trampa_paes', titulo:'Trampa clásica PAES', error_comun:'Sumar exponentes en sumas ($2^3+2^3=2^6$).', como_evitarlo:'En sumas factoriza: $2^3 + 2^3 = 2\\cdot 2^3 = 2^4$.' }
+      ]},
+      { subtopic_id: 'alg_02_productos_notables', eje: 'Álgebra y Funciones', titulo: 'Productos notables', tiempo_estimado_seg: 90, tarjetas: [
+        { tipo:'idea_simple', titulo:'La idea en simple', contenido:'Son multiplicaciones directas muy repetidas en M1.' },
+        { tipo:'regla_clave', titulo:'La regla clave', contenido:'El cuadrado de binomio siempre tiene 3 términos.', formulas:['(a\\pm b)^2 = a^2 \\pm 2ab + b^2', '(a+b)(a-b)=a^2-b^2'] },
+        { tipo:'ejemplo_calentamiento', titulo:'Ejemplo rápido', enunciado:'Reduce $(x-4)^2 - (x^2-4)$', pasos:['$(x-4)^2 = x^2-8x+16$.','$-(x^2-4) = -x^2+4$.','Suma: $-8x+20$.'], respuesta_final:'$-8x+20$' },
+        { tipo:'trampa_paes', titulo:'Trampa clásica PAES', error_comun:'Olvidar el término $2ab$ o no cambiar todos los signos tras un menos.', como_evitarlo:'Envuelve siempre entre paréntesis todo lo que va después de un signo menos.' }
+      ]},
+      { subtopic_id: 'alg_05_inecuaciones_lineales', eje: 'Álgebra y Funciones', titulo: 'Inecuaciones lineales', tiempo_estimado_seg: 90, tarjetas: [
+        { tipo:'idea_simple', titulo:'La idea en simple', contenido:'Se despejan igual que una ecuación, con una única regla extra de signo.' },
+        { tipo:'regla_clave', titulo:'La regla clave', contenido:'Al multiplicar o dividir por un NEGATIVO, invierte el sentido de la desigualdad.', formulas:['-ax \\ge b \\Rightarrow x \\le -\\frac{b}{a}'] },
+        { tipo:'ejemplo_calentamiento', titulo:'Ejemplo rápido', enunciado:'Resuelve $5 - 2x \\ge 11$', pasos:['$-2x \\ge 6$.','Divide por $-2$ e invierte: $x \\le -3$.'], respuesta_final:'$]-\\infty, -3]$' },
+        { tipo:'trampa_paes', titulo:'Trampa clásica PAES', error_comun:'Dividir por un negativo manteniendo la misma boquita de desigualdad.', como_evitarlo:'Mueve la $x$ al lado donde quede positiva y evitarás el error.' }
+      ]},
+      { subtopic_id: 'alg_07_funcion_lineal_afin', eje: 'Álgebra y Funciones', titulo: 'Función lineal y afín', tiempo_estimado_seg: 95, tarjetas: [
+        { tipo:'idea_simple', titulo:'La idea en simple', contenido:'$f(x)=mx+n$ modela cargo fijo $n$ más pendiente constante $m$.' },
+        { tipo:'regla_clave', titulo:'La regla clave', contenido:'La pendiente divide variación vertical sobre horizontal.', formulas:['m = \\frac{y_2 - y_1}{x_2 - x_1}'] },
+        { tipo:'ejemplo_calentamiento', titulo:'Ejemplo rápido', enunciado:'Recta por $(1,5)$ y $(3,11)$', pasos:['$m = (11-5)/(3-1) = 3$.','$5 = 3(1)+n \\Rightarrow n = 2$.'], respuesta_final:'$f(x)=3x+2$' },
+        { tipo:'trampa_paes', titulo:'Trampa clásica PAES', error_comun:'Invertir la fórmula de pendiente poniendo las $x$ arriba.', como_evitarlo:'Recuerda: "arriba van las $y$ (altura), abajo las $x$ (avance)".' }
+      ]},
+      { subtopic_id: 'alg_10_funcion_cuadratica_problemas', eje: 'Álgebra y Funciones', titulo: 'Máximos y mínimos cuadráticos', tiempo_estimado_seg: 95, tarjetas: [
+        { tipo:'idea_simple', titulo:'La idea en simple', contenido:'En parábolas de altura o ganancia máxima, todo se resuelve con el vértice.' },
+        { tipo:'regla_clave', titulo:'La regla clave', contenido:'$x_v$ es el CUÁNDO; $f(x_v)$ es el CUÁNTO.', formulas:['x_v = -\\frac{b}{2a} \\quad ; \\quad y_v = f(x_v)'] },
+        { tipo:'ejemplo_calentamiento', titulo:'Ejemplo rápido', enunciado:'Altura $h(t) = -2t^2 + 12t$. ¿Altura máxima?', pasos:['$t_v = -12/(2\\cdot(-2)) = 3\\text{ s}$.','$h(3) = -18 + 36 = 18\\text{ m}$.'], respuesta_final:'$18\\text{ m}$' },
+        { tipo:'trampa_paes', titulo:'Trampa clásica PAES', error_comun:'Responder $x_v$ (tiempo) cuando preguntaban $y_v$ (altura máxima).', como_evitarlo:'Verifica la unidad pedida antes de marcar.' }
+      ]},
+      { subtopic_id: 'geo_01_pitagoras', eje: 'Geometría', titulo: 'Teorema de Pitágoras', tiempo_estimado_seg: 85, tarjetas: [
+        { tipo:'idea_simple', titulo:'La idea en simple', contenido:'En triángulos rectángulos relaciona los dos catetos con la hipotenusa.' },
+        { tipo:'regla_clave', titulo:'La regla clave', contenido:'La hipotenusa $c$ siempre va sola al otro lado.', formulas:['a^2 + b^2 = c^2', '\\text{Tríos: } (3,4,5), (5,12,13)'] },
+        { tipo:'ejemplo_calentamiento', titulo:'Ejemplo rápido', enunciado:'Escalera de $10\\text{ m}$ a $6\\text{ m}$ del muro.', pasos:['$6^2 + h^2 = 10^2$.','$h^2 = 64 \\Rightarrow h = 8\\text{ m}$.'], respuesta_final:'$8\\text{ m}$' },
+        { tipo:'trampa_paes', titulo:'Trampa clásica PAES', error_comun:'Sumar cuadrados cuando faltaba un cateto.', como_evitarlo:'Ubica primero el ángulo de $90^\\circ$: el lado del frente es $c$.' }
+      ]},
+      { subtopic_id: 'geo_03_circulo_circunferencia', eje: 'Geometría', titulo: 'Círculo y circunferencia', tiempo_estimado_seg: 85, tarjetas: [
+        { tipo:'idea_simple', titulo:'La idea en simple', contenido:'Circunferencia es el borde ($P$), círculo es el interior ($A$).' },
+        { tipo:'regla_clave', titulo:'La regla clave', contenido:'Ambas usan el radio $r$ (mitad del diámetro).', formulas:['P = 2\\pi r \\quad ; \\quad A = \\pi r^2'] },
+        { tipo:'ejemplo_calentamiento', titulo:'Ejemplo rápido', enunciado:'Si $P = 10\\pi$, halla el área.', pasos:['$2\\pi r = 10\\pi \\Rightarrow r = 5$.','$A = 25\\pi$.'], respuesta_final:'$25\\pi$' },
+        { tipo:'trampa_paes', titulo:'Trampa clásica PAES', error_comun:'Usar el diámetro directo en $\\pi r^2$.', como_evitarlo:'Anota $r = d/2$ apenas leas el enunciado.' }
+      ]},
+      { subtopic_id: 'geo_04_prismas_cilindros', eje: 'Geometría', titulo: 'Volumen de prismas y cilindros', tiempo_estimado_seg: 90, tarjetas: [
+        { tipo:'idea_simple', titulo:'La idea en simple', contenido:'El volumen siempre es Área de la base multiplicada por la altura.' },
+        { tipo:'regla_clave', titulo:'La regla clave', contenido:'En un cilindro la base es un círculo $\\pi r^2$.', formulas:['V = \\pi r^2 h'] },
+        { tipo:'ejemplo_calentamiento', titulo:'Ejemplo rápido', enunciado:'Cilindro $r=2, h=7$.', pasos:['Base $= 4\\pi$.','$V = 4\\pi \\cdot 7 = 28\\pi$.'], respuesta_final:'$28\\pi$' },
+        { tipo:'trampa_paes', titulo:'Trampa clásica PAES', error_comun:'Confundir volumen ($\\pi r^2 h$) con área lateral ($2\\pi r h$).', como_evitarlo:'Volumen siempre lleva el radio al cuadrado.' }
+      ]},
+      { subtopic_id: 'geo_08_rotacion', eje: 'Geometría', titulo: 'Rotación en el plano', tiempo_estimado_seg: 90, tarjetas: [
+        { tipo:'idea_simple', titulo:'La idea en simple', contenido:'Ángulo positivo gira siempre en sentido ANTIHORARIO.' },
+        { tipo:'regla_clave', titulo:'La regla clave', contenido:'Respecto al origen $(0,0)$:', formulas:['90^\\circ: (x,y) \\to (-y,x)', '180^\\circ: (x,y) \\to (-x,-y)'] },
+        { tipo:'ejemplo_calentamiento', titulo:'Ejemplo rápido', enunciado:'Rota $(4,2)$ en $90^\\circ$ antihorario.', pasos:['Cambia de lugar y niega la primera: $(-2,4)$.'], respuesta_final:'$(-2,4)$' },
+        { tipo:'trampa_paes', titulo:'Trampa clásica PAES', error_comun:'Girar horario cuando el ángulo es positivo.', como_evitarlo:'Dibuja rápido el cuadrante al que debería caer el punto.' }
+      ]},
+      { subtopic_id: 'pro_03_tendencia_central', eje: 'Probabilidad y Estadística', titulo: 'Media, mediana y moda', tiempo_estimado_seg: 85, tarjetas: [
+        { tipo:'idea_simple', titulo:'La idea en simple', contenido:'Media es promedio, mediana es el centro ordenado, moda es lo más repetido.' },
+        { tipo:'regla_clave', titulo:'La regla clave', contenido:'Para la mediana ORDENA siempre los datos primero.', formulas:['\\bar{x} = \\frac{\\sum x_i}{N}'] },
+        { tipo:'ejemplo_calentamiento', titulo:'Ejemplo rápido', enunciado:'Mediana de $9, 2, 5, 2, 7$.', pasos:['Ordena: $2, 2, 5, 7, 9$.','Centro: $5$.'], respuesta_final:'$5$' },
+        { tipo:'trampa_paes', titulo:'Trampa clásica PAES', error_comun:'Elegir el dato del medio sin ordenar la lista.', como_evitarlo:'Ordena siempre de menor a mayor antes de mirar el centro.' }
+      ]},
+      { subtopic_id: 'pro_05_diagrama_cajon', eje: 'Probabilidad y Estadística', titulo: 'Diagrama de cajón (Box-plot)', tiempo_estimado_seg: 90, tarjetas: [
+        { tipo:'idea_simple', titulo:'La idea en simple', contenido:'Muestra Mín, $Q_1$, $Q_2$, $Q_3$ y Máx. Cada tramo concentra un $25\\%$ de datos.' },
+        { tipo:'regla_clave', titulo:'La regla clave', contenido:'El ancho de la caja es el rango intercuartílico.', formulas:['RIC = Q_3 - Q_1'] },
+        { tipo:'ejemplo_calentamiento', titulo:'Ejemplo rápido', enunciado:'$Q_1=10, Q_3=26$. Halla $RIC$.', pasos:['$26 - 10 = 16$.'], respuesta_final:'$16$' },
+        { tipo:'trampa_paes', titulo:'Trampa clásica PAES', error_comun:'Confundir $RIC$ con rango total ($\\text{Máx}-\\text{Mín}$).', como_evitarlo:'$RIC$ = solo la CAJA ($Q_3 - Q_1$).' }
+      ]},
+      { subtopic_id: 'pro_06_probabilidad_laplace', eje: 'Probabilidad y Estadística', titulo: 'Regla de Laplace', tiempo_estimado_seg: 85, tarjetas: [
+        { tipo:'idea_simple', titulo:'La idea en simple', contenido:'Divide casos favorables por casos totales equiprobables.' },
+        { tipo:'regla_clave', titulo:'La regla clave', contenido:'Dos dados siempre generan $6 \\times 6 = 36$ pares ordenados.', formulas:['P(A) = \\frac{\\text{Favorables}}{\\text{Totales}}'] },
+        { tipo:'ejemplo_calentamiento', titulo:'Ejemplo rápido', enunciado:'Suma $>9$ con dos dados.', pasos:['Favorables: $6$ pares sobre $36$.','Simplifica: $\\frac{1}{6}$.'], respuesta_final:'$\\frac{1}{6}$' },
+        { tipo:'trampa_paes', titulo:'Trampa clásica PAES', error_comun:'Contar $(2,6)$ y $(6,2)$ como un solo caso.', como_evitarlo:'Imagina siempre un dado rojo y uno azul.' }
+      ]},
+      { subtopic_id: 'pro_07_reglas_probabilidad', eje: 'Probabilidad y Estadística', titulo: 'Regla multiplicativa y sin reposición', tiempo_estimado_seg: 90, tarjetas: [
+        { tipo:'idea_simple', titulo:'La idea en simple', contenido:'Eventos sucesivos ("Y") se multiplican; "SIN reposición" baja el total en 1.' },
+        { tipo:'regla_clave', titulo:'La regla clave', contenido:'Actualiza numerador y denominador tras la primera extracción.', formulas:['P(A \\cap B) = P(A)\\cdot P(B|A)'] },
+        { tipo:'ejemplo_calentamiento', titulo:'Ejemplo rápido', enunciado:'$3$ rojas y $2$ azules, sacar $2$ rojas sin devolución.', pasos:['1ª: $\\frac{3}{5}$. 2ª: $\\frac{2}{4}$.','Producto: $\\frac{6}{20} = \\frac{3}{10}$.'], respuesta_final:'$\\frac{3}{10}$' },
+        { tipo:'trampa_paes', titulo:'Trampa clásica PAES', error_comun:'Dejar fijo el denominador cuando dice SIN reposición.', como_evitarlo:'Subraya siempre "con" o "sin reposición".' }
+      ]}
+    ];
+
+    let QUESTIONS = [...FALLBACK_QUESTIONS];
+    let CAPSULES = [...FALLBACK_CAPSULES];
+
+    // =========================================================================
+    // 2. PERSISTENCIA EN LOCALSTORAGE (Sin Supabase)
+    // =========================================================================
+    const PROG_KEY = 'paes_escalera_progress_v2';
+    const GUIDE_KEY = 'paes_escalera_comic_guide_v1';
+
+    let progress = loadJSON(PROG_KEY, {});
+    let guidePrefs = loadJSON(GUIDE_KEY, {
+      enabled: true,
+      seenFlows: [] // ['lobby', 'exam', 'practice']
+    });
+    let capsSeen = loadJSON('paes_escalera_caps_seen_v1', []);
+
+    function loadJSON(key, fallback) {
+      try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : structuredClone(fallback); }
+      catch { return structuredClone(fallback); }
+    }
+    function saveProgress() { localStorage.setItem(PROG_KEY, JSON.stringify(progress)); }
+    function saveGuidePrefs() { localStorage.setItem(GUIDE_KEY, JSON.stringify(guidePrefs)); }
+    function saveCapsSeen() { localStorage.setItem('paes_escalera_caps_seen_v1', JSON.stringify(capsSeen)); }
+
+    let examTimer = null;
+    let state = {
+      view: 'lobby', // 'lobby' | 'exam' | 'exam_results' | 'practice' | 'dashboard' | 'classes'
+      queue: [],
+      currentIndex: 0,
+      examTitle: '',
+      examAnswers: {}, // { qid: 'A' | 'OMIT' }
+      examRemainingSec: 0,
+      examResults: null,
+      practiceAnswered: false,
+      practiceChosen: null,
+      errorStreak: { subtopic_id: null, count: 0 },
+      classesFilter: 'Todos',
+      classesSearch: ''
+    };
+
+    // =========================================================================
+    // 3. MOTOR DE GUÍA CÓMIC (SPOTLIGHT + MANITO PALPITANTE + BURBUJA DE DIÁLOGO)
+    // =========================================================================
+    const GUIDE_FLOWS = {
+      lobby: [
+        {
+          selector: '#btn-full-exam',
+          tag: 'Paso 1 de 4',
+          text: '¡Hola! Para saber exactamente cuánto dominas, te sugiero partir rindiendo este <strong>Ensayo Completo</strong> (o el <strong>Simulacro rápido</strong> de al lado si tienes pocos minutos). ¡Puedes apretarlo ahora mismo!'
+        },
+        {
+          selector: '#section-training-axes',
+          tag: 'Paso 2 de 4',
+          text: '¿Prefieres ir directo a un tema puntual? Aquí eliges cualquier eje y entrenas con <strong>corrección inmediata</strong> y explicación de tus errores.'
+        },
+        {
+          selector: '#nav-classes-btn',
+          tag: 'Paso 3 de 4',
+          text: '¿Hay materia que nunca te pasaron? Aquí tienes las <strong>Clases Rápidas de 2 minutos</strong> en 4 tarjetas. También podrás abrirlas dentro de cada ejercicio.'
+        },
+        {
+          selector: '#nav-map-btn',
+          tag: 'Paso 4 de 4',
+          text: 'Y aquí queda tu <strong>Mapa de Brechas</strong> con tu puntaje estimado y los temas exactos a reforzar. ¡Listo, ahora manda tú!'
         }
-      },
-      {
-        id: "q_geo_02", diag: true, axis: "Geometría", subtopic_id: "geo_03_circulo_circunferencia",
-        stem: "Un círculo pintado en un mural tiene un perímetro de $8\\pi\\text{ cm}$. ¿Cuál es su área?",
-        options: [
-          { key: "A", text: "$8\\pi\\text{ cm}^2$" },
-          { key: "B", text: "$64\\pi\\text{ cm}^2$" },
-          { key: "C", text: "$16\\pi\\text{ cm}^2$" },
-          { key: "D", text: "$4\\pi\\text{ cm}^2$" }
-        ],
-        correct: "C",
-        explanation: "De $P = 2\\pi r = 8\\pi$ despejas $r = 4\\text{ cm}$. Luego $A = \\pi r^2 = \\pi \\cdot 4^2 = 16\\pi\\text{ cm}^2$.",
-        distractors: {
-          A: "Confundiste el perímetro con el área o multiplicaste $4 \\cdot 2$ en vez de elevar $4^2$.",
-          B: "Usaste el diámetro $8$ directamente como si fuera el radio ($8^2\\pi = 64\\pi$).",
-          D: "Dividiste por $2$ en vez de elevar al cuadrado el radio."
+      ],
+      exam: [
+        {
+          selector: '#btn-exam-omit',
+          tag: '¡Regla clave!',
+          text: 'En este ensayo diagnóstico, si <strong>NO sabes un tema</strong>, aprieta aquí para <strong>omitirlo</strong> y detectar tus vacíos reales. <br><br>⚠️ <strong>PERO en la PAES oficial NUNCA omitas</strong>: las malas NO descuentan puntaje.'
         }
-      },
-      {
-        id: "q_geo_03", diag: true, axis: "Geometría", subtopic_id: "geo_04_prismas_cilindros",
-        stem: "Un tarro cilíndrico recto tiene un radio basal de $3\\text{ cm}$ y una altura de
+      ],
+      practice: [
+        {
+          selector: '#btn-practice-class',
+          tag: 'Truco rápido',
+          text: '¿Te salió un tema que nunca viste en el colegio? Presiona aquí <strong>antes de responder</strong> para abrir su clase rápida de 2 minutos en 4 tarjetas.'
+        }
+      ]
+    };
+
+    let activeGuide = { flowName: null, stepIdx: 0, targetEl: null, clickHandler: null };
+
+    function startGuideFlow(flowName, force = false) {
+      if (!force && (!guidePrefs.enabled || guidePrefs.seenFlows.includes(flowName))) return;
+      const steps = GUIDE_FLOWS[flowName];
+      if (!steps || steps.length === 0) return;
+      stopGuide(false);
+      activeGuide.flowName = flowName;
+      activeGuide.stepIdx = 0;
+      setTimeout(() => showCurrentGuideStep(), 120);
+    }
+
+    function showCurrentGuideStep() {
+      clearElevatedTarget();
+      const steps = GUIDE_FLOWS[activeGuide.flowName];
+      if (!steps || activeGuide.stepIdx >= steps.length) {
+        finishGuideFlow();
+        return;
+      }
+
+      const step = steps[activeGuide.stepIdx];
+      const target = document.querySelector(step.selector);
+      if (!target) {
+        activeGuide.stepIdx++;
+        showCurrentGuideStep();
+        return;
+      }
+
+      activeGuide.targetEl = target;
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      setTimeout(() => {
+        if (activeGuide.targetEl !== target) return;
+        target.classList.add('guide-target-elevated');
+
+        // Si el usuario hace clic directo en el botón resaltado, cerramos la guía suavemente
+        activeGuide.clickHandler = () => finishGuideFlow();
+        target.addEventListener('click', activeGuide.clickHandler, { once: true });
+
+        document.getElementById('comic-step-tag').textContent = step.tag;
+        document.getElementById('comic-text').innerHTML = step.text;
+        const isLast = activeGuide.stepIdx === steps.length - 1;
+        document.getElementById('comic-next-btn').textContent = isLast ? '¡Entendido!' : 'Siguiente →';
+
+        document.getElementById('comic-spotlight-ring').classList.remove('hidden');
+        document.getElementById('comic-hand').classList.remove('hidden');
+        document.getElementById('comic-guide-wrap').classList.remove('hidden');
+
+        positionComicOverlay();
+      }, 260);
+    }
+
+    function positionComicOverlay() {
+      const target = activeGuide.targetEl;
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      const pad = 6;
+
+      // 1. Posicionar anillo spotlight
+      const ring = document.getElementById('comic-spotlight-ring');
+      ring.style.top = `${rect.top - pad}px`;
+      ring.style.left = `${rect.left - pad}px`;
+      ring.style.width = `${rect.width + pad * 2}px`;
+      ring.style.height = `${rect.height + pad * 2}px`;
+
+      // 2. Decidir si la burbuja va debajo o arriba del botón resaltado
+      const bubbleWrap = document.getElementById('comic-guide-wrap');
+      const bubble = document.getElementById('comic-bubble');
+      const tail = document.getElementById('comic-tail');
+      const hand = document.getElementById('comic-hand');
+
+      const bubbleW = bubble.offsetWidth || 340;
+      const bubbleH = bubble.offsetHeight || 170;
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const placeBelow = spaceBelow >= bubbleH + 56 || rect.top < bubbleH + 56;
+
+      // X centrada al elemento pero clampeada dentro de la pantalla
+      const targetCenterX = rect.left + rect.width / 2;
+      let bubbleLeft = targetCenterX - bubbleW / 2;
+      bubbleLeft = Math.max(12, Math.min(window.innerWidth - bubbleW - 12, bubbleLeft));
+
+      let bubbleTop;
+      if (placeBelow) {
+        bubbleTop = Math.min(window.innerHeight - bubbleH - 12, rect.bottom + 44);
+        tail.className = 'comic-tail top';
+        // Manito apuntando hacia ARRIBA justo debajo del botón
+        hand.className = 'comic-hand-pointer hand-bob-up';
+        hand.innerHTML = `<div class="text-3xl sm:text-4xl select-none leading-none">👆</div>`;
+        hand.style.left = `${Math.max(24, Math.min(window.innerWidth - 24, targetCenterX))}px`;
+        hand.style.top = `${rect.bottom + 4}px`;
+      } else {
+        bubbleTop = Math.max(12, rect.top - bubbleH - 46);
+        tail.className = 'comic-tail bottom';
+        // Manito apuntando hacia ABAJO justo encima del botón
+        hand.className = 'comic-hand-pointer hand-bob-down';
+        hand.innerHTML = `<div class="text-3xl sm:text-4xl select-none leading-none">👇</div>`;
+        hand.style.left = `${Math.max(24, Math.min(window.innerWidth - 24, targetCenterX))}px`;
+        hand.style.top = `${rect.top - 42}px`;
+      }
+
+      bubbleWrap.style.left = `${bubbleLeft}px`;
+      bubbleWrap.style.top = `${bubbleTop}px`;
+
+      // Posicionar la colita de la burbuja alineada hacia el centro del botón
+      const tailX = Math.max(22, Math.min(bubbleW - 42, targetCenterX - bubbleLeft - 10));
+      tail.style.left = `${tailX}px`;
+    }
+
+    function clearElevatedTarget() {
+      if (activeGuide.targetEl) {
+        activeGuide.targetEl.classList.remove('guide-target-elevated');
+        if (activeGuide.clickHandler) {
+          activeGuide.targetEl.removeEventListener('click', activeGuide.clickHandler);
+        }
+      }
+      activeGuide.targetEl = null;
+      activeGuide.clickHandler = null;
+    }
+
+    function finishGuideFlow() {
+      if (activeGuide.flowName && !guidePrefs.seenFlows.includes(activeGuide.flowName)) {
+        guidePrefs.seenFlows.push(activeGuide.flowName);
+        saveGuidePrefs();
+      }
+      stopGuide(false);
+    }
+
+    function stopGuide(muteForever = false) {
+      clearElevatedTarget();
+      activeGuide.flowName = null;
+      document.getElementById('comic-spotlight-ring').classList.add('hidden');
+      document.getElementById('comic-hand').classList.add('hidden');
+      document.getElementById('comic-guide-wrap').classList.add('hidden');
+      if (muteForever) {
+        guidePrefs.enabled = false;
+        saveGuidePrefs();
+      }
+    }
+
+    document.getElementById('comic-next-btn').addEventListener('click', () => {
+      activeGuide.stepIdx++;
+      showCurrentGuideStep();
+    });
+    document.getElementById('comic-close-x').addEventListener('click', () => finishGuideFlow());
+    document.getElementById('comic-mute-btn').addEventListener('click', () => stopGuide(true));
+    window.addEventListener('resize', () => { if (activeGuide.targetEl) positionComicOverlay(); });
+    window.addEventListener('scroll', () => { if (activeGuide.targetEl) positionComicOverlay(); }, { passive: true });
+
+    // =========================================================================
+    // 4. UTILIDADES Y ESTADÍSTICAS
+    // =========================================================================
+    function getQ(id) { return QUESTIONS.find(q => q.id === id); }
+    function getCapForQuestion(q) {
+      const sid = q.subtopic_id || QUESTION_TO_CAPSULE[q.id];
+      return CAPSULES.find(c => c.subtopic_id === sid) || CAPSULES.find(c => AXIS_NAME_TO_ID[c.eje] === q.axis) || CAPSULES[0];
+    }
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+      const p = n => String(n).padStart(2, '0');
+      return h > 0 ? `${h}:${p(m)}:${p(r)}` : `${p(m)}:${p(r)}`;
+    }
+    function renderMath(el = document.getElementById('app')) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+          throwOnError: false
+        });
+      }
+    }
+    function computeStats() {
+      const byAxis = {};
+      AXES.forEach(a => byAxis[a.id] = { total: 0, mastered: 0, needsWork: 0 });
+      let mastered = 0, needsWork = 0;
+      QUESTIONS.forEach(q => {
+        if (!byAxis[q.axis]) return;
+        byAxis[q.axis].total++;
+        const st = progress[q.id]?.status;
+        if (st === 'mastered') { mastered++; byAxis[q.axis].mastered++; }
+        else if (st === 'needs_work') { needsWork++; byAxis[q.axis].needsWork++; }
+      });
+      return { total: QUESTIONS.length, mastered, needsWork, byAxis };
+    }
+    function stopTimer() { if (examTimer) { clearInterval(examTimer); examTimer = null; } }
+
+    // =========================================================================
+    // 5. VISTAS PRINCIPALES (FORMATO ESCALERA M1)
+    // =========================================================================
+    function renderLobby() {
+      const stats = computeStats();
+      const pct = stats.total ? Math.round((stats.mastered / stats.total) * 100) : 0;
+      const axisCards = AXES.map(a => {
+        const s = stats.byAxis[a.id];
+        const ap = s.total ? Math.round((s.mastered / s.total) * 100) : 0;
+        return `
+          <button onclick="startAxisPractice('${a.id}')" class="btn-tactile text-left bg-white dark:bg-slate-900 rounded-2xl p-5 border-2 border-slate-200/90 dark:border-slate-800 hover:border-indigo-400 flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="font-display font-bold text-slate-900 dark:text-white text-base">${a.name}</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${a.desc}</p>
+              </div>
+              <span class="font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0">${s.total} ítems</span>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span class="text-slate-500">Dominio del eje</span>
+                <span class="font-mono">${s.mastered}/${s.total}</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-indigo-600 rounded-full" style="width:${ap}%"></div>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-6 animate-fade-up">
+          <!-- Hero minimalista + Progreso Global -->
+          <section class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-7 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold mb-3">
+              <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+              Simulador y Entrenador PAES M1
+            </span>
+            <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              Rinde como prueba real o entrena con Clases Rápidas
+            </h1>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed max-w-xl">
+              Banco activo de <strong class="text-slate-900 dark:text-slate-200">${stats.total} preguntas M1</strong> y <strong class="text-slate-900 dark:text-slate-200">${CAPSULES.length} clases rápidas</strong>.
+            </p>
+
+            <div class="mt-5 bg-slate-50 dark:bg-slate-950/60 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800">
+              <div class="flex items-center justify-between text-xs sm:text-sm font-bold mb-2">
+                <span class="text-slate-700 dark:text-slate-300">Progreso Global</span>
+                <span class="font-mono text-indigo-600 dark:text-indigo-400">${stats.mastered} / ${stats.total} · ${pct}%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-indigo-600 to-emerald-500 rounded-full" style="width:${pct}%"></div>
+              </div>
+              <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
+                <div class="flex gap-4">
+                  <span>Dominadas: <strong class="font-mono text-slate-900 dark:text-white">${stats.mastered}</strong></span>
+                  <span>Por reforzar: <strong class="font-mono text-amber-600 dark:text-amber-400">${stats.needsWork}</strong></span>
+                </div>
+                <button onclick="goToView('dashboard')" class="font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Ver Mapa de Brechas →</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- MODO ENSAYO -->
+          <section>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5 px-1">
+              <h2 class="font-display text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Modo Ensayo · Evaluación Real</h2>
+              <span class="text-xs font-semibold text-slate-500">Corrección solo al entregar · Con cronómetro</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <button id="btn-full-exam" onclick="startExam('full')" class="btn-tactile w-full text-left bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 text-white rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4">
+                <div>
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-indigo-100 text-xs font-bold mb-2.5">
+                    Formato DEMRE · ${QUESTIONS.length >= 65 ? '2h 20m' : 'Evaluación completa'}
+                  </div>
+                  <h3 class="font-display text-lg sm:text-xl font-extrabold">Ensayo Completo M1 (${QUESTIONS.length} ítems)</h3>
+                  <p class="text-slate-300 dark:text-indigo-100/90 text-xs sm:text-sm mt-1">Evalúate en los 4 ejes para saber exactamente cuánto dominas y qué clases necesitas.</p>
+                </div>
+                <div class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white text-slate-900 font-display font-extrabold text-xs sm:text-sm self-start">
+                  Rendir ensayo →
+                </div>
+              </button>
+
+              <button id="btn-mini-exam" onclick="startExam('mini')" class="btn-tactile w-full text-left bg-white dark:bg-slate-900 hover:border-indigo-400 rounded-3xl p-5 sm:p-6 border-2 border-slate-200/90 dark:border-slate-800 flex flex-col justify-between gap-4">
+                <div>
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-bold mb-2.5">
+                    Mini-Ensayo · 18 min
+                  </div>
+                  <h3 class="font-display text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Simulacro Mixto (8 ítems)</h3>
+                  <p class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm mt-1">2 preguntas por eje sin feedback inmediato para medirte en pocos minutos.</p>
+                </div>
+                <div class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-indigo-600 text-white font-display font-extrabold text-xs sm:text-sm self-start">
+                  Rendir simulacro →
+                </div>
+              </button>
+            </div>
+          </section>
+
+          <!-- MODO ENTRENAMIENTO POR EJE -->
+          <section id="section-training-axes">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5 px-1">
+              <h2 class="font-display text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Modo Entrenamiento · Por Eje</h2>
+              <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Feedback inmediato + Clases Rápidas</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">${axisCards}</div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderExam() {
+      const q = getQ(state.queue[state.currentIndex]);
+      const total = state.queue.length;
+      const ans = state.examAnswers[q.id];
+      const isOmitted = ans === 'OMIT';
+      const pct = Math.round(((state.currentIndex + 1) / total) * 100);
+
+      return `
+        <div class="space-y-4 animate-fade-up">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">${state.examTitle}</span>
+              <div class="text-xs text-slate-500">Pregunta ${state.currentIndex + 1} de ${total} · ${q.axisLabel}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="exam-timer-badge" class="font-mono text-xs font-extrabold px-3 py-1.5 rounded-xl bg-slate-900 text-white">${formatTime(state.examRemainingSec)}</span>
+              <button onclick="goToView('lobby')" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">Salir</button>
+            </div>
+          </div>
+
+          <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-indigo-600 transition-all" style="width:${pct}%"></div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-7 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono text-xs font-bold">${q.id}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">${q.axisLabel}</span>
+            </div>
+
+            <div class="text-base sm:text-lg font-semibold leading-relaxed mb-5">${q.stem}</div>
+
+            <div class="space-y-3">
+              ${q.options.map(o => {
+                const sel = ans === o.key;
+                return `
+                  <button onclick="selectExamOpt('${o.key}')" class="btn-tactile w-full text-left p-4 rounded-2xl border-2 ${sel ? 'border-indigo-600 bg-indigo-50/80 dark:bg-indigo-500/15' : 'border-slate-200 dark:border-slate-700 hover:border-indigo-400'} flex items-center gap-3.5">
+                    <span class="w-9 h-9 rounded-xl ${sel ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800'} font-mono font-extrabold text-sm flex items-center justify-center shrink-0">${o.key}</span>
+                    <span class="text-sm sm:text-base font-medium">${o.text}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Botón Omitir + Micro-recordatorio PAES Oficial -->
+            <div class="mt-5 pt-4 border-t border-dashed border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <button id="btn-exam-omit" onclick="omitExamQuestion()" class="px-3.5 py-2 rounded-xl border-2 ${isOmitted ? 'border-amber-500 bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-200' : 'border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300'} text-xs sm:text-sm font-extrabold self-start">
+                ${isOmitted ? 'Omitida ✓ (no sé este tema)' : 'No lo sé — Omitir esta pregunta'}
+              </button>
+              <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                Solo para diagnosticarte • <strong>En la PAES oficial NO descuentan puntaje</strong>
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <button onclick="examNav(-1)" ${state.currentIndex === 0 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold disabled:opacity-40">← Anterior</button>
+            ${state.currentIndex === total - 1
+              ? `<button onclick="finishExam()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold">Entregar y ver diagnóstico</button>`
+              : `<button onclick="examNav(1)" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-extrabold">Siguiente →</button>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderExamResults() {
+      const r = state.examResults;
+      if (!r) return renderLobby();
+      const score = Math.round(100 + (r.correct.length / r.total) * 900);
+
+      return `
+        <div class="space-y-6 animate-fade-up">
+          <section class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/90 dark:border-slate-800">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <span class="text-xs font-extrabold uppercase text-indigo-600 dark:text-indigo-400">Diagnóstico completado</span>
+                <h2 class="font-display text-2xl font-extrabold">Puntaje referencial: ${score} pts</h2>
+              </div>
+              <button onclick="goToView('lobby')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">Volver al inicio</button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30">
+                <div class="font-mono text-2xl font-extrabold text-emerald-700 dark:text-emerald-300">${r.correct.length}</div>
+                <div class="text-xs font-semibold text-slate-600 dark:text-slate-400">Correctas</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30">
+                <div class="font-mono text-2xl font-extrabold text-rose-700 dark:text-rose-300">${r.wrong.length}</div>
+                <div class="text-xs font-semibold text-slate-600 dark:text-slate-400">Incorrectas</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30">
+                <div class="font-mono text-2xl font-extrabold text-amber-700 dark:text-amber-300">${r.omitted.length}</div>
+                <div class="text-xs font-semibold text-slate-600 dark:text-slate-400">Omitidas</div>
+              </div>
+            </div>
+
+            ${r.omitted.length > 0 ? `
+              <div class="mt-4 p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border-2 border-emerald-300 dark:border-emerald-500/40 text-sm">
+                <strong class="text-emerald-800 dark:text-emerald-300">¡Excelente diagnóstico! (Recuerda la regla PAES):</strong>
+                Omitiste <strong>${r.omitted.length}</strong> ${r.omitted.length === 1 ? 'pregunta' : 'preguntas'} y ya te preparamos sus clases rápidas abajo. <strong>En la PAES oficial nunca dejes en blanco</strong>: las malas no descuentan puntaje.
+              </div>
+            ` : ''}
+          </section>
+
+          ${r.omitted.length > 0 ? `
+            <section class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/90 dark:border-slate-800">
+              <h3 class="font-display text-base font-extrabold text-amber-700 dark:text-amber-400 mb-3">1. Temas omitidos — Aprende con Clases Rápidas</h3>
+              <div class="space-y-2.5">
+                ${r.omitted.map(q => {
+                  const cap = getCapForQuestion(q);
+                  return `
+                    <div class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span class="font-mono text-[11px] font-bold text-slate-500">${q.id} · ${q.axisLabel}</span>
+                        <div class="font-bold text-sm">${cap.titulo}</div>
+                      </div>
+                      <button onclick="openCapsule('${cap.subtopic_id}', 0)" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">Ver clase de 2 min</button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+          ` : ''}
+
+          ${r.wrong.length > 0 ? `
+            <section class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/90 dark:border-slate-800">
+              <h3 class="font-display text-base font-extrabold text-rose-700 dark:text-rose-400 mb-3">2. Preguntas incorrectas — Revisa la Trampa PAES</h3>
+              <div class="space-y-2.5">
+                ${r.wrong.map(item => {
+                  const cap = getCapForQuestion(item.q);
+                  const dMsg = item.q.distractors?.[item.chosen]?.diagnosis || 'Revisa el procedimiento paso a paso.';
+                  return `
+                    <div class="p-3.5 rounded-2xl bg-rose-50/60 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex-1 min-w-[200px]">
+                        <span class="font-mono text-[11px] font-bold text-slate-500">${item.q.id} · Elegiste ${item.chosen} (Correcta: ${item.q.correct})</span>
+                        <div class="font-bold text-sm">${cap.titulo}</div>
+                        <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">${dMsg}</div>
+                      </div>
+                      <button onclick="openCapsule('${cap.subtopic_id}', 3)" class="px-3.5 py-2 rounded-xl bg-violet-600 text-white text-xs font-extrabold">Ver Trampa PAES</button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderPractice() {
+      const q = getQ(state.queue[state.currentIndex]);
+      const cap = getCapForQuestion(q);
+      const total = state.queue.length;
+      const isCorrect = state.practiceAnswered && state.practiceChosen === q.correct;
+
+      return `
+        <div class="space-y-4 animate-fade-up">
+          <div class="flex items-center justify-between">
+            <button onclick="goToView('lobby')" class="text-xs font-bold text-slate-500 hover:text-indigo-600">← Volver al inicio</button>
+            <span class="font-mono text-xs font-bold text-slate-500">${state.currentIndex + 1} / ${total}</span>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-7 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+            <div class="flex flex-wrap items-center gap-2 mb-4">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono text-xs font-bold">${q.id}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">${q.axisLabel}</span>
+            </div>
+
+            <div class="text-base sm:text-lg font-semibold leading-relaxed mb-5">${q.stem}</div>
+
+            <div class="space-y-3">
+              ${q.options.map(o => {
+                let cls = 'border-slate-200 dark:border-slate-700 hover:border-indigo-500';
+                if (state.practiceAnswered) {
+                  if (o.key === q.correct) cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/15';
+                  else if (o.key === state.practiceChosen) cls = 'border-rose-500 bg-rose-50 dark:bg-rose-500/15';
+                }
+                return `
+                  <button ${state.practiceAnswered ? 'disabled' : ''} onclick="answerPractice('${o.key}')" class="btn-tactile w-full text-left p-4 rounded-2xl border-2 ${cls} flex items-center gap-3.5">
+                    <span class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono font-extrabold text-sm flex items-center justify-center shrink-0">${o.key}</span>
+                    <span class="text-sm sm:text-base font-medium">${o.text}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Botón ANTES de responder -->
+            ${!state.practiceAnswered ? `
+              <div class="mt-5 pt-4 border-t border-dashed border-slate-200 dark:border-slate-800">
+                <button id="btn-practice-class" onclick="openCapsule('${cap.subtopic_id}', 0)" class="px-4 py-2.5 rounded-xl bg-violet-50 dark:bg-violet-500/15 border border-violet-300 dark:border-violet-500/40 text-violet-700 dark:text-violet-300 text-xs sm:text-sm font-extrabold hover:bg-violet-100 transition">
+                  📚 No conozco este tema — Ver clase rápida (2 min)
+                </button>
+              </div>
+            ` : `
+              <div class="mt-5 p-4 rounded-2xl border ${isCorrect ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-300' : 'bg-rose-50 dark:bg-rose-500/10 border-rose-300'}">
+                <div class="font-extrabold text-sm ${isCorrect ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}">
+                  ${isCorrect ? '¡Correcto!' : `Incorrecto (la clave correcta era ${q.correct})`}
+                </div>
+                ${!isCorrect && q.distractors?.[state.practiceChosen]?.diagnosis ? `<p class="text-xs sm:text-sm mt-1"><strong>Diagnóstico:</strong> ${q.distractors[state.practiceChosen].diagnosis}</p>` : ''}
+                ${q.explanation ? `<p class="text-xs sm:text-sm mt-1 text-slate-600 dark:text-slate-300">${q.explanation}</p>` : ''}
+                ${!isCorrect ? `
+                  <button onclick="openCapsule('${cap.subtopic_id}', 0)" class="mt-3 px-3.5 py-2 rounded-xl bg-violet-600 text-white text-xs font-extrabold">
+                    ¿Nunca te pasaron esto? Ver clase de 2 min
+                  </button>
+                ` : ''}
+              </div>
+            `}
+
+            ${state.practiceAnswered && !isCorrect && state.errorStreak.count >= 2 ? `
+              <div class="mt-3 p-4 rounded-2xl bg-violet-100/80 dark:bg-violet-500/20 border-2 border-violet-400 flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs sm:text-sm font-bold text-violet-900 dark:text-violet-200">
+                  Llevas 2 errores seguidos en "${cap.titulo}". ¿Hacemos su repaso de 2 min?
+                </div>
+                <button onclick="openCapsule('${cap.subtopic_id}', 0)" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-extrabold">Abrir repaso</button>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="flex justify-between">
+            <button onclick="practiceNav(-1)" ${state.currentIndex === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold disabled:opacity-40">← Anterior</button>
+            <button onclick="practiceNav(1)" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-extrabold">Siguiente →</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderClasses() {
+      const filtered = CAPSULES.filter(c => {
+        if (state.classesFilter !== 'Todos' && c.eje !== state.classesFilter) return false;
+        if (state.classesSearch && !c.titulo.toLowerCase().includes(state.classesSearch.toLowerCase())) return false;
+        return true;
+      });
+      const ejes = ['Todos', 'Números', 'Álgebra y Funciones', 'Geometría', 'Probabilidad y Estadística'];
+
+      return `
+        <div class="space-y-5 animate-fade-up">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display text-2xl font-extrabold">Clases Rápidas (${CAPSULES.length})</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Cada clase se lee en 4 tarjetas en menos de 2 minutos.</p>
+            </div>
+            <button onclick="goToView('lobby')" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">← Volver</button>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            ${ejes.map(e => `
+              <button onclick="setClassesFilter('${e}')" class="px-3 py-1.5 rounded-full text-xs font-bold border ${state.classesFilter === e ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">${e}</button>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            ${filtered.map(c => `
+              <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2 mb-1.5">
+                    <span class="px-2 py-0.5 rounded-full bg-violet-50 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300 text-[11px] font-bold">${c.eje}</span>
+                    ${capsSeen.includes(c.subtopic_id) ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">✓ Vista</span>` : ''}
+                  </div>
+                  <h3 class="font-display font-bold text-sm sm:text-base">${c.titulo}</h3>
+                </div>
+                <button onclick="openCapsule('${c.subtopic_id}', 0)" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-xs font-extrabold self-start transition">Abrir clase (4 tarjetas)</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDashboard() {
+      const stats = computeStats();
+      const score = stats.total ? Math.round(100 + (stats.mastered / stats.total) * 900) : 100;
+      const pending = QUESTIONS.filter(q => progress[q.id]?.status === 'needs_work');
+
+      return `
+        <div class="space-y-5 animate-fade-up">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-2xl font-extrabold">Mapa de Brechas</h2>
+            <button onclick="goToView('lobby')" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">← Volver</button>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-bold uppercase text-slate-500">Puntaje referencial</div>
+              <div class="font-mono text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">${score} pts</div>
+            </div>
+            <div class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+              Dominadas: <strong>${stats.mastered}</strong> · Por reforzar: <strong>${stats.needsWork}</strong> · Clases vistas: <strong>${capsSeen.length}/${CAPSULES.length}</strong>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800">
+            <h3 class="font-display text-base font-extrabold mb-3">Brechas detectadas (${pending.length})</h3>
+            ${pending.length === 0
+              ? `<p class="text-xs sm:text-sm text-slate-500">Aún no tienes brechas pendientes. Rinde un ensayo o entrena un eje para detectarlas.</p>`
+              : `<div class="space-y-2.5">${pending.map(q => {
+                  const cap = getCapForQuestion(q);
+                  return `
+                    <div class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div class="font-mono text-[11px] font-bold text-slate-500">${q.id} · ${q.axisLabel}</div>
+                        <div class="font-bold text-sm">${cap.titulo}</div>
+                      </div>
+                      <button onclick="openCapsule('${cap.subtopic_id}', 0)" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">Ver clase rápida</button>
+                    </div>
+                  `;
+                }).join('')}</div>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. ACCIONES E INTERACCIONES
+    // =========================================================================
+    function render() {
+      const app = document.getElementById('app');
+      if (state.view === 'lobby') app.innerHTML = renderLobby();
+      else if (state.view === 'exam') app.innerHTML = renderExam();
+      else if (state.view === 'exam_results') app.innerHTML = renderExamResults();
+      else if (state.view === 'practice') app.innerHTML = renderPractice();
+      else if (state.view === 'classes') app.innerHTML = renderClasses();
+      else if (state.view === 'dashboard') app.innerHTML = renderDashboard();
+      renderMath(app);
+    }
+
+    function goToView(v) {
+      stopGuide(false);
+      if (v !== 'exam') stopTimer();
+      state.view = v;
+      render();
+      if (v === 'lobby') startGuideFlow('lobby');
+    }
+
+    function startExam(type) {
+      stopGuide(false);
+      if (type === 'full') {
+        state.queue = QUESTIONS.map(q => q.id);
+        state.examTitle = `Ensayo Completo M1 (${state.queue.length} ítems)`;
+        state.examRemainingSec = state.queue.length >= 65 ? 140 * 60 : state.queue.length * 130;
+      } else {
+        const picked = [];
+        AXES.forEach(a => picked.push(...QUESTIONS.filter(q => q.axis === a.id).slice(0, 2).map(q => q.id)));
+        state.queue = picked;
+        state.examTitle = 'Simulacro Mixto (8 ítems)';
+        state.examRemainingSec = 18 * 60;
+      }
+      state.currentIndex = 0;
+      state.examAnswers = {};
+      state.view = 'exam';
+      render();
+
+      stopTimer();
+      examTimer = setInterval(() => {
+        state.examRemainingSec = Math.max(0, state.examRemainingSec - 1);
+        const el = document.getElementById('exam-timer-badge');
+        if (el) el.textContent = formatTime(state.examRemainingSec);
+        if (state.examRemainingSec === 0) finishExam();
+      }, 1000);
+
+      startGuideFlow('exam');
+    }
+
+    function selectExamOpt(key) {
+      const q = getQ(state.queue[state.currentIndex]);
+      state.examAnswers[q.id] = key;
+      render();
+    }
+
+    function omitExamQuestion() {
+      const q = getQ(state.queue[state.currentIndex]);
+      state.examAnswers[q.id] = 'OMIT';
+      if (state.currentIndex < state.queue.length - 1) state.currentIndex++;
+      render();
+    }
+
+    function examNav(delta) {
+      state.currentIndex = Math.max(0, Math.min(state.queue.length - 1, state.currentIndex + delta));
+      render();
+    }
+
+    function finishExam() {
+      stopTimer();
+      stopGuide(false);
+      const correct = [], wrong = [], omitted = [];
+      state.queue.forEach(id => {
+        const q = getQ(id);
+        const a = state.examAnswers[id];
+        if (!a || a === 'OMIT') {
+          omitted.push(q);
+          progress[id] = { status: 'needs_work' };
+        } else if (a === q.correct) {
+          correct.push(q);
+          progress[id] = { status: 'mastered' };
+        } else {
+          wrong.push({ q, chosen: a });
+          progress[id] = { status: 'needs_work' };
+        }
+      });
+      saveProgress();
+      state.examResults = { total: state.queue.length, correct, wrong, omitted };
+      state.view = 'exam_results';
+      render();
+    }
+
+    function startAxisPractice(axisId) {
+      stopGuide(false);
+      state.queue = QUESTIONS.filter(q => q.axis === axisId).map(q => q.id);
+      state.currentIndex = 0;
+      state.practiceAnswered = false;
+      state.practiceChosen = null;
+      state.view = 'practice';
+      render();
+      startGuideFlow('practice');
+    }
+
+    function answerPractice(key) {
+      const q = getQ(state.queue[state.currentIndex]);
+      const cap = getCapForQuestion(q);
+      state.practiceAnswered = true;
+      state.practiceChosen = key;
+      if (key === q.correct) {
+        progress[q.id] = { status: 'mastered' };
+        if (state.errorStreak.subtopic_id === cap.subtopic_id) state.errorStreak = { subtopic_id: null, count: 0 };
+      } else {
+        progress[q.id] = { status: 'needs_work' };
+        state.errorStreak = state.errorStreak.subtopic_id === cap.subtopic_id
+          ? { subtopic_id: cap.subtopic_id, count: state.errorStreak.count + 1 }
+          : { subtopic_id: cap.subtopic_id, count: 1 };
+      }
+      saveProgress();
+      render();
+    }
+
+    function practiceNav(delta) {
+      state.currentIndex = (state.currentIndex + delta + state.queue.length) % state.queue.length;
+      state.practiceAnswered = false;
+      state.practiceChosen = null;
+      render();
+    }
+
+    function setClassesFilter(f) { state.classesFilter = f; render(); }
+
+    // =========================================================================
+    // 7. CARRUSEL DE 4 TARJETAS (CLASES RÁPIDAS)
+    // =========================================================================
+    let modalCap = null, modalCardIdx = 0;
+
+    function openCapsule(subtopicId, startIdx = 0) {
+      stopGuide(false);
+      modalCap = CAPSULES.find(c => c.subtopic_id === subtopicId) || CAPSULES[0];
+      modalCardIdx = Math.max(0, Math.min(3, startIdx));
+      const m = document.getElementById('capsule-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      renderCapsuleCard();
+    }
+
+    function closeCapsule() {
+      const m = document.getElementById('capsule-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+      modalCap = null;
+    }
+
+    function renderCapsuleCard() {
+      if (!modalCap) return;
+      const card = modalCap.tarjetas[modalCardIdx];
+      document.getElementById('cap-eje').textContent = modalCap.eje;
+      document.getElementById('cap-time').textContent = `${modalCap.tiempo_estimado_seg || 90} seg`;
+      document.getElementById('cap-title').textContent = modalCap.titulo;
+      document.getElementById('cap-counter').textContent = `Tarjeta ${modalCardIdx + 1} de 4`;
+
+      document.getElementById('cap-bars').innerHTML = [0,1,2,3].map(i =>
+        `<div onclick="jumpCapCard(${i})" class="h-1.5 rounded-full cursor-pointer ${i <= modalCardIdx ? 'bg-indigo-600' : 'bg-slate-200 dark:bg-slate-700'}"></div>`
+      ).join('');
+
+      const body = document.getElementById('cap-body');
+      if (card.tipo === 'idea_simple') {
+        body.innerHTML = `<span class="text-xs font-extrabold uppercase text-indigo-600">1. ${card.titulo}</span><p class="mt-3 text-base leading-relaxed">${card.contenido}</p>`;
+      } else if (card.tipo === 'regla_clave') {
+        body.innerHTML = `<span class="text-xs font-extrabold uppercase text-violet-600">2. ${card.titulo}</span><p class="mt-2 text-sm">${card.contenido}</p>${(card.formulas||[]).map(f=>`<div class="mt-2 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-slate-700 overflow-x-auto">$$${f}$$</div>`).join('')}`;
+      } else if (card.tipo === 'ejemplo_calentamiento') {
+        body.innerHTML = `<span class="text-xs font-extrabold uppercase text-emerald-600">3. ${card.titulo}</span><p class="mt-2 font-bold text-sm">${card.enunciado}</p><ol class="mt-2 space-y-1.5 list-decimal list-inside text-sm">${(card.pasos||[]).map(p=>`<li>${p}</li>`).join('')}</ol><div class="mt-3 p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-sm font-bold">Respuesta: ${card.respuesta_final}</div>`;
+      } else {
+        body.innerHTML = `<span class="text-xs font-extrabold uppercase text-rose-600">4. ${card.titulo}</span><div class="mt-2.5 p-3 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-sm"><strong>Error común:</strong> ${card.error_comun}</div><div class="mt-2.5 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-sm"><strong>Cómo evitarlo:</strong> ${card.como_evitarlo}</div>`;
+      }
+      renderMath(body);
+
+      document.getElementById('cap-prev-btn').disabled = modalCardIdx === 0;
+      document.getElementById('cap-next-btn').textContent = modalCardIdx === 3 ? 'Entendido ✓' : 'Siguiente →';
+    }
+
+    function jumpCapCard(i) { modalCardIdx = i; renderCapsuleCard(); }
+    document.getElementById('cap-close-btn').addEventListener('click', closeCapsule);
+    document.getElementById('cap-prev-btn').addEventListener('click', () => { if (modalCardIdx > 0) { modalCardIdx--; renderCapsuleCard(); } });
+    document.getElementById('cap-next-btn').addEventListener('click', () => {
+      if (modalCardIdx < 3) { modalCardIdx++; renderCapsuleCard(); }
+      else {
+        if (modalCap && !capsSeen.includes(modalCap.subtopic_id)) { capsSeen.push(modalCap.subtopic_id); saveCapsSeen(); }
+        closeCapsule();
+        if (state.view === 'classes') render();
+      }
+    });
+
+    // =========================================================================
+    // 8. CONTROLES HEADER, AYUDA (?) Y CARGA DE JSON EN GITHUB
+    // =========================================================================
+    document.getElementById('nav-home-btn').addEventListener('click', () => goToView('lobby'));
+    document.getElementById('nav-classes-btn').addEventListener('click', () => goToView('classes'));
+    document.getElementById('nav-map-btn').addEventListener('click', () => goToView('dashboard'));
+    document.getElementById('theme-toggle-btn').addEventListener('click', () => document.documentElement.classList.toggle('dark'));
+
+    const helpModal = document.getElementById('help-modal');
+    document.getElementById('guide-help-btn').addEventListener('click', () => { helpModal.classList.remove('hidden'); helpModal.classList.add('flex'); });
+    document.getElementById('help-close-btn').addEventListener('click', () => { helpModal.classList.add('hidden'); helpModal.classList.remove('flex'); });
+    document.getElementById('help-replay-btn').addEventListener('click', () => {
+      helpModal.classList.add('hidden'); helpModal.classList.remove('flex');
+      const flow = state.view === 'exam' ? 'exam' : (state.view === 'practice' ? 'practice' : 'lobby');
+      if (flow === 'lobby' && state.view !== 'lobby') { state.view = 'lobby'; render(); }
+      startGuideFlow(flow, true);
+    });
+    document.getElementById('help-reactivate-all-btn').addEventListener('click', () => {
+      guidePrefs = { enabled: true, seenFlows: [] };
+      saveGuidePrefs();
+      helpModal.classList.add('hidden'); helpModal.classList.remove('flex');
+      startGuideFlow(state.view === 'exam' ? 'exam' : (state.view === 'practice' ? 'practice' : 'lobby'), true);
+    });
+    document.getElementById('help-reset-progress-btn').addEventListener('click', () => {
+      if (!confirm('¿Reiniciar todo el progreso y volver a mostrar la guía desde cero?')) return;
+      progress = {}; capsSeen = []; guidePrefs = { enabled: true, seenFlows: [] };
+      saveProgress(); saveCapsSeen(); saveGuidePrefs();
+      helpModal.classList.add('hidden'); helpModal.classList.remove('flex');
+      goToView('lobby');
+    });
+
+    // Carga opcional de los 65 ítems y 32 cápsulas si están en el mismo repo de GitHub
+    async function boot() {
+      try {
+        const [qRes, cRes] = await Promise.allSettled([
+          fetch('./questions_bank.json'),
+          fetch('./paes_m1_micro_capsules.json')
+        ]);
+        if (qRes.status === 'fulfilled' && qRes.value.ok) {
+          const qData = await qRes.value.json();
+          if (Array.isArray(qData) && qData.length > 0) QUESTIONS = qData;
+        }
+        if (cRes.status === 'fulfilled' && cRes.value.ok) {
+          const cData = await cRes.value.json();
+          if (Array.isArray(cData.capsulas) && cData.capsulas.length > 0) CAPSULES = cData.capsulas;
+        }
+      } catch {}
+      document.getElementById('header-subtitle').textContent = `Simulador M1 · ${QUESTIONS.length} Ítems`;
+      render();
+      startGuideFlow('lobby');
+    }
+
+    window.addEventListener('DOMContentLoaded', boot);
+  </script>
+</body>
+</html>
