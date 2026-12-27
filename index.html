@@ -1755,4 +1755,896 @@
         <div class="grid grid-cols-5 gap-1.5 mb-6">
           ${steps.map((s, i) => `
             <div class="text-center">
-              <div class="h-2 rounded-full mb-1.5 ${i < activeIdx ? 'bg-emerald-500' : i === activeIdx ? 'bg-indigo-600
+              <div class="h-2 rounded-full mb-1.5 ${i < activeIdx ? 'bg-emerald-500' : i === activeIdx ? 'bg-indigo-600' : 'bg-slate-200 dark:bg-slate-800'}"></div>
+              <span class="text-[10px] sm:text-xs font-extrabold ${i === activeIdx ? 'text-indigo-600 dark:text-indigo-400' : i < activeIdx ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}">${s.l}</span>
+            </div>`).join('')}
+        </div>`;
+
+      const histHTML = ultra.history.length > 0 ? `
+        <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">Evolución por ciclos (rango estimado)</div>
+          <div class="flex flex-wrap gap-2">
+            ${ultra.history.map(h => `
+              <div class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 text-xs">
+                <span class="text-slate-500 font-semibold">Ciclo ${h.cycle}:</span>
+                <strong class="font-mono text-slate-900 dark:text-white ml-1">${h.min}–${h.max} pts</strong>
+                <span class="text-slate-400 ml-1">(${h.correct}/${h.total})</span>
+              </div>`).join('')}
+          </div>
+        </div>` : '';
+
+      let body = '';
+
+      if (ultra.step === 'ready_exam') {
+        body = `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold mb-3">
+            🧭 Ciclo ${ultra.cycle} · Paso 1 de 5
+          </span>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            ${ultra.cycle === 1 ? 'Empieza tu ensayo diagnóstico M1' : `Hora del Ensayo — Ciclo ${ultra.cycle}`}
+          </h1>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+            8 preguntas con <strong>gráficos reales</strong> (2 por eje). Por cada error u omisión, la app <strong>desgrana el ejercicio con micropreguntas</strong>, detecta tu punto débil y <strong>crea una pregunta nueva</strong> para reforzarlo.
+          </p>
+          <div class="mt-4 p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/30 text-xs sm:text-sm text-amber-950 dark:text-amber-200">
+            <strong>Regla del diagnóstico:</strong> si nunca viste un tema, aprieta <strong>Omitir</strong>. En la <strong>PAES oficial NUNCA omitas</strong> (las malas no descuentan).
+          </div>
+          <div class="mt-6">
+            <button onclick="startUltraExam()" class="btn-tactile ultra-cta-pulse w-full sm:w-auto px-7 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-display font-extrabold text-base inline-flex items-center justify-center gap-2">
+              <span>Comenzar Ensayo (Ciclo ${ultra.cycle})</span><span>→</span>
+            </button>
+          </div>`;
+      }
+
+      else if (ultra.step === 'eval_ready' && ultra.lastSummary) {
+        const s = ultra.lastSummary;
+        const totalGaps = ultra.gapQueue.length;
+        body = `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold mb-3">
+            🧭 Ciclo ${ultra.cycle} · Evaluación lista
+          </span>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            Rango estimado: <span class="text-indigo-600 dark:text-indigo-400">${s.min} – ${s.max} pts</span>
+          </h1>
+          <p class="text-xs text-slate-500 mt-1">Nivel ${s.level} · Mostramos rango porque un ensayo corto de ${s.total} ítems tiene margen estadístico.</p>
+          <div class="grid grid-cols-3 gap-3 text-center mt-4">
+            <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30"><div class="font-mono text-2xl font-extrabold text-emerald-700 dark:text-emerald-300">${s.correct}</div><div class="text-xs font-semibold text-slate-600 dark:text-slate-400">Correctas</div></div>
+            <div class="p-3 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30"><div class="font-mono text-2xl font-extrabold text-rose-700 dark:text-rose-300">${s.wrong}</div><div class="text-xs font-semibold text-slate-600 dark:text-slate-400">Incorrectas</div></div>
+            <div class="p-3 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30"><div class="font-mono text-2xl font-extrabold text-amber-700 dark:text-amber-300">${s.omitted}</div><div class="text-xs font-semibold text-slate-600 dark:text-slate-400">Omitidas</div></div>
+          </div>
+          ${s.omitted > 0 ? `<div class="mt-4 p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-300 dark:border-emerald-500/30 text-xs sm:text-sm"><strong>Buen uso del diagnóstico:</strong> omitiste ${s.omitted}. Ahora las desgranaremos una por una. Recuerda que <strong>en la PAES oficial siempre debes marcar todas</strong>.</div>` : ''}
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-4">
+            ${totalGaps > 0
+              ? `Vamos a desgranar tus <strong>${totalGaps} ${totalGaps === 1 ? 'pregunta' : 'preguntas'}</strong> con micropreguntas, ver clase solo si hace falta y crear ejercicios nuevos para cerrar cada punto débil.`
+              : '¡Ensayo perfecto! Pasemos directo al siguiente ciclo.'}
+          </p>
+          <div class="mt-6">
+            <button onclick="${totalGaps > 0 ? 'startNextDeconstruction()' : 'startNextUltraCycle()'}" class="btn-tactile ultra-cta-pulse w-full sm:w-auto px-7 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-display font-extrabold text-base">
+              ${totalGaps > 0 ? `Desgranar error 1 de ${totalGaps} →` : `Iniciar Ciclo ${ultra.cycle + 1} →`}
+            </button>
+          </div>`;
+      }
+
+      else if (ultra.step === 'deconstruct_queue') {
+        const remaining = ultra.gapQueue.length - ultra.gapIndex;
+        const curr = ultra.gapIndex + 1;
+        body = `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-50 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300 text-xs font-extrabold mb-3">
+            🧭 Ciclo ${ultra.cycle} · Error ${curr} de ${ultra.gapQueue.length}
+          </span>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            Continuemos desgranando tus ${remaining} ${remaining === 1 ? 'brecha restante' : 'brechas restantes'}
+          </h1>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">
+            Seguiremos exactamente donde quedaste: micropreguntas → punto débil → clase si hace falta → pregunta nueva generada.
+          </p>
+          <div class="mt-6">
+            <button onclick="startNextDeconstruction()" class="btn-tactile ultra-cta-pulse w-full sm:w-auto px-7 py-4 rounded-2xl bg-violet-600 hover:bg-violet-500 text-white font-display font-extrabold text-base">
+              Continuar con error ${curr} de ${ultra.gapQueue.length} →
+            </button>
+          </div>`;
+      }
+
+      else if (ultra.step === 'cycle_complete') {
+        body = `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-xs font-extrabold mb-3">
+            🎉 Ciclo ${ultra.cycle} completado
+          </span>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            Cerraste todos los puntos débiles de este ciclo
+          </h1>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2">
+            Ya hiciste el ensayo, desgranaste cada error con micropreguntas y validaste tu aprendizaje con ejercicios nuevos. Repitamos el ciclo para medir tu subida.
+          </p>
+          <div class="mt-6">
+            <button onclick="startNextUltraCycle()" class="btn-tactile ultra-cta-pulse w-full sm:w-auto px-7 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-display font-extrabold text-base">
+              Iniciar Ensayo — Ciclo ${ultra.cycle + 1} →
+            </button>
+          </div>`;
+      }
+
+      return `
+        <div class="space-y-4 animate-fade-up">
+          <section class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border-2 border-indigo-200/80 dark:border-indigo-500/30 shadow-sm">
+            ${stepper}
+            ${body}
+            ${histHTML}
+          </section>
+          <div class="text-center">
+            <button onclick="document.getElementById('mode-toggle-btn').click()" class="text-xs font-semibold text-slate-500 hover:text-indigo-600 underline underline-offset-4">
+              ¿Prefieres explorar ejes y clases por tu cuenta? Cambia a Modo Libre
+            </button>
+          </div>
+        </div>`;
+    }
+
+    // --- EXAMEN (con SVG + tachado de alternativas + omitir diagnóstico) ---
+    function renderExam() {
+      const q = getQ(state.queue[state.currentIndex]);
+      const total = state.queue.length;
+      const ans = state.examAnswers[q.id];
+      const isOmitted = ans === 'OMIT';
+      const crossed = state.examCrossed[q.id] || [];
+      const pct = Math.round(((state.currentIndex + 1) / total) * 100);
+
+      return `
+        <div class="space-y-4 animate-fade-up">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">${state.examTitle}</span>
+              <div class="text-xs text-slate-500">Pregunta ${state.currentIndex + 1} de ${total} · ${q.axisLabel}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="exam-timer-badge" class="font-mono text-xs font-extrabold px-3 py-1.5 rounded-xl bg-slate-900 text-white">${fmtTime(state.examRemainingSec)}</span>
+              <button onclick="goToView('home')" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">Salir</button>
+            </div>
+          </div>
+
+          <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-indigo-600 transition-all" style="width:${pct}%"></div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-7 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono text-xs font-bold">${q.id}</span>
+              <span class="text-[11px] font-medium text-slate-400">Usa <strong class="px-1 rounded bg-slate-100 dark:bg-slate-800">✕</strong> para tachar descartadas</span>
+            </div>
+
+            <div class="text-base sm:text-lg font-semibold leading-relaxed mb-4">${q.stem}</div>
+            ${renderVisual(q.visual)}
+
+            <div class="space-y-2.5">
+              ${q.options.map(o => {
+                const sel = ans === o.key;
+                const isX = crossed.includes(o.key);
+                return `
+                  <div class="flex items-stretch gap-2">
+                    <button onclick="selectExamOpt('${o.key}')" class="btn-tactile flex-1 text-left p-3.5 sm:p-4 rounded-2xl border-2 ${sel ? 'border-indigo-600 bg-indigo-50/80 dark:bg-indigo-500/15' : 'border-slate-200 dark:border-slate-700 hover:border-indigo-400'} flex items-center gap-3.5 ${isX && !sel ? 'opt-crossed' : ''}">
+                      <span class="w-9 h-9 rounded-xl ${sel ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800'} font-mono font-extrabold text-sm flex items-center justify-center shrink-0">${o.key}</span>
+                      <span class="text-sm sm:text-base font-medium">${o.text}</span>
+                    </button>
+                    <button onclick="toggleExamCross('${o.key}')" title="${isX ? 'Restaurar alternativa' : 'Tachar alternativa'}" class="w-10 rounded-2xl border-2 ${isX ? 'border-rose-400 bg-rose-50 dark:bg-rose-500/15 text-rose-600' : 'border-slate-200 dark:border-slate-800 text-slate-400 hover:text-rose-500'} text-sm font-black shrink-0 transition">
+                      ${isX ? '↩' : '✕'}
+                    </button>
+                  </div>`;
+              }).join('')}
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-dashed border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <button onclick="omitExamQuestion()" class="px-3.5 py-2 rounded-xl border-2 ${isOmitted ? 'border-amber-500 bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-200' : 'border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300'} text-xs sm:text-sm font-extrabold self-start">
+                ${isOmitted ? 'Omitida ✓ (para desgranar después)' : 'No lo sé — Omitir para diagnóstico'}
+              </button>
+              <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                En la <strong>PAES oficial NUNCA omitas</strong> (no descuentan)
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <button onclick="examNav(-1)" ${state.currentIndex === 0 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold disabled:opacity-40">← Anterior</button>
+            ${state.currentIndex === total - 1
+              ? `<button onclick="finishExam()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold">Entregar y evaluar</button>`
+              : `<button onclick="examNav(1)" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-extrabold">Siguiente →</button>`
+            }
+          </div>
+        </div>`;
+    }
+
+    // --- DESGLOSE CON MICROPREGUNTAS (detecta punto débil exacto -> clase si hace falta -> refuerzo nuevo) ---
+    function renderDeconstruct() {
+      const d = state.dec;
+      const q = d.baseQ;
+      const cap = getCapForQuestion(q);
+      const totalMicros = d.micros.length;
+      const doneAll = d.microIdx >= totalMicros;
+      const currentProgressLabel = state.isUltraSession
+        ? `🧭 Ciclo ${ultra.cycle} · Error ${ultra.gapIndex + 1} de ${ultra.gapQueue.length}`
+        : '🔍 Desglose del error';
+
+      let microArea = '';
+      if (!doneAll) {
+        const m = d.micros[d.microIdx];
+        const lastRes = d.microResults[d.microIdx];
+        microArea = `
+          <div class="mt-4 p-5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-500/10 border-2 border-indigo-200 dark:border-indigo-500/30">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">Micropregunta ${d.microIdx + 1} de ${totalMicros}</span>
+              <span class="text-[11px] font-semibold text-slate-500">${m.weakTag}</span>
+            </div>
+            <p class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug mb-3.5">${m.prompt}</p>
+
+            ${!lastRes ? `
+              <div class="space-y-2">
+                ${m.choices.map((ch, idx) => `
+                  <button onclick="answerMicro(${idx})" class="btn-tactile w-full text-left p-3.5 rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-sm font-semibold">
+                    ${ch.text}
+                  </button>`).join('')}
+                <button onclick="answerMicro(-1)" class="text-xs font-bold text-amber-700 dark:text-amber-400 hover:underline pt-1">
+                  Tampoco sé esto — márcalo como punto débil
+                </button>
+              </div>
+            ` : `
+              <div class="p-3.5 rounded-xl border ${lastRes.ok ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-300 text-emerald-900 dark:text-emerald-200' : 'bg-rose-50 dark:bg-rose-500/15 border-rose-300 text-rose-900 dark:text-rose-200'} text-xs sm:text-sm font-medium">
+                <strong>${lastRes.ok ? '✓ Correcto:' : '✗ Punto débil detectado:'}</strong> ${lastRes.fb}
+              </div>
+              <button onclick="nextMicro()" class="mt-3 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-extrabold">
+                ${d.microIdx + 1 < totalMicros ? 'Siguiente micropregunta →' : 'Ver diagnóstico y crear pregunta nueva →'}
+              </button>
+            `}
+          </div>`;
+      } else {
+        const needsClass = d.reason === 'omit' || d.weakTags.length > 0;
+        const weakSummary = d.weakTags.length > 0
+          ? d.weakTags.join(' · ')
+          : `Aplicación completa en ${cap.titulo}`;
+        microArea = `
+          <div class="mt-4 p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border-2 ${needsClass ? 'border-amber-300 dark:border-amber-500/40' : 'border-emerald-300 dark:border-emerald-500/40'}">
+            <div class="text-xs font-extrabold uppercase tracking-wider ${needsClass ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400'} mb-1">
+              ${needsClass ? '🎯 Punto débil identificado' : '✓ Bases claras — error de cálculo/descuido'}
+            </div>
+            <div class="font-display text-lg font-extrabold text-slate-900 dark:text-white">${weakSummary}</div>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2"><strong>Resolución breve:</strong> ${q.explanation}</p>
+            ${q.explanationVisual ? `<div class="mt-3">${renderVisual(q.explanationVisual)}</div>` : ''}
+
+            <div class="mt-4 flex flex-wrap gap-2.5">
+              ${needsClass ? `
+                <button onclick="openCapsule('${cap.subtopic_id}', 0, 'deconstruct')" class="btn-tactile px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs sm:text-sm font-extrabold">
+                  ${d.classOpened ? '✓ Repasar Clase Rápida (4 tarjetas)' : '📚 Ver Clase Rápida de este punto (2 min)'}
+                </button>` : ''}
+              <button onclick="launchGeneratedReinforcement()" class="btn-tactile ultra-cta-pulse px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold">
+                ✨ Crear pregunta nueva de refuerzo →
+              </button>
+            </div>
+          </div>`;
+      }
+
+      return `
+        <div class="space-y-4 animate-fade-up">
+          <div class="flex items-center justify-between">
+            <span class="px-3 py-1 rounded-full bg-violet-50 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300 text-xs font-extrabold">${currentProgressLabel}</span>
+            <button onclick="goToView('home')" class="text-xs font-bold text-slate-500 hover:text-indigo-600">Pausar</button>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-7 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg ${d.reason === 'omit' ? 'bg-amber-100 text-amber-900' : 'bg-rose-100 text-rose-800'} text-xs font-extrabold">
+                ${d.reason === 'omit' ? 'Omitida en el ensayo' : `Elegiste ${d.chosen} · Correcta: ${q.correct}`}
+              </span>
+              <span class="text-xs text-slate-500 font-semibold">${q.id} · ${q.axisLabel}</span>
+            </div>
+
+            <div class="text-sm sm:text-base font-semibold leading-relaxed mb-3">${q.stem}</div>
+            ${renderVisual(q.visual)}
+
+            ${d.reason === 'wrong' && q.distractors?.[d.chosen]?.diagnosis
+              ? `<div class="p-3 rounded-xl bg-rose-50/70 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-xs sm:text-sm text-rose-900 dark:text-rose-200"><strong>Qué pasó en tu respuesta (${d.chosen}):</strong> ${q.distractors[d.chosen].diagnosis}</div>`
+              : ''}
+
+            ${microArea}
+          </div>
+        </div>`;
+    }
+
+    // --- REFUERZO CON PREGUNTA NUEVA GENERADA ---
+    function renderReinforce() {
+      const q = state.refQ;
+      if (!q) return renderUltraHome();
+      const cap = getCapForQuestion(q);
+      const isOk = state.refAnswered && state.refChosen === q.correct;
+
+      return `
+        <div class="space-y-4 animate-fade-up">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold">
+              ✨ Pregunta nueva generada · Refuerzo
+            </span>
+            <button onclick="goToView('home')" class="text-xs font-bold text-slate-500 hover:text-indigo-600">Pausar</button>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-7 border-2 border-emerald-200 dark:border-emerald-500/30 shadow-sm">
+            <div class="mb-3 text-xs font-bold text-indigo-600 dark:text-indigo-400">
+              Objetivo: ${q.weakTag || cap.titulo}
+            </div>
+            <div class="text-base sm:text-lg font-semibold leading-relaxed mb-4">${q.stem}</div>
+            ${renderVisual(q.visual)}
+
+            <div class="space-y-2.5">
+              ${q.options.map(o => {
+                let cls = 'border-slate-200 dark:border-slate-700 hover:border-indigo-500';
+                const isX = state.refCrossed.includes(o.key);
+                if (state.refAnswered) {
+                  if (o.key === q.correct) cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/15';
+                  else if (o.key === state.refChosen) cls = 'border-rose-500 bg-rose-50 dark:bg-rose-500/15';
+                }
+                return `
+                  <div class="flex items-stretch gap-2">
+                    <button ${state.refAnswered ? 'disabled' : ''} onclick="answerReinforce('${o.key}')" class="btn-tactile flex-1 text-left p-3.5 sm:p-4 rounded-2xl border-2 ${cls} flex items-center gap-3.5 ${!state.refAnswered && isX ? 'opt-crossed' : ''}">
+                      <span class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono font-extrabold text-sm flex items-center justify-center shrink-0">${o.key}</span>
+                      <span class="text-sm sm:text-base font-medium">${o.text}</span>
+                    </button>
+                    ${!state.refAnswered ? `<button onclick="toggleRefCross('${o.key}')" class="w-10 rounded-2xl border-2 ${isX ? 'border-rose-400 bg-rose-50 text-rose-600' : 'border-slate-200 dark:border-slate-800 text-slate-400'} text-sm font-black shrink-0">${isX ? '↩' : '✕'}</button>` : ''}
+                  </div>`;
+              }).join('')}
+            </div>
+
+            ${state.refAnswered ? `
+              <div class="mt-5 p-4 rounded-2xl border ${isOk ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-300' : 'bg-rose-50 dark:bg-rose-500/10 border-rose-300'}">
+                <div class="font-extrabold text-sm ${isOk ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}">
+                  ${isOk ? '¡Bien! Punto débil cerrado con un ejercicio nuevo.' : `Aún falta afinar (la clave correcta era ${q.correct}).`}
+                </div>
+                ${!isOk && q.distractors?.[state.refChosen]?.diagnosis ? `<p class="text-xs sm:text-sm mt-1"><strong>Diagnóstico:</strong> ${q.distractors[state.refChosen].diagnosis}</p>` : ''}
+                <p class="text-xs sm:text-sm mt-1 text-slate-700 dark:text-slate-300">${q.explanation}</p>
+                ${q.explanationVisual ? `<div class="mt-3">${renderVisual(q.explanationVisual)}</div>` : ''}
+
+                <div class="mt-4 flex flex-wrap gap-2.5">
+                  ${!isOk ? `
+                    <button onclick="openCapsule('${cap.subtopic_id}', 0, 'reinforce')" class="px-3.5 py-2 rounded-xl bg-violet-600 text-white text-xs font-extrabold">Ver Clase Rápida</button>
+                    <button onclick="launchGeneratedReinforcement()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">↻ Generar otra variante nueva</button>
+                  ` : ''}
+                  <button onclick="finishCurrentGapAndContinue()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-extrabold">
+                    ${state.isUltraSession
+                      ? (ultra.gapIndex + 1 < ultra.gapQueue.length ? 'Siguiente error →' : 'Cerrar ciclo y avanzar →')
+                      : 'Volver a la práctica →'}
+                  </button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </div>`;
+    }
+
+    // --- MODO LIBRE (solo visible si el usuario apaga el interruptor Ultraguiado) ---
+    function renderFreeLobby() {
+      const stats = computeStats();
+      const axisCards = AXES.map(a => {
+        const s = stats.byAxis[a.id];
+        const ap = s.total ? Math.round((s.mastered / s.total) * 100) : 0;
+        return `
+          <button onclick="startAxisPractice('${a.id}')" class="btn-tactile text-left bg-white dark:bg-slate-900 rounded-2xl p-5 border-2 border-slate-200/90 dark:border-slate-800 hover:border-indigo-400 flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div><h3 class="font-display font-bold text-base">${a.name}</h3><p class="text-xs text-slate-500 mt-0.5">${a.desc}</p></div>
+              <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800">${s.total} ítems</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-indigo-600" style="width:${ap}%"></div></div>
+          </button>`;
+      }).join('');
+
+      return `
+        <div class="space-y-6 animate-fade-up">
+          <section class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-extrabold uppercase text-slate-500">Modo Libre activo</span>
+              <h1 class="font-display text-2xl font-extrabold">Elige tu ensayo, eje o clase</h1>
+            </div>
+            <button onclick="document.getElementById('mode-toggle-btn').click()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">Volver a Ultraguiado</button>
+          </section>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <button onclick="startFreeExam('full')" class="btn-tactile text-left bg-slate-900 dark:bg-indigo-600 text-white rounded-3xl p-5">
+              <div class="text-xs font-bold text-indigo-200 mb-1">Evaluación completa</div>
+              <h3 class="font-display text-lg font-extrabold">Ensayo M1 (${QUESTIONS.length} ítems)</h3>
+            </button>
+            <button onclick="startFreeExam('mini')" class="btn-tactile text-left bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-indigo-400 rounded-3xl p-5">
+              <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-1">18 min · 2 por eje</div>
+              <h3 class="font-display text-lg font-extrabold">Simulacro Mixto (8 ítems)</h3>
+            </button>
+          </div>
+
+          <section>
+            <h2 class="font-display text-base font-extrabold mb-3 px-1">Entrenamiento por Eje (con desglose y SVG)</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">${axisCards}</div>
+          </section>
+        </div>`;
+    }
+
+    function renderPractice() {
+      const q = getQ(state.queue[state.currentIndex]);
+      const cap = getCapForQuestion(q);
+      const isOk = state.practiceAnswered && state.practiceChosen === q.correct;
+
+      return `
+        <div class="space-y-4 animate-fade-up">
+          <div class="flex items-center justify-between">
+            <button onclick="goToView('home')" class="text-xs font-bold text-slate-500 hover:text-indigo-600">← Volver</button>
+            <span class="font-mono text-xs font-bold text-slate-500">${state.currentIndex + 1} / ${state.queue.length}</span>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono text-xs font-bold">${q.id}</span>
+              <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">${q.axisLabel}</span>
+            </div>
+            <div class="text-base sm:text-lg font-semibold leading-relaxed mb-4">${q.stem}</div>
+            ${renderVisual(q.visual)}
+
+            <div class="space-y-2.5">
+              ${q.options.map(o => {
+                let cls = 'border-slate-200 dark:border-slate-700 hover:border-indigo-500';
+                const isX = state.practiceCrossed.includes(o.key);
+                if (state.practiceAnswered) {
+                  if (o.key === q.correct) cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/15';
+                  else if (o.key === state.practiceChosen) cls = 'border-rose-500 bg-rose-50 dark:bg-rose-500/15';
+                }
+                return `
+                  <div class="flex items-stretch gap-2">
+                    <button ${state.practiceAnswered ? 'disabled' : ''} onclick="answerPractice('${o.key}')" class="btn-tactile flex-1 text-left p-3.5 sm:p-4 rounded-2xl border-2 ${cls} flex items-center gap-3.5 ${!state.practiceAnswered && isX ? 'opt-crossed' : ''}">
+                      <span class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono font-extrabold text-sm flex items-center justify-center shrink-0">${o.key}</span>
+                      <span class="text-sm sm:text-base font-medium">${o.text}</span>
+                    </button>
+                    ${!state.practiceAnswered ? `<button onclick="togglePracCross('${o.key}')" class="w-10 rounded-2xl border-2 ${isX ? 'border-rose-400 bg-rose-50 text-rose-600' : 'border-slate-200 dark:border-slate-800 text-slate-400'} text-sm font-black shrink-0">${isX ? '↩' : '✕'}</button>` : ''}
+                  </div>`;
+              }).join('')}
+            </div>
+
+            ${!state.practiceAnswered ? `
+              <div class="mt-5 pt-4 border-t border-dashed border-slate-200 dark:border-slate-800">
+                <button onclick="openCapsule('${cap.subtopic_id}', 0, 'free')" class="px-4 py-2 rounded-xl bg-violet-50 dark:bg-violet-500/15 border border-violet-300 text-violet-700 dark:text-violet-300 text-xs font-extrabold">
+                  📚 No conozco este tema — Ver clase rápida (2 min)
+                </button>
+              </div>
+            ` : `
+              <div class="mt-5 p-4 rounded-2xl border ${isOk ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-300' : 'bg-rose-50 dark:bg-rose-500/10 border-rose-300'}">
+                <div class="font-extrabold text-sm ${isOk ? 'text-emerald-700' : 'text-rose-700'}">${isOk ? '¡Correcto!' : `Incorrecto (clave: ${q.correct})`}</div>
+                <p class="text-xs sm:text-sm mt-1">${q.explanation}</p>
+                ${q.explanationVisual ? `<div class="mt-3">${renderVisual(q.explanationVisual)}</div>` : ''}
+                ${!isOk ? `<button onclick="startSingleDeconstruction('${q.id}', '${state.practiceChosen}')" class="mt-3 px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">🔍 Desgranar este error y generar variante →</button>` : ''}
+              </div>
+            `}
+          </div>
+
+          <div class="flex justify-between">
+            <button onclick="practiceNav(-1)" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">← Anterior</button>
+            <button onclick="practiceNav(1)" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">Siguiente →</button>
+          </div>
+        </div>`;
+    }
+
+    function renderExamResults() {
+      const r = state.examResults;
+      if (!r) return renderFreeLobby();
+      const range = estimateScoreRange(r.correct.length, r.total);
+      return `
+        <div class="space-y-5 animate-fade-up">
+          <section class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <span class="text-xs font-extrabold uppercase text-indigo-600">Resultado</span>
+                <h2 class="font-display text-2xl font-extrabold">Rango estimado: ${range.min} – ${range.max} pts</h2>
+              </div>
+              <button onclick="goToView('home')" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">Volver</button>
+            </div>
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200"><div class="font-mono text-2xl font-extrabold text-emerald-700">${r.correct.length}</div><div class="text-xs">Correctas</div></div>
+              <div class="p-3 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200"><div class="font-mono text-2xl font-extrabold text-rose-700">${r.wrong.length}</div><div class="text-xs">Incorrectas</div></div>
+              <div class="p-3 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200"><div class="font-mono text-2xl font-extrabold text-amber-700">${r.omitted.length}</div><div class="text-xs">Omitidas</div></div>
+            </div>
+          </section>
+          ${[...r.omitted.map(q => ({ q, reason: 'omit', chosen: null })), ...r.wrong.map(w => ({ q: w.q, reason: 'wrong', chosen: w.chosen }))].map(item => `
+            <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <div><div class="font-mono text-[11px] font-bold text-slate-500">${item.q.id} · ${item.reason === 'omit' ? 'Omitida' : `Elegiste ${item.chosen}`}</div><div class="font-bold text-sm">${getCapForQuestion(item.q).titulo}</div></div>
+              <button onclick="startSingleDeconstruction('${item.q.id}', '${item.chosen || ''}')" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">Desgranar →</button>
+            </div>`).join('')}
+        </div>`;
+    }
+
+    function renderClasses() {
+      const ejes = ['Todos', 'Números', 'Álgebra y Funciones', 'Geometría', 'Probabilidad y Estadística'];
+      const filtered = CAPSULES.filter(c => state.classesFilter === 'Todos' || c.eje === state.classesFilter);
+      return `
+        <div class="space-y-4 animate-fade-up">
+          <div class="flex items-center justify-between"><h2 class="font-display text-2xl font-extrabold">Clases Rápidas (${CAPSULES.length})</h2><button onclick="goToView('home')" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">← Volver</button></div>
+          <div class="flex flex-wrap gap-2">${ejes.map(e => `<button onclick="setClassesFilter('${e}')" class="px-3 py-1.5 rounded-full text-xs font-bold border ${state.classesFilter === e ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">${e}</button>`).join('')}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${filtered.map(c => `<div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-3"><div><span class="text-[11px] font-bold text-violet-600">${c.eje}</span>${capsSeen.includes(c.subtopic_id) ? ' <span class="text-[11px] font-bold text-emerald-600">✓ Vista</span>' : ''}<h3 class="font-display font-bold text-sm sm:text-base mt-1">${c.titulo}</h3></div><button onclick="openCapsule('${c.subtopic_id}', 0, 'free')" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-xs font-extrabold self-start transition">Abrir clase (4 tarjetas)</button></div>`).join('')}</div>
+        </div>`;
+    }
+
+    function renderDashboard() {
+      const stats = computeStats();
+      const range = estimateScoreRange(stats.mastered, stats.total);
+      const pending = QUESTIONS.filter(q => progress[q.id]?.status === 'needs_work');
+      return `
+        <div class="space-y-4 animate-fade-up">
+          <div class="flex items-center justify-between"><h2 class="font-display text-2xl font-extrabold">Mapa de Brechas</h2><button onclick="goToView('home')" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">← Volver</button></div>
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 flex flex-wrap justify-between gap-3">
+            <div><div class="text-xs font-bold text-slate-500">Rango estimado global</div><div class="font-mono text-3xl font-extrabold text-indigo-600">${range.min}–${range.max} pts</div></div>
+            <div class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Dominadas: <strong>${stats.mastered}</strong> · Por reforzar: <strong>${stats.needsWork}</strong></div>
+          </div>
+          <div class="space-y-2.5">${pending.length === 0 ? `<p class="text-sm text-slate-500">Sin brechas pendientes por ahora.</p>` : pending.map(q => `<div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-wrap justify-between items-center gap-2"><div><div class="font-mono text-[11px] font-bold text-slate-500">${q.id} · ${q.axisLabel}</div><div class="font-bold text-sm">${getCapForQuestion(q).titulo}</div></div><button onclick="startSingleDeconstruction('${q.id}', '')" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">Desgranar →</button></div>`).join('')}</div>
+        </div>`;
+    }
+
+    // =========================================================================
+    // 9. LÓGICA DE NAVEGACIÓN Y CICLO ULTRAGUIADO
+    // =========================================================================
+    function render() {
+      const app = document.getElementById('app');
+      if (state.view === 'home') app.innerHTML = prefs.mode === 'ultraguided' ? renderUltraHome() : renderFreeLobby();
+      else if (state.view === 'exam') app.innerHTML = renderExam();
+      else if (state.view === 'exam_results') app.innerHTML = renderExamResults();
+      else if (state.view === 'deconstruct') app.innerHTML = renderDeconstruct();
+      else if (state.view === 'reinforce') app.innerHTML = renderReinforce();
+      else if (state.view === 'practice') app.innerHTML = renderPractice();
+      else if (state.view === 'classes') app.innerHTML = renderClasses();
+      else if (state.view === 'dashboard') app.innerHTML = renderDashboard();
+      renderMath(app);
+    }
+
+    function goToView(v) {
+      if (v !== 'exam') stopTimer();
+      state.view = v;
+      if (v === 'home') state.isUltraSession = false;
+      render();
+    }
+
+    function startExamClock() {
+      stopTimer();
+      examTimer = setInterval(() => {
+        state.examRemainingSec = Math.max(0, state.examRemainingSec - 1);
+        const el = document.getElementById('exam-timer-badge');
+        if (el) el.textContent = fmtTime(state.examRemainingSec);
+        if (state.examRemainingSec === 0) finishExam();
+      }, 1000);
+    }
+
+    function buildBalancedQueue() {
+      const picked = [];
+      AXES.forEach(a => {
+        const pool = QUESTIONS.filter(q => q.axis === a.id);
+        const sorted = [...pool].sort((x, y) => {
+          const rank = q => progress[q.id]?.status === 'needs_work' ? 0 : (!progress[q.id] ? 1 : 2);
+          return rank(x) - rank(y);
+        });
+        picked.push(...sorted.slice(0, 2).map(q => q.id));
+      });
+      return picked;
+    }
+
+    function startUltraExam() {
+      state.isUltraSession = true;
+      state.queue = buildBalancedQueue();
+      state.examTitle = `Ensayo Ciclo ${ultra.cycle} (${state.queue.length} ítems)`;
+      state.examRemainingSec = 18 * 60;
+      state.currentIndex = 0;
+      state.examAnswers = {};
+      state.examCrossed = {};
+      state.view = 'exam';
+      render();
+      startExamClock();
+    }
+
+    function startFreeExam(type) {
+      state.isUltraSession = false;
+      state.queue = type === 'full' ? QUESTIONS.map(q => q.id) : buildBalancedQueue();
+      state.examTitle = type === 'full' ? `Ensayo M1 (${state.queue.length} ítems)` : 'Simulacro Mixto (8 ítems)';
+      state.examRemainingSec = type === 'full' ? (state.queue.length >= 65 ? 140 * 60 : state.queue.length * 130) : 18 * 60;
+      state.currentIndex = 0;
+      state.examAnswers = {};
+      state.examCrossed = {};
+      state.view = 'exam';
+      render();
+      startExamClock();
+    }
+
+    function selectExamOpt(key) {
+      const q = getQ(state.queue[state.currentIndex]);
+      state.examAnswers[q.id] = key;
+      if (state.examCrossed[q.id]) state.examCrossed[q.id] = state.examCrossed[q.id].filter(k => k !== key);
+      render();
+    }
+
+    function toggleExamCross(key) {
+      const q = getQ(state.queue[state.currentIndex]);
+      const arr = state.examCrossed[q.id] || [];
+      if (arr.includes(key)) state.examCrossed[q.id] = arr.filter(k => k !== key);
+      else {
+        state.examCrossed[q.id] = [...arr, key];
+        if (state.examAnswers[q.id] === key) delete state.examAnswers[q.id];
+      }
+      render();
+    }
+
+    function omitExamQuestion() {
+      const q = getQ(state.queue[state.currentIndex]);
+      state.examAnswers[q.id] = 'OMIT';
+      if (state.currentIndex < state.queue.length - 1) state.currentIndex++;
+      render();
+    }
+
+    function examNav(d) {
+      state.currentIndex = Math.max(0, Math.min(state.queue.length - 1, state.currentIndex + d));
+      render();
+    }
+
+    function finishExam() {
+      stopTimer();
+      const correct = [], wrong = [], omitted = [];
+      state.queue.forEach(id => {
+        const q = getQ(id);
+        const a = state.examAnswers[id];
+        if (!a || a === 'OMIT') { omitted.push(q); progress[id] = { status: 'needs_work' }; }
+        else if (a === q.correct) { correct.push(q); progress[id] = { status: 'mastered' }; }
+        else { wrong.push({ q, chosen: a }); progress[id] = { status: 'needs_work' }; }
+      });
+
+      const range = estimateScoreRange(correct.length, state.queue.length);
+
+      if (state.isUltraSession) {
+        ultra.gapQueue = [
+          ...omitted.map(q => ({ qid: q.id, reason: 'omit', chosen: null })),
+          ...wrong.map(w => ({ qid: w.q.id, reason: 'wrong', chosen: w.chosen }))
+        ];
+        ultra.gapIndex = 0;
+        ultra.lastSummary = { min: range.min, max: range.max, level: range.level, total: state.queue.length, correct: correct.length, wrong: wrong.length, omitted: omitted.length };
+        ultra.history.push({ cycle: ultra.cycle, min: range.min, max: range.max, correct: correct.length, total: state.queue.length });
+        ultra.step = 'eval_ready';
+        saveAll();
+        state.isUltraSession = false;
+        state.view = 'home';
+        render();
+        return;
+      }
+
+      saveAll();
+      state.examResults = { total: state.queue.length, correct, wrong, omitted };
+      state.view = 'exam_results';
+      render();
+    }
+
+    function startNextDeconstruction() {
+      if (ultra.gapIndex >= ultra.gapQueue.length) {
+        ultra.step = 'cycle_complete';
+        saveAll();
+        state.isUltraSession = false;
+        state.view = 'home';
+        render();
+        return;
+      }
+      ultra.step = 'deconstruct_queue';
+      saveAll();
+      const entry = ultra.gapQueue[ultra.gapIndex];
+      const q = getQ(entry.qid);
+      state.isUltraSession = true;
+      state.dec = {
+        baseQ: q, reason: entry.reason, chosen: entry.chosen,
+        micros: getMicrosForQuestion(q), microIdx: 0, microResults: [], weakTags: [], classOpened: false
+      };
+      state.view = 'deconstruct';
+      render();
+    }
+
+    function startSingleDeconstruction(qid, chosen) {
+      const q = getQ(qid);
+      state.isUltraSession = false;
+      state.dec = {
+        baseQ: q, reason: chosen ? 'wrong' : 'omit', chosen: chosen || null,
+        micros: getMicrosForQuestion(q), microIdx: 0, microResults: [], weakTags: [], classOpened: false
+      };
+      state.view = 'deconstruct';
+      render();
+    }
+
+    function answerMicro(choiceIdx) {
+      const m = state.dec.micros[state.dec.microIdx];
+      if (choiceIdx === -1) {
+        state.dec.microResults[state.dec.microIdx] = { ok: false, fb: `Sin problema: reforzaremos "${m.weakTag}".` };
+        if (!state.dec.weakTags.includes(m.weakTag)) state.dec.weakTags.push(m.weakTag);
+      } else {
+        const ch = m.choices[choiceIdx];
+        state.dec.microResults[state.dec.microIdx] = { ok: ch.ok, fb: ch.fb };
+        if (!ch.ok && !state.dec.weakTags.includes(m.weakTag)) state.dec.weakTags.push(m.weakTag);
+      }
+      render();
+    }
+
+    function nextMicro() {
+      state.dec.microIdx += 1;
+      render();
+    }
+
+    async function launchGeneratedReinforcement() {
+      const baseQ = state.dec.baseQ;
+      const cap = getCapForQuestion(baseQ);
+      const primaryWeak = state.dec.weakTags[0] || cap.titulo;
+      state.refQ = await requestNewReinforcement(cap.subtopic_id, primaryWeak, baseQ);
+      state.refAnswered = false;
+      state.refChosen = null;
+      state.refCrossed = [];
+      state.view = 'reinforce';
+      render();
+    }
+
+    function toggleRefCross(key) {
+      state.refCrossed = state.refCrossed.includes(key) ? state.refCrossed.filter(k => k !== key) : [...state.refCrossed, key];
+      render();
+    }
+
+    function answerReinforce(key) {
+      state.refAnswered = true;
+      state.refChosen = key;
+      if (key === state.refQ.correct && state.dec.baseQ) {
+        progress[state.dec.baseQ.id] = { status: 'mastered' };
+        saveAll();
+      }
+      render();
+    }
+
+    function finishCurrentGapAndContinue() {
+      if (state.isUltraSession) {
+        ultra.gapIndex += 1;
+        if (ultra.gapIndex < ultra.gapQueue.length) {
+          saveAll();
+          startNextDeconstruction();
+        } else {
+          ultra.step = 'cycle_complete';
+          saveAll();
+          state.isUltraSession = false;
+          state.view = 'home';
+          render();
+        }
+      } else {
+        state.view = 'practice';
+        render();
+      }
+    }
+
+    function startNextUltraCycle() {
+      ultra.cycle += 1;
+      ultra.step = 'ready_exam';
+      ultra.gapQueue = [];
+      ultra.gapIndex = 0;
+      ultra.lastSummary = null;
+      saveAll();
+      startUltraExam();
+    }
+
+    function startAxisPractice(axisId) {
+      state.isUltraSession = false;
+      state.queue = QUESTIONS.filter(q => q.axis === axisId).map(q => q.id);
+      state.currentIndex = 0;
+      state.practiceAnswered = false;
+      state.practiceChosen = null;
+      state.practiceCrossed = [];
+      state.view = 'practice';
+      render();
+    }
+
+    function togglePracCross(key) {
+      state.practiceCrossed = state.practiceCrossed.includes(key) ? state.practiceCrossed.filter(k => k !== key) : [...state.practiceCrossed, key];
+      render();
+    }
+
+    function answerPractice(key) {
+      const q = getQ(state.queue[state.currentIndex]);
+      state.practiceAnswered = true;
+      state.practiceChosen = key;
+      progress[q.id] = { status: key === q.correct ? 'mastered' : 'needs_work' };
+      saveAll();
+      render();
+    }
+
+    function practiceNav(delta) {
+      state.currentIndex = (state.currentIndex + delta + state.queue.length) % state.queue.length;
+      state.practiceAnswered = false;
+      state.practiceChosen = null;
+      state.practiceCrossed = [];
+      render();
+    }
+
+    function setClassesFilter(f) { state.classesFilter = f; render(); }
+
+    // =========================================================================
+    // 10. MODAL: CLASE RÁPIDA DE 4 TARJETAS
+    // =========================================================================
+    let modalCap = null, modalIdx = 0, modalCtx = 'free';
+
+    function openCapsule(subtopicId, startIdx = 0, ctx = 'free') {
+      modalCap = getCapById(subtopicId);
+      modalIdx = Math.max(0, Math.min(3, startIdx));
+      modalCtx = ctx;
+      if (ctx === 'deconstruct') state.dec.classOpened = true;
+      const m = document.getElementById('capsule-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      renderCapCard();
+    }
+
+    function closeCapsule() {
+      const m = document.getElementById('capsule-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+      modalCap = null;
+      if (state.view === 'deconstruct' || state.view === 'classes') render();
+    }
+
+    function renderCapCard() {
+      if (!modalCap) return;
+      const card = modalCap.tarjetas[modalIdx];
+      const badge = document.getElementById('cap-context-badge');
+      if (modalCtx === 'deconstruct') { badge.textContent = 'Clase para tu punto débil'; badge.classList.remove('hidden'); }
+      else badge.classList.add('hidden');
+      document.getElementById('cap-eje').textContent = modalCap.eje;
+      document.getElementById('cap-time').textContent = `${modalCap.tiempo_estimado_seg || 90} seg`;
+      document.getElementById('cap-title').textContent = modalCap.titulo;
+      document.getElementById('cap-counter').textContent = `Tarjeta ${modalIdx + 1} de 4`;
+      document.getElementById('cap-bars').innerHTML = [0,1,2,3].map(i =>
+        `<div onclick="jumpCapCard(${i})" class="h-1.5 rounded-full cursor-pointer ${i <= modalIdx ? 'bg-indigo-600' : 'bg-slate-200 dark:bg-slate-700'}"></div>`).join('');
+
+      const body = document.getElementById('cap-body');
+      if (card.tipo === 'idea_simple') {
+        body.innerHTML = `<span class="text-xs font-extrabold uppercase text-indigo-600">1. ${card.titulo}</span><p class="mt-3 text-base leading-relaxed">${card.contenido}</p>`;
+      } else if (card.tipo === 'regla_clave') {
+        body.innerHTML = `<span class="text-xs font-extrabold uppercase text-violet-600">2. ${card.titulo}</span><p class="mt-2 text-sm">${card.contenido}</p>${(card.formulas||[]).map(f=>`<div class="mt-2 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-slate-700 overflow-x-auto">$$${f}$$</div>`).join('')}`;
+      } else if (card.tipo === 'ejemplo_calentamiento') {
+        body.innerHTML = `<span class="text-xs font-extrabold uppercase text-emerald-600">3. ${card.titulo}</span><p class="mt-2 font-bold text-sm">${card.enunciado}</p><ol class="mt-2 space-y-1.5 list-decimal list-inside text-sm">${(card.pasos||[]).map(p=>`<li>${p}</li>`).join('')}</ol><div class="mt-3 p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-sm font-bold">Respuesta: ${card.respuesta_final}</div>`;
+      } else {
+        body.innerHTML = `<span class="text-xs font-extrabold uppercase text-rose-600">4. ${card.titulo}</span><div class="mt-2.5 p-3 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 text-sm"><strong>Error común:</strong> ${card.error_comun}</div><div class="mt-2.5 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 text-sm"><strong>Cómo evitarlo:</strong> ${card.como_evitarlo}</div>`;
+      }
+      renderMath(body);
+      document.getElementById('cap-prev-btn').disabled = modalIdx === 0;
+      document.getElementById('cap-next-btn').textContent = modalIdx < 3 ? 'Siguiente →' : 'Listo ✓';
+    }
+
+    function jumpCapCard(i) { modalIdx = i; renderCapCard(); }
+    document.getElementById('cap-close-btn').addEventListener('click', closeCapsule);
+    document.getElementById('cap-prev-btn').addEventListener('click', () => { if (modalIdx > 0) { modalIdx--; renderCapCard(); } });
+    document.getElementById('cap-next-btn').addEventListener('click', () => {
+      if (modalIdx < 3) { modalIdx++; renderCapCard(); return; }
+      if (modalCap && !capsSeen.includes(modalCap.subtopic_id)) { capsSeen.push(modalCap.subtopic_id); saveAll(); }
+      closeCapsule();
+    });
+
+    // =========================================================================
+    // 11. EVENTOS DE HEADER Y ARRANQUE
+    // =========================================================================
+    document.getElementById('nav-home-btn').addEventListener('click', () => goToView('home'));
+    document.getElementById('nav-classes-btn').addEventListener('click', () => goToView('classes'));
+    document.getElementById('nav-map-btn').addEventListener('click', () => goToView('dashboard'));
+    document.getElementById('theme-toggle-btn').addEventListener('click', () => document.documentElement.classList.toggle('dark'));
+
+    async function boot() {
+      try {
+        const [qRes, cRes] = await Promise.allSettled([
+          fetch('./questions_bank.json'),
+          fetch('./paes_m1_micro_capsules.json')
+        ]);
+        if (qRes.status === 'fulfilled' && qRes.value.ok) {
+          const qData = await qRes.value.json();
+          if (Array.isArray(qData) && qData.length > 0) {
+            // Hereda visuales y micropreguntas locales si el JSON externo aún no los trae
+            QUESTIONS = qData.map(q => {
+              const fb = FALLBACK_QUESTIONS.find(f => f.id === q.id);
+              return fb ? { ...fb, ...q, visual: q.visual || fb.visual, explanationVisual: q.explanationVisual || fb.explanationVisual, microQuestions: q.microQuestions || fb.microQuestions } : q;
+            });
+          }
+        }
+        if (cRes.status === 'fulfilled' && cRes.value.ok) {
+          const cData = await cRes.value.json();
+          if (Array.isArray(cData.capsulas) && cData.capsulas.length > 0) CAPSULES = cData.capsulas;
+        }
+      } catch {}
+      syncModeToggle();
+      render();
+    }
+
+    window.addEventListener('DOMContentLoaded', boot);
+  </script>
+</body>
+</html>
