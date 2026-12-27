@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Escalera M1 · Simulador PAES con Guía y Clases Rápidas</title>
+  <title>Escalera M1 · Ultraguiado, Semiguiado y Libre</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -38,7 +38,7 @@
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .animate-fade-up { animation: fadeUp 0.25s ease-out both; }
+    .animate-fade-up { animation: fadeUp 0.24s ease-out both; }
 
     /* =====================================================================
        SPOTLIGHT + MANITO PALPITANTE + BURBUJA DE CÓMIC
@@ -49,7 +49,7 @@
       pointer-events: none;
       border-radius: 18px;
       box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.72), 0 0 0 4px #facc15, 0 0 28px 6px rgba(250, 204, 21, 0.55);
-      transition: top 0.28s cubic-bezier(.2,.8,.2,1), left 0.28s cubic-bezier(.2,.8,.2,1), width 0.28s cubic-bezier(.2,.8,.2,1), height 0.28s cubic-bezier(.2,.8,.2,1);
+      transition: top 0.26s cubic-bezier(.2,.8,.2,1), left 0.26s cubic-bezier(.2,.8,.2,1), width 0.26s cubic-bezier(.2,.8,.2,1), height 0.26s cubic-bezier(.2,.8,.2,1);
       animation: ringPulse 1.5s ease-in-out infinite;
     }
     @keyframes ringPulse {
@@ -61,23 +61,18 @@
       position: fixed;
       z-index: 95;
       pointer-events: none;
-      transition: top 0.28s cubic-bezier(.2,.8,.2,1), left 0.28s cubic-bezier(.2,.8,.2,1);
+      transition: top 0.26s cubic-bezier(.2,.8,.2,1), left 0.26s cubic-bezier(.2,.8,.2,1);
     }
 
-    /* Manito / flecha palpitante */
     .comic-hand-pointer {
       position: fixed;
       z-index: 96;
       pointer-events: none;
       filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
-      transition: top 0.28s cubic-bezier(.2,.8,.2,1), left 0.28s cubic-bezier(.2,.8,.2,1);
+      transition: top 0.26s cubic-bezier(.2,.8,.2,1), left 0.26s cubic-bezier(.2,.8,.2,1);
     }
-    .hand-bob-up {
-      animation: handBobUp 0.9s ease-in-out infinite;
-    }
-    .hand-bob-down {
-      animation: handBobDown 0.9s ease-in-out infinite;
-    }
+    .hand-bob-up { animation: handBobUp 0.88s ease-in-out infinite; }
+    .hand-bob-down { animation: handBobDown 0.88s ease-in-out infinite; }
     @keyframes handBobUp {
       0%, 100% { transform: translate(-50%, 0) scale(1); }
       50%      { transform: translate(-50%, -11px) scale(1.12); }
@@ -87,18 +82,27 @@
       50%      { transform: translate(-50%, 11px) scale(1.12); }
     }
 
+    /* Pulso suave en el botón principal del Modo Ultraguiado */
+    .ultra-cta-pulse {
+      animation: ctaGlow 1.9s ease-in-out infinite;
+    }
+    @keyframes ctaGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.45); }
+      50%      { box-shadow: 0 0 0 12px rgba(99, 102, 241, 0); }
+    }
+
     /* Burbuja estilo cómic */
     .comic-bubble {
       pointer-events: auto;
       position: relative;
-      width: min(355px, calc(100vw - 24px));
+      width: min(360px, calc(100vw - 24px));
       background: #fffdf5;
       color: #0f172a;
       border: 3px solid #0f172a;
       border-radius: 22px;
       padding: 16px 18px 14px;
       box-shadow: 6px 6px 0px #0f172a;
-      animation: bubblePop 0.25s cubic-bezier(.18,.89,.32,1.28) both;
+      animation: bubblePop 0.24s cubic-bezier(.18,.89,.32,1.28) both;
     }
     .dark .comic-bubble {
       background: #fefce8;
@@ -110,8 +114,6 @@
       from { opacity: 0; transform: scale(0.9); }
       to   { opacity: 1; transform: scale(1); }
     }
-
-    /* Colita de la burbuja de cómic */
     .comic-tail {
       position: absolute;
       width: 20px;
@@ -121,19 +123,10 @@
       border-top: 3px solid #0f172a;
       transform: rotate(45deg);
     }
-    .dark .comic-tail {
-      background: #fefce8;
-      border-color: #facc15;
-    }
-    .comic-tail.top {
-      top: -12px;
-    }
-    .comic-tail.bottom {
-      bottom: -12px;
-      transform: rotate(225deg);
-    }
+    .dark .comic-tail { background: #fefce8; border-color: #facc15; }
+    .comic-tail.top { top: -12px; }
+    .comic-tail.bottom { bottom: -12px; transform: rotate(225deg); }
 
-    /* Botón resaltado elevado para recibir clic directo */
     .guide-target-elevated {
       position: relative !important;
       z-index: 92 !important;
@@ -142,7 +135,7 @@
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors">
 
-  <!-- Barra de Navegación Superior (mismo formato Escalera M1) -->
+  <!-- Barra de Navegación Superior -->
   <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
     <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
       <!-- Marca -->
@@ -161,32 +154,32 @@
         </div>
       </button>
 
-      <!-- Controles derechos: Clases + Mapa + Tema + Guía (?) -->
+      <!-- Controles derechos: Clases + Mapa + Selector de Modo + Tema -->
       <div class="flex items-center gap-1.5 sm:gap-2">
-        <!-- Clases Rápidas -->
-        <button id="nav-classes-btn" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-9 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-violet-400 hover:text-violet-600 dark:hover:text-violet-300 transition">
+        <button id="nav-classes-btn" class="inline-flex items-center gap-1.5 px-2.5 h-9 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-violet-400 hover:text-violet-600 dark:hover:text-violet-300 transition">
           <svg class="w-4 h-4 shrink-0 text-violet-600 dark:text-violet-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
           </svg>
-          <span>Clases</span>
+          <span class="hidden sm:inline">Clases</span>
         </button>
 
-        <!-- Mapa de Brechas -->
-        <button id="nav-map-btn" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-9 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 transition">
+        <button id="nav-map-btn" class="inline-flex items-center gap-1.5 px-2.5 h-9 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 transition">
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="12 2 22 12 12 22 2 12 12 2" /><circle cx="12" cy="12" r="3" />
           </svg>
           <span class="hidden sm:inline">Mapa</span>
         </button>
 
+        <!-- Botón Selector / Activador de Modos (Ultraguiado / Semiguiado / Libre) -->
+        <button id="mode-switcher-btn" title="Cambiar modo de guía" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-9 rounded-xl border-2 text-xs font-extrabold transition shadow-sm">
+          <span id="mode-btn-icon">🧭</span>
+          <span id="mode-btn-label">Ultraguiado</span>
+          <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+
         <!-- Modo Oscuro -->
         <button id="theme-toggle-btn" title="Cambiar modo claro/oscuro" class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 flex items-center justify-center transition">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        </button>
-
-        <!-- Botón de Rescate / Reactivar Guía (?) -->
-        <button id="guide-help-btn" title="Activar guía interactiva" class="w-9 h-9 rounded-xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 font-extrabold text-sm flex items-center justify-center hover:bg-amber-100 transition">
-          ?
         </button>
       </div>
     </div>
@@ -195,14 +188,13 @@
   <!-- Contenedor Principal Dinámico -->
   <main id="app" class="flex-1 w-full max-w-3xl mx-auto px-4 py-6 sm:py-8"></main>
 
-  <!-- OVERLAY DE GUÍA CÓMIC (Spotlight + Manito Palpitante + Burbuja de Diálogo) -->
+  <!-- OVERLAY DE GUÍA CÓMIC (Spotlight + Manito Palpitante + Burbuja) -->
   <div id="comic-spotlight-ring" class="hidden"></div>
   <div id="comic-hand" class="comic-hand-pointer hidden"></div>
   <div id="comic-guide-wrap" class="hidden">
     <div id="comic-bubble" class="comic-bubble">
       <div id="comic-tail" class="comic-tail top"></div>
       <div class="flex items-start gap-3">
-        <!-- Personaje / Avatar estilo cómic -->
         <div class="w-10 h-10 rounded-full bg-amber-300 border-2 border-slate-900 flex items-center justify-center shrink-0 text-lg select-none shadow-[2px_2px_0_#0f172a]">
           🧭
         </div>
@@ -216,8 +208,8 @@
       </div>
 
       <div class="mt-3.5 pt-2.5 border-t-2 border-dashed border-slate-900/15 flex flex-wrap items-center justify-between gap-2">
-        <button id="comic-mute-btn" class="text-xs font-bold text-slate-500 hover:text-slate-900 underline underline-offset-2">
-          Ya sé usar la app (no mostrar más)
+        <button id="comic-switch-free-btn" class="text-xs font-bold text-slate-500 hover:text-slate-900 underline underline-offset-2">
+          Cambiar a Modo Libre
         </button>
         <button id="comic-next-btn" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-indigo-700 text-white text-xs font-extrabold border-2 border-slate-900 shadow-[2px_2px_0_#6366f1] transition">
           Siguiente →
@@ -231,7 +223,8 @@
     <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[92vh] overflow-y-auto animate-fade-up">
       <div class="flex items-start justify-between gap-3 mb-4">
         <div>
-          <div class="flex items-center gap-2 mb-1.5">
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span id="cap-ultra-badge" class="hidden px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold"></span>
             <span id="cap-eje" class="px-2.5 py-0.5 rounded-full bg-violet-100 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300 text-xs font-bold"></span>
             <span id="cap-time" class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold"></span>
           </div>
@@ -240,10 +233,7 @@
         <button id="cap-close-btn" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-lg flex items-center justify-center shrink-0">×</button>
       </div>
 
-      <!-- Barras tipo Stories -->
       <div id="cap-bars" class="grid grid-cols-4 gap-1.5 mb-4"></div>
-
-      <!-- Tarjeta activa -->
       <div id="cap-body" class="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 min-h-[220px]"></div>
 
       <div class="flex items-center justify-between gap-2 mt-4">
@@ -254,24 +244,63 @@
     </div>
   </div>
 
-  <!-- MODAL: MENÚ DE GUÍA / AYUDA (?) -->
-  <div id="help-modal" class="fixed inset-0 z-[110] hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade-up">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="font-display text-lg font-extrabold text-slate-900 dark:text-white">Guía interactiva</h3>
-        <button id="help-close-btn" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">×</button>
+  <!-- MODAL: SELECTOR DE MODOS (ULTRAGUIADO / SEMIGUIADO / LIBRE) -->
+  <div id="mode-modal" class="fixed inset-0 z-[115] hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade-up">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="font-display text-lg font-extrabold text-slate-900 dark:text-white">Elige cómo quieres estudiar</h3>
+        <button id="mode-close-btn" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">×</button>
       </div>
-      <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-4">
-        Puedes activar o apagar la manito guía en cualquier momento. Tu avance se guarda en este navegador.
+      <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-4">
+        Puedes cambiar de modo en cualquier momento sin perder tu progreso.
       </p>
-      <div class="space-y-2.5">
-        <button id="help-replay-btn" class="w-full py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-sm border-2 border-slate-900 shadow-[3px_3px_0_#0f172a]">
-          Repetir guía en esta pantalla
+
+      <div class="space-y-2.5" id="mode-options-list">
+        <button data-select-mode="ultraguided" class="mode-opt-card w-full text-left p-4 rounded-2xl border-2 transition flex items-start gap-3">
+          <span class="text-2xl leading-none mt-0.5">🧭</span>
+          <div class="flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-display font-extrabold text-sm sm:text-base">Modo Ultraguiado</span>
+              <span class="mode-active-pill hidden text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-indigo-600 text-white">Activo</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+              Solo sigue el botón principal: <strong>Ensayo → Evaluación → Clases (si necesitas) → Refuerzo → Repetir</strong>.
+            </p>
+          </div>
         </button>
-        <button id="help-reactivate-all-btn" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-bold text-sm">
-          Volver a activar todas las guías
+
+        <button data-select-mode="semiguided" class="mode-opt-card w-full text-left p-4 rounded-2xl border-2 transition flex items-start gap-3">
+          <span class="text-2xl leading-none mt-0.5">💡</span>
+          <div class="flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-display font-extrabold text-sm sm:text-base">Modo Semiguiado</span>
+              <span class="mode-active-pill hidden text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500 text-slate-950">Activo</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+              Tienes todas las alternativas abiertas, con la <strong>manito palpitante y burbujas guía</strong> que te sugieren qué hacer.
+            </p>
+          </div>
         </button>
-        <button id="help-reset-progress-btn" class="w-full py-2.5 px-4 rounded-xl border border-rose-300 dark:border-rose-500/40 text-rose-600 dark:text-rose-400 font-bold text-sm">
+
+        <button data-select-mode="free" class="mode-opt-card w-full text-left p-4 rounded-2xl border-2 transition flex items-start gap-3">
+          <span class="text-2xl leading-none mt-0.5">⚡</span>
+          <div class="flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-display font-extrabold text-sm sm:text-base">Modo Libre</span>
+              <span class="mode-active-pill hidden text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-600 text-white">Activo</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+              Sin popups, sin manitos ni recorridos guiados. Entra directo a ensayos, ejes o clases a tu pinta.
+            </p>
+          </div>
+        </button>
+      </div>
+
+      <div class="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <button id="mode-replay-guide-btn" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
+          Repetir burbujas en esta pantalla
+        </button>
+        <button id="mode-reset-all-btn" class="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline">
           Reiniciar todo el progreso
         </button>
       </div>
@@ -280,13 +309,14 @@
 
   <script>
     // =========================================================================
-    // 1. CONFIGURACIÓN DE EJES Y DATOS BASE (Respaldo embebido + carga automática JSON)
+    // 1. CONFIGURACIÓN DE EJES Y DATOS BASE (16 preguntas + 16 clases embebidas;
+    //    si están questions_bank.json y paes_m1_micro_capsules.json, carga 65 y 32)
     // =========================================================================
     const AXES = [
-      { id: 'numeros', name: 'Números', desc: 'Enteros, racionales, porcentajes, potencias y raíces', color: 'indigo' },
-      { id: 'algebra', name: 'Álgebra y Funciones', desc: 'Productos notables, ecuaciones, inecuaciones y funciones', color: 'violet' },
-      { id: 'geometria', name: 'Geometría', desc: 'Pitágoras, círculo, volumen y transformaciones', color: 'emerald' },
-      { id: 'probabilidad', name: 'Probabilidad y Estadística', desc: 'Medidas de tendencia, gráficos, box-plot y Laplace', color: 'amber' }
+      { id: 'numeros', name: 'Números', desc: 'Enteros, racionales, porcentajes, potencias y raíces' },
+      { id: 'algebra', name: 'Álgebra y Funciones', desc: 'Productos notables, ecuaciones, inecuaciones y funciones' },
+      { id: 'geometria', name: 'Geometría', desc: 'Pitágoras, círculo, volumen y transformaciones' },
+      { id: 'probabilidad', name: 'Probabilidad y Estadística', desc: 'Tendencia central, gráficos, box-plot y Laplace' }
     ];
 
     const AXIS_NAME_TO_ID = {
@@ -296,7 +326,6 @@
       'Probabilidad y Estadística': 'probabilidad'
     };
 
-    // Mapeo automático de IDs de questions_bank.json -> subtopic_id de las 32 cápsulas
     const QUESTION_TO_CAPSULE = {
       'M1-NUM-01': 'num_01_enteros', 'M1-NUM-02': 'num_02_racionales', 'M1-NUM-03': 'num_03_porcentajes_basico',
       'M1-NUM-04': 'num_03_porcentajes_basico', 'M1-NUM-05': 'num_05_potencias', 'M1-NUM-06': 'num_01_enteros',
@@ -329,7 +358,7 @@
       { id: 'M1-NUM-02', axis: 'numeros', axisLabel: 'Números', subtopic_id: 'num_02_racionales', stem: 'Un senderista recorre $40\\text{ km}$ en $3$ días: el día 1 avanza $\\frac{1}{4}$ del total, el día 2 avanza $\\frac{2}{5}$ de lo que le faltaba y el día 3 el resto. ¿Cuántos km recorrió el día 3?', options: [{key:'A',text:'$12$'},{key:'B',text:'$14$'},{key:'C',text:'$18$'},{key:'D',text:'$22$'}], correct: 'C', explanation: 'Día 1: $10\\text{ km}$ (faltan $30$). Día 2: $\\frac{2}{5}\\cdot 30 = 12\\text{ km}$. Día 3: $30-12=18\\text{ km}$.', distractors: { A:{diagnosis:'Entregaste lo recorrido el día 2.'}, B:{diagnosis:'Aplicaste $\\frac{2}{5}$ sobre el total de $40$ en vez del resto.'}, D:{diagnosis:'Sumaste día 1 + día 2 en vez de restar.'} } },
 
       { id: 'M1-ALG-08', axis: 'algebra', axisLabel: 'Álgebra y Funciones', subtopic_id: 'alg_02_productos_notables', stem: '¿Cuál es la forma reducida de $(2x + 5)(2x - 5) - (x - 3)^2$?', options: [{key:'A',text:'$3x^2 - 6x - 16$'},{key:'B',text:'$3x^2 - 34$'},{key:'C',text:'$3x^2 + 6x - 16$'},{key:'D',text:'$3x^2 + 6x - 34$'}], correct: 'D', explanation: '$(4x^2 - 25) - (x^2 - 6x + 9) = 3x^2 + 6x - 34$.', distractors: { A:{diagnosis:'No cambiaste los signos al quitar el paréntesis tras el menos.'}, B:{diagnosis:'Olvidaste el término $-6x$ del cuadrado de binomio.'}, C:{diagnosis:'No cambiaste el signo de $+9$.'} } },
-      { id: 'M1-ALG-10', axis: 'algebra', axisLabel: 'Álgebra y Funciones', subtopic_id: 'alg_05_inecuaciones_lineales', stem: '¿Cuál es el conjunto solución de $5 - 3(x - 2) \\ge 2$?', options: [{key:'A',text:'$[3, +\\infty[$'},{key:'B',text:'$]-\\infty, 3]$'},{key:'C',text:'$]-\\infty, -3]$'},{key:'D',text:'$]-\\infty, 3[$'}], correct: 'B', explanation: '$11 - 3x \\ge 2 \\Rightarrow -3x \\ge -9 \\Rightarrow x \\le 3$.', distractors: { A:{diagnosis:'Dividiste por $-3$ sin invertir el signo $\\ge$.'}, C:{diagnosis:'Error de signo al distribuir $-3(-2)$. '}, D:{diagnosis:'Dejaste abierto el extremo $3$ pese a tener $\\ge$.'} } },
+      { id: 'M1-ALG-10', axis: 'algebra', axisLabel: 'Álgebra y Funciones', subtopic_id: 'alg_05_inecuaciones_lineales', stem: '¿Cuál es el conjunto solución de $5 - 3(x - 2) \\ge 2$?', options: [{key:'A',text:'$[3, +\\infty[$'},{key:'B',text:'$]-\\infty, 3]$'},{key:'C',text:'$]-\\infty, -3]$'},{key:'D',text:'$]-\\infty, 3[$'}], correct: 'B', explanation: '$11 - 3x \\ge 2 \\Rightarrow -3x \\ge -9 \\Rightarrow x \\le 3$.', distractors: { A:{diagnosis:'Dividiste por $-3$ sin invertir el signo $\\ge$.'}, C:{diagnosis:'Error de signo al distribuir $-3(-2)$.'}, D:{diagnosis:'Dejaste abierto el extremo $3$ pese a tener $\\ge$.'} } },
       { id: 'M1-ALG-13', axis: 'algebra', axisLabel: 'Álgebra y Funciones', subtopic_id: 'alg_07_funcion_lineal_afin', stem: '¿Cuál es la función afín cuya gráfica pasa por $A(2, -1)$ y $B(6, 7)$?', options: [{key:'A',text:'$f(x) = 2x - 5$'},{key:'B',text:'$f(x) = 2x + 5$'},{key:'C',text:'$f(x) = \\frac{1}{2}x - 2$'},{key:'D',text:'$f(x) = 2x - 3$'}], correct: 'A', explanation: '$m = \\frac{7-(-1)}{6-2} = 2$. Con $(2,-1)$: $-1 = 4 + n \\Rightarrow n = -5$.', distractors: { B:{diagnosis:'Error de signo al despejar $n$.'}, C:{diagnosis:'Invertiste la pendiente ($\\Delta x/\\Delta y$).'}, D:{diagnosis:'Error aritmético al reemplazar.'} } },
       { id: 'M1-ALG-15', axis: 'algebra', axisLabel: 'Álgebra y Funciones', subtopic_id: 'alg_10_funcion_cuadratica_problemas', stem: 'La altura $h(t)$ (m) de un balón se modela por $h(t) = -5t^2 + 20t + 1$. ¿Cuál es la altura máxima?', options: [{key:'A',text:'$2\\text{ m}$'},{key:'B',text:'$20\\text{ m}$'},{key:'C',text:'$21\\text{ m}$'},{key:'D',text:'$41\\text{ m}$'}], correct: 'C', explanation: '$t_v = -\\frac{20}{2(-5)} = 2\\text{ s}$. Evaluando: $h(2) = -20 + 40 + 1 = 21\\text{ m}$.', distractors: { A:{diagnosis:'Marcaste el tiempo $t_v$ en vez de la altura $h(t_v)$.'}, B:{diagnosis:'Olvidaste sumar el $+1$ inicial.'}, D:{diagnosis:'Sumaste $+20$ en vez de restar $-20$.'} } },
 
@@ -379,7 +408,7 @@
         { tipo:'idea_simple', titulo:'La idea en simple', contenido:'Se despejan igual que una ecuación, con una única regla extra de signo.' },
         { tipo:'regla_clave', titulo:'La regla clave', contenido:'Al multiplicar o dividir por un NEGATIVO, invierte el sentido de la desigualdad.', formulas:['-ax \\ge b \\Rightarrow x \\le -\\frac{b}{a}'] },
         { tipo:'ejemplo_calentamiento', titulo:'Ejemplo rápido', enunciado:'Resuelve $5 - 2x \\ge 11$', pasos:['$-2x \\ge 6$.','Divide por $-2$ e invierte: $x \\le -3$.'], respuesta_final:'$]-\\infty, -3]$' },
-        { tipo:'trampa_paes', titulo:'Trampa clásica PAES', error_comun:'Dividir por un negativo manteniendo la misma boquita de desigualdad.', como_evitarlo:'Mueve la $x$ al lado donde quede positiva y evitarás el error.' }
+        { tipo:'trampa_paes', titulo:'Trampa clásica PAES', error_comun:'Dividir por un negativo manteniendo la misma desigualdad.', como_evitarlo:'Mueve la $x$ al lado donde quede positiva y evitarás el error.' }
       ]},
       { subtopic_id: 'alg_07_funcion_lineal_afin', eje: 'Álgebra y Funciones', titulo: 'Función lineal y afín', tiempo_estimado_seg: 95, tarjetas: [
         { tipo:'idea_simple', titulo:'La idea en simple', contenido:'$f(x)=mx+n$ modela cargo fijo $n$ más pendiente constante $m$.' },
@@ -447,80 +476,121 @@
     let CAPSULES = [...FALLBACK_CAPSULES];
 
     // =========================================================================
-    // 2. PERSISTENCIA EN LOCALSTORAGE (Sin Supabase)
+    // 2. ESTADO PERSISTENTE (3 MODOS + CICLO ULTRAGUIADO + PROGRESO)
     // =========================================================================
-    const PROG_KEY = 'paes_escalera_progress_v2';
-    const GUIDE_KEY = 'paes_escalera_comic_guide_v1';
+    const KEYS = {
+      prog: 'paes_escalera_progress_v3',
+      prefs: 'paes_escalera_prefs_v3',
+      ultra: 'paes_escalera_ultra_v3',
+      caps: 'paes_escalera_caps_seen_v3'
+    };
 
-    let progress = loadJSON(PROG_KEY, {});
-    let guidePrefs = loadJSON(GUIDE_KEY, {
-      enabled: true,
-      seenFlows: [] // ['lobby', 'exam', 'practice']
-    });
-    let capsSeen = loadJSON('paes_escalera_caps_seen_v1', []);
+    const DEFAULT_PREFS = {
+      mode: 'ultraguided', // 'ultraguided' | 'semiguided' | 'free'
+      seenFlows: []
+    };
+
+    // Estado del bucle automático de Modo Ultraguiado:
+    // step: 'ready_exam' -> 'eval_ready' -> 'classes_queue' -> 'reinforce' -> 'cycle_complete' -> (vuelve a 'ready_exam' con cycle+1)
+    const DEFAULT_ULTRA = {
+      cycle: 1,
+      step: 'ready_exam',
+      classQueue: [],        // lista de subtopic_id pendientes de estudiar en este ciclo
+      classDoneCount: 0,
+      reinforceQueue: [],    // lista de question IDs falladas u omitidas para reforzar
+      reinforceIndex: 0,
+      lastExamSummary: null, // { score, total, correctCount, wrongCount, omittedCount, wrongItems, omittedItems }
+      history: []            // [{ cycle, score, pct }]
+    };
+
+    let progress = loadJSON(KEYS.prog, {});
+    let prefs = loadJSON(KEYS.prefs, DEFAULT_PREFS);
+    let ultra = loadJSON(KEYS.ultra, DEFAULT_ULTRA);
+    let capsSeen = loadJSON(KEYS.caps, []);
 
     function loadJSON(key, fallback) {
-      try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : structuredClone(fallback); }
+      try { const r = localStorage.getItem(key); return r ? { ...structuredClone(fallback), ...JSON.parse(r) } : structuredClone(fallback); }
       catch { return structuredClone(fallback); }
     }
-    function saveProgress() { localStorage.setItem(PROG_KEY, JSON.stringify(progress)); }
-    function saveGuidePrefs() { localStorage.setItem(GUIDE_KEY, JSON.stringify(guidePrefs)); }
-    function saveCapsSeen() { localStorage.setItem('paes_escalera_caps_seen_v1', JSON.stringify(capsSeen)); }
+    function loadArray(key) {
+      try { const r = localStorage.getItem(key); const p = r ? JSON.parse(r) : []; return Array.isArray(p) ? p : []; }
+      catch { return []; }
+    }
+    capsSeen = loadArray(KEYS.caps);
+
+    function saveAll() {
+      localStorage.setItem(KEYS.prog, JSON.stringify(progress));
+      localStorage.setItem(KEYS.prefs, JSON.stringify(prefs));
+      localStorage.setItem(KEYS.ultra, JSON.stringify(ultra));
+      localStorage.setItem(KEYS.caps, JSON.stringify(capsSeen));
+    }
 
     let examTimer = null;
     let state = {
-      view: 'lobby', // 'lobby' | 'exam' | 'exam_results' | 'practice' | 'dashboard' | 'classes'
+      view: 'home', // 'home' | 'exam' | 'exam_results' | 'practice' | 'dashboard' | 'classes'
+      isUltraSession: false,
       queue: [],
       currentIndex: 0,
       examTitle: '',
-      examAnswers: {}, // { qid: 'A' | 'OMIT' }
+      examAnswers: {},
       examRemainingSec: 0,
       examResults: null,
       practiceAnswered: false,
       practiceChosen: null,
       errorStreak: { subtopic_id: null, count: 0 },
-      classesFilter: 'Todos',
-      classesSearch: ''
+      classesFilter: 'Todos'
     };
 
     // =========================================================================
-    // 3. MOTOR DE GUÍA CÓMIC (SPOTLIGHT + MANITO PALPITANTE + BURBUJA DE DIÁLOGO)
+    // 3. MOTOR DE GUÍA CÓMIC (MANITO PALPITANTE + SPOTLIGHT + BURBUJA)
     // =========================================================================
     const GUIDE_FLOWS = {
-      lobby: [
+      ultra_home: [
+        {
+          selector: '#btn-ultra-primary',
+          tag: 'Modo Ultraguiado',
+          text: '¡Bienvenido! Aquí no tienes que pensar qué hacer: <strong>solo sigue este botón</strong>. Haremos un ensayo, evaluaremos tus errores, verás clases solo si hace falta y repetiremos para subir tu puntaje.'
+        },
+        {
+          selector: '#mode-switcher-btn',
+          tag: 'Cambia cuando quieras',
+          text: 'Si en algún momento prefieres ver todas las alternativas (<strong>Semiguiado</strong>) o estudiar sin guías (<strong>Libre</strong>), cambia de modo aquí arriba.'
+        }
+      ],
+      semi_lobby: [
         {
           selector: '#btn-full-exam',
           tag: 'Paso 1 de 4',
-          text: '¡Hola! Para saber exactamente cuánto dominas, te sugiero partir rindiendo este <strong>Ensayo Completo</strong> (o el <strong>Simulacro rápido</strong> de al lado si tienes pocos minutos). ¡Puedes apretarlo ahora mismo!'
+          text: 'Para medir exactamente cuánto sabes, te sugiero partir con este <strong>Ensayo</strong> (o el <strong>Simulacro rápido</strong> de al lado). ¡Apriétalo directo si quieres empezar ya!'
         },
         {
           selector: '#section-training-axes',
           tag: 'Paso 2 de 4',
-          text: '¿Prefieres ir directo a un tema puntual? Aquí eliges cualquier eje y entrenas con <strong>corrección inmediata</strong> y explicación de tus errores.'
+          text: 'Si prefieres practicar un tema puntual, elige cualquier eje aquí abajo y entrena con <strong>corrección inmediata</strong>.'
         },
         {
           selector: '#nav-classes-btn',
           tag: 'Paso 3 de 4',
-          text: '¿Hay materia que nunca te pasaron? Aquí tienes las <strong>Clases Rápidas de 2 minutos</strong> en 4 tarjetas. También podrás abrirlas dentro de cada ejercicio.'
+          text: 'Aquí tienes las <strong>Clases Rápidas de 2 minutos</strong> en 4 tarjetas para cualquier tema que nunca te hayan pasado.'
         },
         {
-          selector: '#nav-map-btn',
+          selector: '#mode-switcher-btn',
           tag: 'Paso 4 de 4',
-          text: 'Y aquí queda tu <strong>Mapa de Brechas</strong> con tu puntaje estimado y los temas exactos a reforzar. ¡Listo, ahora manda tú!'
+          text: 'Desde aquí arriba puedes pasar a <strong>Modo Ultraguiado</strong> (piloto automático) o apagar todas las guías en <strong>Modo Libre</strong>.'
         }
       ],
       exam: [
         {
           selector: '#btn-exam-omit',
           tag: '¡Regla clave!',
-          text: 'En este ensayo diagnóstico, si <strong>NO sabes un tema</strong>, aprieta aquí para <strong>omitirlo</strong> y detectar tus vacíos reales. <br><br>⚠️ <strong>PERO en la PAES oficial NUNCA omitas</strong>: las malas NO descuentan puntaje.'
+          text: 'En este diagnóstico, si <strong>NO sabes un tema</strong>, aprieta aquí para <strong>omitir</strong> y saber qué clases darte.<br><br>⚠️ <strong>PERO en la PAES oficial NUNCA omitas</strong>: las malas NO descuentan puntaje.'
         }
       ],
       practice: [
         {
           selector: '#btn-practice-class',
-          tag: 'Truco rápido',
-          text: '¿Te salió un tema que nunca viste en el colegio? Presiona aquí <strong>antes de responder</strong> para abrir su clase rápida de 2 minutos en 4 tarjetas.'
+          tag: 'Clase en 2 min',
+          text: '¿Te salió un tema desconocido? Presiona aquí <strong>antes de responder</strong> para ver su clase rápida de 4 tarjetas.'
         }
       ]
     };
@@ -528,13 +598,16 @@
     let activeGuide = { flowName: null, stepIdx: 0, targetEl: null, clickHandler: null };
 
     function startGuideFlow(flowName, force = false) {
-      if (!force && (!guidePrefs.enabled || guidePrefs.seenFlows.includes(flowName))) return;
+      if (!force) {
+        if (prefs.mode === 'free') return;
+        if (prefs.seenFlows.includes(flowName)) return;
+      }
       const steps = GUIDE_FLOWS[flowName];
       if (!steps || steps.length === 0) return;
-      stopGuide(false);
+      stopGuide();
       activeGuide.flowName = flowName;
       activeGuide.stepIdx = 0;
-      setTimeout(() => showCurrentGuideStep(), 120);
+      setTimeout(() => showCurrentGuideStep(), 130);
     }
 
     function showCurrentGuideStep() {
@@ -544,7 +617,6 @@
         finishGuideFlow();
         return;
       }
-
       const step = steps[activeGuide.stepIdx];
       const target = document.querySelector(step.selector);
       if (!target) {
@@ -559,8 +631,6 @@
       setTimeout(() => {
         if (activeGuide.targetEl !== target) return;
         target.classList.add('guide-target-elevated');
-
-        // Si el usuario hace clic directo en el botón resaltado, cerramos la guía suavemente
         activeGuide.clickHandler = () => finishGuideFlow();
         target.addEventListener('click', activeGuide.clickHandler, { once: true });
 
@@ -572,9 +642,8 @@
         document.getElementById('comic-spotlight-ring').classList.remove('hidden');
         document.getElementById('comic-hand').classList.remove('hidden');
         document.getElementById('comic-guide-wrap').classList.remove('hidden');
-
         positionComicOverlay();
-      }, 260);
+      }, 240);
     }
 
     function positionComicOverlay() {
@@ -583,14 +652,12 @@
       const rect = target.getBoundingClientRect();
       const pad = 6;
 
-      // 1. Posicionar anillo spotlight
       const ring = document.getElementById('comic-spotlight-ring');
       ring.style.top = `${rect.top - pad}px`;
       ring.style.left = `${rect.left - pad}px`;
       ring.style.width = `${rect.width + pad * 2}px`;
       ring.style.height = `${rect.height + pad * 2}px`;
 
-      // 2. Decidir si la burbuja va debajo o arriba del botón resaltado
       const bubbleWrap = document.getElementById('comic-guide-wrap');
       const bubble = document.getElementById('comic-bubble');
       const tail = document.getElementById('comic-tail');
@@ -601,16 +668,13 @@
       const spaceBelow = window.innerHeight - rect.bottom;
       const placeBelow = spaceBelow >= bubbleH + 56 || rect.top < bubbleH + 56;
 
-      // X centrada al elemento pero clampeada dentro de la pantalla
       const targetCenterX = rect.left + rect.width / 2;
-      let bubbleLeft = targetCenterX - bubbleW / 2;
-      bubbleLeft = Math.max(12, Math.min(window.innerWidth - bubbleW - 12, bubbleLeft));
+      let bubbleLeft = Math.max(12, Math.min(window.innerWidth - bubbleW - 12, targetCenterX - bubbleW / 2));
 
       let bubbleTop;
       if (placeBelow) {
         bubbleTop = Math.min(window.innerHeight - bubbleH - 12, rect.bottom + 44);
         tail.className = 'comic-tail top';
-        // Manito apuntando hacia ARRIBA justo debajo del botón
         hand.className = 'comic-hand-pointer hand-bob-up';
         hand.innerHTML = `<div class="text-3xl sm:text-4xl select-none leading-none">👆</div>`;
         hand.style.left = `${Math.max(24, Math.min(window.innerWidth - 24, targetCenterX))}px`;
@@ -618,7 +682,6 @@
       } else {
         bubbleTop = Math.max(12, rect.top - bubbleH - 46);
         tail.className = 'comic-tail bottom';
-        // Manito apuntando hacia ABAJO justo encima del botón
         hand.className = 'comic-hand-pointer hand-bob-down';
         hand.innerHTML = `<div class="text-3xl sm:text-4xl select-none leading-none">👇</div>`;
         hand.style.left = `${Math.max(24, Math.min(window.innerWidth - 24, targetCenterX))}px`;
@@ -627,60 +690,135 @@
 
       bubbleWrap.style.left = `${bubbleLeft}px`;
       bubbleWrap.style.top = `${bubbleTop}px`;
-
-      // Posicionar la colita de la burbuja alineada hacia el centro del botón
-      const tailX = Math.max(22, Math.min(bubbleW - 42, targetCenterX - bubbleLeft - 10));
-      tail.style.left = `${tailX}px`;
+      tail.style.left = `${Math.max(22, Math.min(bubbleW - 42, targetCenterX - bubbleLeft - 10))}px`;
     }
 
     function clearElevatedTarget() {
       if (activeGuide.targetEl) {
         activeGuide.targetEl.classList.remove('guide-target-elevated');
-        if (activeGuide.clickHandler) {
-          activeGuide.targetEl.removeEventListener('click', activeGuide.clickHandler);
-        }
+        if (activeGuide.clickHandler) activeGuide.targetEl.removeEventListener('click', activeGuide.clickHandler);
       }
       activeGuide.targetEl = null;
       activeGuide.clickHandler = null;
     }
 
     function finishGuideFlow() {
-      if (activeGuide.flowName && !guidePrefs.seenFlows.includes(activeGuide.flowName)) {
-        guidePrefs.seenFlows.push(activeGuide.flowName);
-        saveGuidePrefs();
+      if (activeGuide.flowName && !prefs.seenFlows.includes(activeGuide.flowName)) {
+        prefs.seenFlows.push(activeGuide.flowName);
+        saveAll();
       }
-      stopGuide(false);
+      stopGuide();
     }
 
-    function stopGuide(muteForever = false) {
+    function stopGuide() {
       clearElevatedTarget();
       activeGuide.flowName = null;
       document.getElementById('comic-spotlight-ring').classList.add('hidden');
       document.getElementById('comic-hand').classList.add('hidden');
       document.getElementById('comic-guide-wrap').classList.add('hidden');
-      if (muteForever) {
-        guidePrefs.enabled = false;
-        saveGuidePrefs();
-      }
     }
 
-    document.getElementById('comic-next-btn').addEventListener('click', () => {
-      activeGuide.stepIdx++;
-      showCurrentGuideStep();
-    });
-    document.getElementById('comic-close-x').addEventListener('click', () => finishGuideFlow());
-    document.getElementById('comic-mute-btn').addEventListener('click', () => stopGuide(true));
+    document.getElementById('comic-next-btn').addEventListener('click', () => { activeGuide.stepIdx++; showCurrentGuideStep(); });
+    document.getElementById('comic-close-x').addEventListener('click', finishGuideFlow);
+    document.getElementById('comic-switch-free-btn').addEventListener('click', () => { stopGuide(); setAppMode('free'); });
     window.addEventListener('resize', () => { if (activeGuide.targetEl) positionComicOverlay(); });
     window.addEventListener('scroll', () => { if (activeGuide.targetEl) positionComicOverlay(); }, { passive: true });
 
     // =========================================================================
-    // 4. UTILIDADES Y ESTADÍSTICAS
+    // 4. SELECTOR DE MODOS (BOTÓN SIEMPRE DISPONIBLE EN EL HEADER)
+    // =========================================================================
+    const MODE_META = {
+      ultraguided: {
+        icon: '🧭',
+        label: 'Ultraguiado',
+        btnCls: 'border-indigo-500 bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-200 hover:bg-indigo-100'
+      },
+      semiguided: {
+        icon: '💡',
+        label: 'Semiguiado',
+        btnCls: 'border-amber-400 bg-amber-50 dark:bg-amber-500/20 text-amber-800 dark:text-amber-200 hover:bg-amber-100'
+      },
+      free: {
+        icon: '⚡',
+        label: 'Libre',
+        btnCls: 'border-emerald-400 bg-emerald-50 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-100'
+      }
+    };
+
+    function syncModeUI() {
+      const m = MODE_META[prefs.mode];
+      const btn = document.getElementById('mode-switcher-btn');
+      btn.className = `inline-flex items-center gap-1.5 px-2.5 sm:px-3 h-9 rounded-xl border-2 text-xs font-extrabold transition shadow-sm ${m.btnCls}`;
+      document.getElementById('mode-btn-icon').textContent = m.icon;
+      document.getElementById('mode-btn-label').textContent = m.label;
+
+      document.querySelectorAll('.mode-opt-card').forEach(card => {
+        const isSel = card.dataset.selectMode === prefs.mode;
+        card.className = `mode-opt-card w-full text-left p-4 rounded-2xl border-2 transition flex items-start gap-3 ${
+          isSel
+            ? 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-500/15'
+            : 'border-slate-200 dark:border-slate-800 hover:border-slate-400'
+        }`;
+        card.querySelector('.mode-active-pill').classList.toggle('hidden', !isSel);
+      });
+    }
+
+    function setAppMode(newMode) {
+      stopGuide();
+      prefs.mode = newMode;
+      saveAll();
+      syncModeUI();
+      closeModeModal();
+      // Si estaba en inicio, refresca vista según modo
+      if (state.view === 'home') {
+        render();
+        if (newMode === 'ultraguided') startGuideFlow('ultra_home');
+        if (newMode === 'semiguided') startGuideFlow('semi_lobby');
+      } else {
+        render();
+      }
+    }
+
+    const modeModal = document.getElementById('mode-modal');
+    function openModeModal() { syncModeUI(); modeModal.classList.remove('hidden'); modeModal.classList.add('flex'); }
+    function closeModeModal() { modeModal.classList.add('hidden'); modeModal.classList.remove('flex'); }
+
+    document.getElementById('mode-switcher-btn').addEventListener('click', openModeModal);
+    document.getElementById('mode-close-btn').addEventListener('click', closeModeModal);
+    document.querySelectorAll('.mode-opt-card').forEach(card => {
+      card.addEventListener('click', () => setAppMode(card.dataset.selectMode));
+    });
+    document.getElementById('mode-replay-guide-btn').addEventListener('click', () => {
+      closeModeModal();
+      if (prefs.mode === 'free') setAppMode('semiguided');
+      const flow = state.view === 'exam'
+        ? 'exam'
+        : state.view === 'practice'
+          ? 'practice'
+          : (prefs.mode === 'ultraguided' ? 'ultra_home' : 'semi_lobby');
+      startGuideFlow(flow, true);
+    });
+    document.getElementById('mode-reset-all-btn').addEventListener('click', () => {
+      if (!confirm('¿Reiniciar todo tu progreso, ciclos y guías desde cero?')) return;
+      progress = {};
+      capsSeen = [];
+      prefs = structuredClone(DEFAULT_PREFS);
+      ultra = structuredClone(DEFAULT_ULTRA);
+      saveAll();
+      closeModeModal();
+      syncModeUI();
+      goToView('home');
+    });
+
+    // =========================================================================
+    // 5. UTILIDADES
     // =========================================================================
     function getQ(id) { return QUESTIONS.find(q => q.id === id); }
     function getCapForQuestion(q) {
       const sid = q.subtopic_id || QUESTION_TO_CAPSULE[q.id];
       return CAPSULES.find(c => c.subtopic_id === sid) || CAPSULES.find(c => AXIS_NAME_TO_ID[c.eje] === q.axis) || CAPSULES[0];
     }
+    function getCapById(sid) { return CAPSULES.find(c => c.subtopic_id === sid) || CAPSULES[0]; }
     function formatTime(sec) {
       const s = Math.max(0, Math.floor(sec));
       const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
@@ -711,9 +849,291 @@
     function stopTimer() { if (examTimer) { clearInterval(examTimer); examTimer = null; } }
 
     // =========================================================================
-    // 5. VISTAS PRINCIPALES (FORMATO ESCALERA M1)
+    // 6. VISTA ULTRAGUIADA (AUTOPILOTO: ENSAYO -> EVAL -> CLASES -> REFUERZO -> REPETIR)
     // =========================================================================
-    function renderLobby() {
+    function renderUltraHome() {
+      const stepsMeta = [
+        { key: 'ready_exam', label: '1. Ensayo' },
+        { key: 'eval_ready', label: '2. Evaluación' },
+        { key: 'classes_queue', label: '3. Clases' },
+        { key: 'reinforce', label: '4. Refuerzo' },
+        { key: 'cycle_complete', label: '5. Repetir' }
+      ];
+      const activeIdx = stepsMeta.findIndex(s => s.key === ultra.step);
+
+      const stepperHTML = `
+        <div class="grid grid-cols-5 gap-1.5 mb-6">
+          ${stepsMeta.map((s, idx) => {
+            const done = idx < activeIdx;
+            const curr = idx === activeIdx;
+            return `
+              <div class="text-center">
+                <div class="h-2 rounded-full mb-1.5 ${done ? 'bg-emerald-500' : curr ? 'bg-indigo-600' : 'bg-slate-200 dark:bg-slate-800'}"></div>
+                <span class="text-[10px] sm:text-xs font-extrabold ${curr ? 'text-indigo-600 dark:text-indigo-400' : done ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}">${s.label}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      const historyHTML = ultra.history.length > 0 ? `
+        <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2.5">Tu evolución por ciclos</div>
+          <div class="flex flex-wrap gap-2">
+            ${ultra.history.map((h, i) => {
+              const prev = i > 0 ? ultra.history[i - 1].score : null;
+              const diff = prev !== null ? h.score - prev : null;
+              return `
+                <div class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 text-xs">
+                  <span class="text-slate-500 font-semibold">Ciclo ${h.cycle}:</span>
+                  <strong class="font-mono text-slate-900 dark:text-white ml-1">${h.score} pts</strong>
+                  ${diff !== null ? `<span class="ml-1 font-bold ${diff >= 0 ? 'text-emerald-600' : 'text-rose-500'}">(${diff >= 0 ? '+' : ''}${diff})</span>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      // Contenido dinámico según el paso actual del bucle Ultraguiado
+      let cardContent = '';
+
+      if (ultra.step === 'ready_exam') {
+        const isFirst = ultra.cycle === 1;
+        cardContent = `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold mb-3">
+            🧭 Ciclo ${ultra.cycle} · Paso 1: Evaluación
+          </span>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            ${isFirst ? 'Hagamos tu primer ensayo diagnóstico' : `Hora del Ensayo — Ciclo ${ultra.cycle}`}
+          </h1>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+            ${isFirst
+              ? 'Responderás 8 preguntas (2 por cada eje PAES M1). Si no sabes un tema, usa <strong>Omitir</strong> para que sepamos exactamente qué clases darte.'
+              : 'Este nuevo ensayo mezcla preguntas frescas con los temas que acabas de reforzar para comprobar tu avance.'}
+          </p>
+          <div class="mt-4 p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/30 text-xs sm:text-sm text-amber-950 dark:text-amber-200">
+            <strong>Regla clave:</strong> omite aquí si nunca viste el tema. <strong>En la PAES oficial NUNCA omitas</strong> porque las malas no descuentan puntaje.
+          </div>
+          <div class="mt-6">
+            <button id="btn-ultra-primary" onclick="startUltraExam()" class="btn-tactile ultra-cta-pulse w-full sm:w-auto px-7 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-display font-extrabold text-base inline-flex items-center justify-center gap-2.5">
+              <span>Comenzar Ensayo (Ciclo ${ultra.cycle})</span>
+              <span>→</span>
+            </button>
+          </div>
+        `;
+      }
+
+      else if (ultra.step === 'eval_ready' && ultra.lastExamSummary) {
+        const s = ultra.lastExamSummary;
+        const needsClasses = ultra.classQueue.length > 0;
+        const needsReinforce = ultra.reinforceQueue.length > 0;
+        const nextBtnLabel = needsClasses
+          ? `Ir a tu Clase Rápida 1 de ${ultra.classQueue.length} →`
+          : (needsReinforce ? `Reforzar ${ultra.reinforceQueue.length} preguntas →` : `¡100% logrado! Avanzar al Ciclo ${ultra.cycle + 1} →`);
+
+        cardContent = `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold mb-3">
+            🧭 Ciclo ${ultra.cycle} · Paso 2: Resultado de tu ensayo
+          </span>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            Puntaje Ciclo ${ultra.cycle}: <span class="text-indigo-600 dark:text-indigo-400">${s.score} pts</span>
+          </h1>
+          <div class="grid grid-cols-3 gap-3 text-center mt-4">
+            <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30">
+              <div class="font-mono text-2xl font-extrabold text-emerald-700 dark:text-emerald-300">${s.correctCount}</div>
+              <div class="text-xs font-semibold text-slate-600 dark:text-slate-400">Correctas</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30">
+              <div class="font-mono text-2xl font-extrabold text-rose-700 dark:text-rose-300">${s.wrongCount}</div>
+              <div class="text-xs font-semibold text-slate-600 dark:text-slate-400">Incorrectas</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30">
+              <div class="font-mono text-2xl font-extrabold text-amber-700 dark:text-amber-300">${s.omittedCount}</div>
+              <div class="text-xs font-semibold text-slate-600 dark:text-slate-400">Omitidas</div>
+            </div>
+          </div>
+
+          ${s.omittedCount > 0 ? `
+            <div class="mt-4 p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-300 dark:border-emerald-500/30 text-xs sm:text-sm">
+              <strong>Buen uso del diagnóstico:</strong> omitiste ${s.omittedCount} y ya preparamos tus clases exactas. Recuerda que <strong>en la PAES real siempre debes responder todas</strong> (no descuentan).
+            </div>
+          ` : ''}
+
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-4">
+            ${needsClasses
+              ? `Detectamos <strong>${ultra.classQueue.length} ${ultra.classQueue.length === 1 ? 'tema' : 'temas'}</strong> donde necesitas repasar la base antes de volver a practicar. Vamos uno por uno.`
+              : '¡Excelente ensayo! No necesitas clases remediales en este ciclo.'}
+          </p>
+
+          <div class="mt-6">
+            <button id="btn-ultra-primary" onclick="advanceUltraFromEval()" class="btn-tactile ultra-cta-pulse w-full sm:w-auto px-7 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-display font-extrabold text-base">
+              ${nextBtnLabel}
+            </button>
+          </div>
+        `;
+      }
+
+      else if (ultra.step === 'classes_queue') {
+        const nextSid = ultra.classQueue[0];
+        const cap = getCapById(nextSid);
+        const totalClasses = ultra.classDoneCount + ultra.classQueue.length;
+        const currNum = ultra.classDoneCount + 1;
+
+        cardContent = `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-50 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300 text-xs font-extrabold mb-3">
+            🧭 Ciclo ${ultra.cycle} · Paso 3: Clase ${currNum} de ${totalClasses}
+          </span>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            ${cap.titulo}
+          </h1>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2">
+            Esta clase de <strong>4 tarjetas (~2 min)</strong> cubre exactamente un tema que fallaste u omitiste en el ensayo. Al terminarla avanzaremos automáticamente al siguiente paso.
+          </p>
+          <div class="mt-6">
+            <button id="btn-ultra-primary" onclick="launchNextUltraClass()" class="btn-tactile ultra-cta-pulse w-full sm:w-auto px-7 py-4 rounded-2xl bg-violet-600 hover:bg-violet-500 text-white font-display font-extrabold text-base">
+              Abrir Clase ${currNum} de ${totalClasses} →
+            </button>
+          </div>
+        `;
+      }
+
+      else if (ultra.step === 'reinforce') {
+        const remaining = ultra.reinforceQueue.length - ultra.reinforceIndex;
+        cardContent = `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold mb-3">
+            🧭 Ciclo ${ultra.cycle} · Paso 4: Comprobar lo aprendido
+          </span>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            Aplica tus clases en ${remaining} ${remaining === 1 ? 'ejercicio' : 'ejercicios'}
+          </h1>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2">
+            Ahora vas a volver a resolver exactamente las preguntas que omitiste o fallaste en el ensayo para asegurarnos de que la brecha quedó cerrada.
+          </p>
+          <div class="mt-6">
+            <button id="btn-ultra-primary" onclick="launchUltraReinforce()" class="btn-tactile ultra-cta-pulse w-full sm:w-auto px-7 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-extrabold text-base">
+              Empezar refuerzo (${remaining}) →
+            </button>
+          </div>
+        `;
+      }
+
+      else if (ultra.step === 'cycle_complete') {
+        cardContent = `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-xs font-extrabold mb-3">
+            🎉 Ciclo ${ultra.cycle} completado
+          </span>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            ¡Cerraste el ciclo! Vamos a medir tu mejora
+          </h1>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2">
+            Ya hiciste el ensayo, estudiaste las clases necesarias y reforzaste tus errores. Ahora repetimos el ciclo con un nuevo ensayo para comprobar cuánto subiste.
+          </p>
+          <div class="mt-6">
+            <button id="btn-ultra-primary" onclick="startNextUltraCycle()" class="btn-tactile ultra-cta-pulse w-full sm:w-auto px-7 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-display font-extrabold text-base">
+              Iniciar Ensayo — Ciclo ${ultra.cycle + 1} →
+            </button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-5 animate-fade-up">
+          <section class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border-2 border-indigo-200/80 dark:border-indigo-500/30 shadow-sm">
+            ${stepperHTML}
+            ${cardContent}
+            ${historyHTML}
+          </section>
+          <div class="text-center">
+            <button onclick="openModeModal()" class="text-xs font-bold text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 underline underline-offset-4">
+              ¿Prefieres elegir libremente qué practicar? Cambia a Semiguiado o Libre
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildUltraExamQueue() {
+      // Prioriza 1) preguntas marcadas needs_work y 2) preguntas no dominadas, balanceando los 4 ejes (8 ítems = 2 por eje)
+      const picked = [];
+      AXES.forEach(a => {
+        const pool = QUESTIONS.filter(q => q.axis === a.id);
+        const sorted = [...pool].sort((x, y) => {
+          const rank = q => progress[q.id]?.status === 'needs_work' ? 0 : (!progress[q.id] ? 1 : 2);
+          return rank(x) - rank(y);
+        });
+        picked.push(...sorted.slice(0, 2).map(q => q.id));
+      });
+      return picked;
+    }
+
+    function startUltraExam() {
+      stopGuide();
+      state.isUltraSession = true;
+      state.queue = buildUltraExamQueue();
+      state.examTitle = `Ensayo Ciclo ${ultra.cycle} (${state.queue.length} ítems)`;
+      state.examRemainingSec = 18 * 60;
+      state.currentIndex = 0;
+      state.examAnswers = {};
+      state.view = 'exam';
+      render();
+      startExamClock();
+      startGuideFlow('exam');
+    }
+
+    function advanceUltraFromEval() {
+      if (ultra.classQueue.length > 0) {
+        ultra.step = 'classes_queue';
+        saveAll();
+        launchNextUltraClass();
+      } else if (ultra.reinforceQueue.length > 0) {
+        ultra.step = 'reinforce';
+        saveAll();
+        launchUltraReinforce();
+      } else {
+        startNextUltraCycle();
+      }
+    }
+
+    function launchNextUltraClass() {
+      if (ultra.classQueue.length === 0) {
+        ultra.step = ultra.reinforceQueue.length > 0 ? 'reinforce' : 'cycle_complete';
+        saveAll();
+        state.view = 'home';
+        render();
+        return;
+      }
+      const sid = ultra.classQueue[0];
+      openCapsule(sid, 0, true);
+    }
+
+    function launchUltraReinforce() {
+      stopGuide();
+      state.isUltraSession = true;
+      state.queue = [...ultra.reinforceQueue];
+      state.currentIndex = Math.min(ultra.reinforceIndex, Math.max(0, state.queue.length - 1));
+      state.practiceAnswered = false;
+      state.practiceChosen = null;
+      state.view = 'practice';
+      render();
+    }
+
+    function startNextUltraCycle() {
+      ultra.cycle += 1;
+      ultra.step = 'ready_exam';
+      ultra.classQueue = [];
+      ultra.classDoneCount = 0;
+      ultra.reinforceQueue = [];
+      ultra.reinforceIndex = 0;
+      ultra.lastExamSummary = null;
+      saveAll();
+      startUltraExam();
+    }
+
+    // =========================================================================
+    // 7. VISTAS SEMIGUIADO / LIBRE (FORMATO ESCALERA M1)
+    // =========================================================================
+    function renderStandardLobby() {
       const stats = computeStats();
       const pct = stats.total ? Math.round((stats.mastered / stats.total) * 100) : 0;
       const axisCards = AXES.map(a => {
@@ -743,7 +1163,6 @@
 
       return `
         <div class="space-y-6 animate-fade-up">
-          <!-- Hero minimalista + Progreso Global -->
           <section class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-7 border border-slate-200/90 dark:border-slate-800 shadow-sm">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold mb-3">
               <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
@@ -774,14 +1193,13 @@
             </div>
           </section>
 
-          <!-- MODO ENSAYO -->
           <section>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5 px-1">
               <h2 class="font-display text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Modo Ensayo · Evaluación Real</h2>
               <span class="text-xs font-semibold text-slate-500">Corrección solo al entregar · Con cronómetro</span>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <button id="btn-full-exam" onclick="startExam('full')" class="btn-tactile w-full text-left bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 text-white rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4">
+              <button id="btn-full-exam" onclick="startStandardExam('full')" class="btn-tactile w-full text-left bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 text-white rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4">
                 <div>
                   <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-indigo-100 text-xs font-bold mb-2.5">
                     Formato DEMRE · ${QUESTIONS.length >= 65 ? '2h 20m' : 'Evaluación completa'}
@@ -794,7 +1212,7 @@
                 </div>
               </button>
 
-              <button id="btn-mini-exam" onclick="startExam('mini')" class="btn-tactile w-full text-left bg-white dark:bg-slate-900 hover:border-indigo-400 rounded-3xl p-5 sm:p-6 border-2 border-slate-200/90 dark:border-slate-800 flex flex-col justify-between gap-4">
+              <button id="btn-mini-exam" onclick="startStandardExam('mini')" class="btn-tactile w-full text-left bg-white dark:bg-slate-900 hover:border-indigo-400 rounded-3xl p-5 sm:p-6 border-2 border-slate-200/90 dark:border-slate-800 flex flex-col justify-between gap-4">
                 <div>
                   <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-bold mb-2.5">
                     Mini-Ensayo · 18 min
@@ -809,7 +1227,6 @@
             </div>
           </section>
 
-          <!-- MODO ENTRENAMIENTO POR EJE -->
           <section id="section-training-axes">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5 px-1">
               <h2 class="font-display text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Modo Entrenamiento · Por Eje</h2>
@@ -837,7 +1254,7 @@
             </div>
             <div class="flex items-center gap-2">
               <span id="exam-timer-badge" class="font-mono text-xs font-extrabold px-3 py-1.5 rounded-xl bg-slate-900 text-white">${formatTime(state.examRemainingSec)}</span>
-              <button onclick="goToView('lobby')" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">Salir</button>
+              <button onclick="goToView('home')" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">Salir</button>
             </div>
           </div>
 
@@ -865,7 +1282,6 @@
               }).join('')}
             </div>
 
-            <!-- Botón Omitir + Micro-recordatorio PAES Oficial -->
             <div class="mt-5 pt-4 border-t border-dashed border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <button id="btn-exam-omit" onclick="omitExamQuestion()" class="px-3.5 py-2 rounded-xl border-2 ${isOmitted ? 'border-amber-500 bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-200' : 'border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300'} text-xs sm:text-sm font-extrabold self-start">
                 ${isOmitted ? 'Omitida ✓ (no sé este tema)' : 'No lo sé — Omitir esta pregunta'}
@@ -879,7 +1295,7 @@
           <div class="flex items-center justify-between gap-2">
             <button onclick="examNav(-1)" ${state.currentIndex === 0 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold disabled:opacity-40">← Anterior</button>
             ${state.currentIndex === total - 1
-              ? `<button onclick="finishExam()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold">Entregar y ver diagnóstico</button>`
+              ? `<button onclick="finishExam()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold">Entregar y evaluar</button>`
               : `<button onclick="examNav(1)" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-extrabold">Siguiente →</button>`
             }
           </div>
@@ -889,7 +1305,7 @@
 
     function renderExamResults() {
       const r = state.examResults;
-      if (!r) return renderLobby();
+      if (!r) return renderStandardLobby();
       const score = Math.round(100 + (r.correct.length / r.total) * 900);
 
       return `
@@ -900,47 +1316,27 @@
                 <span class="text-xs font-extrabold uppercase text-indigo-600 dark:text-indigo-400">Diagnóstico completado</span>
                 <h2 class="font-display text-2xl font-extrabold">Puntaje referencial: ${score} pts</h2>
               </div>
-              <button onclick="goToView('lobby')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">Volver al inicio</button>
+              <button onclick="goToView('home')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">Volver al inicio</button>
             </div>
-
             <div class="grid grid-cols-3 gap-3 text-center">
-              <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30">
-                <div class="font-mono text-2xl font-extrabold text-emerald-700 dark:text-emerald-300">${r.correct.length}</div>
-                <div class="text-xs font-semibold text-slate-600 dark:text-slate-400">Correctas</div>
-              </div>
-              <div class="p-3 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30">
-                <div class="font-mono text-2xl font-extrabold text-rose-700 dark:text-rose-300">${r.wrong.length}</div>
-                <div class="text-xs font-semibold text-slate-600 dark:text-slate-400">Incorrectas</div>
-              </div>
-              <div class="p-3 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30">
-                <div class="font-mono text-2xl font-extrabold text-amber-700 dark:text-amber-300">${r.omitted.length}</div>
-                <div class="text-xs font-semibold text-slate-600 dark:text-slate-400">Omitidas</div>
-              </div>
+              <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200"><div class="font-mono text-2xl font-extrabold text-emerald-700">${r.correct.length}</div><div class="text-xs font-semibold">Correctas</div></div>
+              <div class="p-3 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200"><div class="font-mono text-2xl font-extrabold text-rose-700">${r.wrong.length}</div><div class="text-xs font-semibold">Incorrectas</div></div>
+              <div class="p-3 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200"><div class="font-mono text-2xl font-extrabold text-amber-700">${r.omitted.length}</div><div class="text-xs font-semibold">Omitidas</div></div>
             </div>
-
             ${r.omitted.length > 0 ? `
-              <div class="mt-4 p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border-2 border-emerald-300 dark:border-emerald-500/40 text-sm">
-                <strong class="text-emerald-800 dark:text-emerald-300">¡Excelente diagnóstico! (Recuerda la regla PAES):</strong>
-                Omitiste <strong>${r.omitted.length}</strong> ${r.omitted.length === 1 ? 'pregunta' : 'preguntas'} y ya te preparamos sus clases rápidas abajo. <strong>En la PAES oficial nunca dejes en blanco</strong>: las malas no descuentan puntaje.
+              <div class="mt-4 p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border-2 border-emerald-300 text-sm">
+                <strong>¡Excelente diagnóstico! (Regla PAES):</strong> Omitiste <strong>${r.omitted.length}</strong> y ya armamos tus clases abajo. <strong>En la PAES oficial nunca omitas</strong> porque las malas no descuentan puntaje.
               </div>
             ` : ''}
           </section>
 
           ${r.omitted.length > 0 ? `
             <section class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/90 dark:border-slate-800">
-              <h3 class="font-display text-base font-extrabold text-amber-700 dark:text-amber-400 mb-3">1. Temas omitidos — Aprende con Clases Rápidas</h3>
+              <h3 class="font-display text-base font-extrabold text-amber-700 mb-3">1. Temas omitidos — Aprende con Clases Rápidas</h3>
               <div class="space-y-2.5">
                 ${r.omitted.map(q => {
                   const cap = getCapForQuestion(q);
-                  return `
-                    <div class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <span class="font-mono text-[11px] font-bold text-slate-500">${q.id} · ${q.axisLabel}</span>
-                        <div class="font-bold text-sm">${cap.titulo}</div>
-                      </div>
-                      <button onclick="openCapsule('${cap.subtopic_id}', 0)" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">Ver clase de 2 min</button>
-                    </div>
-                  `;
+                  return `<div class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200 flex flex-wrap items-center justify-between gap-2"><div><span class="font-mono text-[11px] font-bold text-slate-500">${q.id} · ${q.axisLabel}</span><div class="font-bold text-sm">${cap.titulo}</div></div><button onclick="openCapsule('${cap.subtopic_id}', 0, false)" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">Ver clase de 2 min</button></div>`;
                 }).join('')}
               </div>
             </section>
@@ -948,21 +1344,12 @@
 
           ${r.wrong.length > 0 ? `
             <section class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/90 dark:border-slate-800">
-              <h3 class="font-display text-base font-extrabold text-rose-700 dark:text-rose-400 mb-3">2. Preguntas incorrectas — Revisa la Trampa PAES</h3>
+              <h3 class="font-display text-base font-extrabold text-rose-700 mb-3">2. Preguntas incorrectas — Revisa la Trampa PAES</h3>
               <div class="space-y-2.5">
                 ${r.wrong.map(item => {
                   const cap = getCapForQuestion(item.q);
                   const dMsg = item.q.distractors?.[item.chosen]?.diagnosis || 'Revisa el procedimiento paso a paso.';
-                  return `
-                    <div class="p-3.5 rounded-2xl bg-rose-50/60 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 flex flex-wrap items-center justify-between gap-2">
-                      <div class="flex-1 min-w-[200px]">
-                        <span class="font-mono text-[11px] font-bold text-slate-500">${item.q.id} · Elegiste ${item.chosen} (Correcta: ${item.q.correct})</span>
-                        <div class="font-bold text-sm">${cap.titulo}</div>
-                        <div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">${dMsg}</div>
-                      </div>
-                      <button onclick="openCapsule('${cap.subtopic_id}', 3)" class="px-3.5 py-2 rounded-xl bg-violet-600 text-white text-xs font-extrabold">Ver Trampa PAES</button>
-                    </div>
-                  `;
+                  return `<div class="p-3.5 rounded-2xl bg-rose-50/60 dark:bg-rose-500/10 border border-rose-200 flex flex-wrap items-center justify-between gap-2"><div class="flex-1 min-w-[200px]"><span class="font-mono text-[11px] font-bold text-slate-500">${item.q.id} · Elegiste ${item.chosen} (Correcta: ${item.q.correct})</span><div class="font-bold text-sm">${cap.titulo}</div><div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">${dMsg}</div></div><button onclick="openCapsule('${cap.subtopic_id}', 3, false)" class="px-3.5 py-2 rounded-xl bg-violet-600 text-white text-xs font-extrabold">Ver Trampa PAES</button></div>`;
                 }).join('')}
               </div>
             </section>
@@ -976,11 +1363,15 @@
       const cap = getCapForQuestion(q);
       const total = state.queue.length;
       const isCorrect = state.practiceAnswered && state.practiceChosen === q.correct;
+      const isLastUltra = state.isUltraSession && state.currentIndex === total - 1;
 
       return `
         <div class="space-y-4 animate-fade-up">
           <div class="flex items-center justify-between">
-            <button onclick="goToView('lobby')" class="text-xs font-bold text-slate-500 hover:text-indigo-600">← Volver al inicio</button>
+            ${state.isUltraSession
+              ? `<span class="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold">🧭 Refuerzo Ciclo ${ultra.cycle}</span>`
+              : `<button onclick="goToView('home')" class="text-xs font-bold text-slate-500 hover:text-indigo-600">← Volver al inicio</button>`
+            }
             <span class="font-mono text-xs font-bold text-slate-500">${state.currentIndex + 1} / ${total}</span>
           </div>
 
@@ -1008,54 +1399,40 @@
               }).join('')}
             </div>
 
-            <!-- Botón ANTES de responder -->
             ${!state.practiceAnswered ? `
               <div class="mt-5 pt-4 border-t border-dashed border-slate-200 dark:border-slate-800">
-                <button id="btn-practice-class" onclick="openCapsule('${cap.subtopic_id}', 0)" class="px-4 py-2.5 rounded-xl bg-violet-50 dark:bg-violet-500/15 border border-violet-300 dark:border-violet-500/40 text-violet-700 dark:text-violet-300 text-xs sm:text-sm font-extrabold hover:bg-violet-100 transition">
+                <button id="btn-practice-class" onclick="openCapsule('${cap.subtopic_id}', 0, false)" class="px-4 py-2.5 rounded-xl bg-violet-50 dark:bg-violet-500/15 border border-violet-300 dark:border-violet-500/40 text-violet-700 dark:text-violet-300 text-xs sm:text-sm font-extrabold hover:bg-violet-100 transition">
                   📚 No conozco este tema — Ver clase rápida (2 min)
                 </button>
               </div>
             ` : `
               <div class="mt-5 p-4 rounded-2xl border ${isCorrect ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-300' : 'bg-rose-50 dark:bg-rose-500/10 border-rose-300'}">
                 <div class="font-extrabold text-sm ${isCorrect ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}">
-                  ${isCorrect ? '¡Correcto!' : `Incorrecto (la clave correcta era ${q.correct})`}
+                  ${isCorrect ? '¡Correcto! Brecha superada.' : `Incorrecto (la clave correcta era ${q.correct})`}
                 </div>
                 ${!isCorrect && q.distractors?.[state.practiceChosen]?.diagnosis ? `<p class="text-xs sm:text-sm mt-1"><strong>Diagnóstico:</strong> ${q.distractors[state.practiceChosen].diagnosis}</p>` : ''}
                 ${q.explanation ? `<p class="text-xs sm:text-sm mt-1 text-slate-600 dark:text-slate-300">${q.explanation}</p>` : ''}
-                ${!isCorrect ? `
-                  <button onclick="openCapsule('${cap.subtopic_id}', 0)" class="mt-3 px-3.5 py-2 rounded-xl bg-violet-600 text-white text-xs font-extrabold">
-                    ¿Nunca te pasaron esto? Ver clase de 2 min
-                  </button>
-                ` : ''}
+                ${!isCorrect ? `<button onclick="openCapsule('${cap.subtopic_id}', 0, false)" class="mt-3 px-3.5 py-2 rounded-xl bg-violet-600 text-white text-xs font-extrabold">Repasar clase de 2 min</button>` : ''}
               </div>
             `}
-
-            ${state.practiceAnswered && !isCorrect && state.errorStreak.count >= 2 ? `
-              <div class="mt-3 p-4 rounded-2xl bg-violet-100/80 dark:bg-violet-500/20 border-2 border-violet-400 flex flex-wrap items-center justify-between gap-2">
-                <div class="text-xs sm:text-sm font-bold text-violet-900 dark:text-violet-200">
-                  Llevas 2 errores seguidos en "${cap.titulo}". ¿Hacemos su repaso de 2 min?
-                </div>
-                <button onclick="openCapsule('${cap.subtopic_id}', 0)" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-extrabold">Abrir repaso</button>
-              </div>
-            ` : ''}
           </div>
 
           <div class="flex justify-between">
-            <button onclick="practiceNav(-1)" ${state.currentIndex === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold disabled:opacity-40">← Anterior</button>
-            <button onclick="practiceNav(1)" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-extrabold">Siguiente →</button>
+            ${state.isUltraSession
+              ? `<button onclick="goToView('home')" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">Pausar ciclo</button>`
+              : `<button onclick="practiceNav(-1)" ${state.currentIndex === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold disabled:opacity-40">← Anterior</button>`
+            }
+            <button onclick="practiceNext()" ${state.isUltraSession && !state.practiceAnswered ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-extrabold disabled:opacity-40">
+              ${isLastUltra ? 'Finalizar refuerzo →' : 'Siguiente →'}
+            </button>
           </div>
         </div>
       `;
     }
 
     function renderClasses() {
-      const filtered = CAPSULES.filter(c => {
-        if (state.classesFilter !== 'Todos' && c.eje !== state.classesFilter) return false;
-        if (state.classesSearch && !c.titulo.toLowerCase().includes(state.classesSearch.toLowerCase())) return false;
-        return true;
-      });
       const ejes = ['Todos', 'Números', 'Álgebra y Funciones', 'Geometría', 'Probabilidad y Estadística'];
-
+      const filtered = CAPSULES.filter(c => state.classesFilter === 'Todos' || c.eje === state.classesFilter);
       return `
         <div class="space-y-5 animate-fade-up">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1063,15 +1440,11 @@
               <h2 class="font-display text-2xl font-extrabold">Clases Rápidas (${CAPSULES.length})</h2>
               <p class="text-xs sm:text-sm text-slate-500">Cada clase se lee en 4 tarjetas en menos de 2 minutos.</p>
             </div>
-            <button onclick="goToView('lobby')" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">← Volver</button>
+            <button onclick="goToView('home')" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">← Volver</button>
           </div>
-
           <div class="flex flex-wrap gap-2">
-            ${ejes.map(e => `
-              <button onclick="setClassesFilter('${e}')" class="px-3 py-1.5 rounded-full text-xs font-bold border ${state.classesFilter === e ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">${e}</button>
-            `).join('')}
+            ${ejes.map(e => `<button onclick="setClassesFilter('${e}')" class="px-3 py-1.5 rounded-full text-xs font-bold border ${state.classesFilter === e ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}">${e}</button>`).join('')}
           </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             ${filtered.map(c => `
               <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-3">
@@ -1082,7 +1455,7 @@
                   </div>
                   <h3 class="font-display font-bold text-sm sm:text-base">${c.titulo}</h3>
                 </div>
-                <button onclick="openCapsule('${c.subtopic_id}', 0)" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-xs font-extrabold self-start transition">Abrir clase (4 tarjetas)</button>
+                <button onclick="openCapsule('${c.subtopic_id}', 0, false)" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-xs font-extrabold self-start transition">Abrir clase (4 tarjetas)</button>
               </div>
             `).join('')}
           </div>
@@ -1094,14 +1467,12 @@
       const stats = computeStats();
       const score = stats.total ? Math.round(100 + (stats.mastered / stats.total) * 900) : 100;
       const pending = QUESTIONS.filter(q => progress[q.id]?.status === 'needs_work');
-
       return `
         <div class="space-y-5 animate-fade-up">
           <div class="flex items-center justify-between">
             <h2 class="font-display text-2xl font-extrabold">Mapa de Brechas</h2>
-            <button onclick="goToView('lobby')" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">← Volver</button>
+            <button onclick="goToView('home')" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">← Volver</button>
           </div>
-
           <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
             <div>
               <div class="text-xs font-bold uppercase text-slate-500">Puntaje referencial</div>
@@ -1111,22 +1482,13 @@
               Dominadas: <strong>${stats.mastered}</strong> · Por reforzar: <strong>${stats.needsWork}</strong> · Clases vistas: <strong>${capsSeen.length}/${CAPSULES.length}</strong>
             </div>
           </div>
-
           <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800">
             <h3 class="font-display text-base font-extrabold mb-3">Brechas detectadas (${pending.length})</h3>
             ${pending.length === 0
-              ? `<p class="text-xs sm:text-sm text-slate-500">Aún no tienes brechas pendientes. Rinde un ensayo o entrena un eje para detectarlas.</p>`
+              ? `<p class="text-xs sm:text-sm text-slate-500">Sin brechas pendientes por ahora.</p>`
               : `<div class="space-y-2.5">${pending.map(q => {
                   const cap = getCapForQuestion(q);
-                  return `
-                    <div class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <div class="font-mono text-[11px] font-bold text-slate-500">${q.id} · ${q.axisLabel}</div>
-                        <div class="font-bold text-sm">${cap.titulo}</div>
-                      </div>
-                      <button onclick="openCapsule('${cap.subtopic_id}', 0)" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">Ver clase rápida</button>
-                    </div>
-                  `;
+                  return `<div class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200 flex flex-wrap items-center justify-between gap-2"><div><div class="font-mono text-[11px] font-bold text-slate-500">${q.id} · ${q.axisLabel}</div><div class="font-bold text-sm">${cap.titulo}</div></div><button onclick="openCapsule('${cap.subtopic_id}', 0, false)" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">Ver clase rápida</button></div>`;
                 }).join('')}</div>`
             }
           </div>
@@ -1135,11 +1497,13 @@
     }
 
     // =========================================================================
-    // 6. ACCIONES E INTERACCIONES
+    // 8. NAVEGACIÓN Y LÓGICA DE SESIONES
     // =========================================================================
     function render() {
       const app = document.getElementById('app');
-      if (state.view === 'lobby') app.innerHTML = renderLobby();
+      if (state.view === 'home') {
+        app.innerHTML = prefs.mode === 'ultraguided' ? renderUltraHome() : renderStandardLobby();
+      }
       else if (state.view === 'exam') app.innerHTML = renderExam();
       else if (state.view === 'exam_results') app.innerHTML = renderExamResults();
       else if (state.view === 'practice') app.innerHTML = renderPractice();
@@ -1149,15 +1513,30 @@
     }
 
     function goToView(v) {
-      stopGuide(false);
+      stopGuide();
       if (v !== 'exam') stopTimer();
       state.view = v;
+      if (v === 'home') state.isUltraSession = false;
       render();
-      if (v === 'lobby') startGuideFlow('lobby');
+      if (v === 'home') {
+        if (prefs.mode === 'ultraguided') startGuideFlow('ultra_home');
+        if (prefs.mode === 'semiguided') startGuideFlow('semi_lobby');
+      }
     }
 
-    function startExam(type) {
-      stopGuide(false);
+    function startExamClock() {
+      stopTimer();
+      examTimer = setInterval(() => {
+        state.examRemainingSec = Math.max(0, state.examRemainingSec - 1);
+        const el = document.getElementById('exam-timer-badge');
+        if (el) el.textContent = formatTime(state.examRemainingSec);
+        if (state.examRemainingSec === 0) finishExam();
+      }, 1000);
+    }
+
+    function startStandardExam(type) {
+      stopGuide();
+      state.isUltraSession = false;
       if (type === 'full') {
         state.queue = QUESTIONS.map(q => q.id);
         state.examTitle = `Ensayo Completo M1 (${state.queue.length} ítems)`;
@@ -1173,15 +1552,7 @@
       state.examAnswers = {};
       state.view = 'exam';
       render();
-
-      stopTimer();
-      examTimer = setInterval(() => {
-        state.examRemainingSec = Math.max(0, state.examRemainingSec - 1);
-        const el = document.getElementById('exam-timer-badge');
-        if (el) el.textContent = formatTime(state.examRemainingSec);
-        if (state.examRemainingSec === 0) finishExam();
-      }, 1000);
-
+      startExamClock();
       startGuideFlow('exam');
     }
 
@@ -1205,7 +1576,7 @@
 
     function finishExam() {
       stopTimer();
-      stopGuide(false);
+      stopGuide();
       const correct = [], wrong = [], omitted = [];
       state.queue.forEach(id => {
         const q = getQ(id);
@@ -1221,14 +1592,48 @@
           progress[id] = { status: 'needs_work' };
         }
       });
-      saveProgress();
+
+      const score = Math.round(100 + (correct.length / state.queue.length) * 900);
+
+      if (state.isUltraSession) {
+        // Armar cola única de clases necesarias (prioridad omitidas -> luego incorrectas)
+        const neededCaps = [];
+        const addCap = q => {
+          const cid = getCapForQuestion(q).subtopic_id;
+          if (!neededCaps.includes(cid)) neededCaps.push(cid);
+        };
+        omitted.forEach(addCap);
+        wrong.forEach(item => addCap(item.q));
+
+        ultra.classQueue = neededCaps;
+        ultra.classDoneCount = 0;
+        ultra.reinforceQueue = [...omitted.map(q => q.id), ...wrong.map(item => item.q.id)];
+        ultra.reinforceIndex = 0;
+        ultra.lastExamSummary = {
+          score,
+          total: state.queue.length,
+          correctCount: correct.length,
+          wrongCount: wrong.length,
+          omittedCount: omitted.length
+        };
+        ultra.history.push({ cycle: ultra.cycle, score, pct: Math.round((correct.length / state.queue.length) * 100) });
+        ultra.step = 'eval_ready';
+        saveAll();
+        state.isUltraSession = false;
+        state.view = 'home';
+        render();
+        return;
+      }
+
+      saveAll();
       state.examResults = { total: state.queue.length, correct, wrong, omitted };
       state.view = 'exam_results';
       render();
     }
 
     function startAxisPractice(axisId) {
-      stopGuide(false);
+      stopGuide();
+      state.isUltraSession = false;
       state.queue = QUESTIONS.filter(q => q.axis === axisId).map(q => q.id);
       state.currentIndex = 0;
       state.practiceAnswered = false;
@@ -1240,19 +1645,11 @@
 
     function answerPractice(key) {
       const q = getQ(state.queue[state.currentIndex]);
-      const cap = getCapForQuestion(q);
       state.practiceAnswered = true;
       state.practiceChosen = key;
-      if (key === q.correct) {
-        progress[q.id] = { status: 'mastered' };
-        if (state.errorStreak.subtopic_id === cap.subtopic_id) state.errorStreak = { subtopic_id: null, count: 0 };
-      } else {
-        progress[q.id] = { status: 'needs_work' };
-        state.errorStreak = state.errorStreak.subtopic_id === cap.subtopic_id
-          ? { subtopic_id: cap.subtopic_id, count: state.errorStreak.count + 1 }
-          : { subtopic_id: cap.subtopic_id, count: 1 };
-      }
-      saveProgress();
+      if (key === q.correct) progress[q.id] = { status: 'mastered' };
+      else progress[q.id] = { status: 'needs_work' };
+      saveAll();
       render();
     }
 
@@ -1263,17 +1660,40 @@
       render();
     }
 
+    function practiceNext() {
+      if (state.isUltraSession) {
+        if (state.currentIndex < state.queue.length - 1) {
+          state.currentIndex += 1;
+          ultra.reinforceIndex = state.currentIndex;
+          state.practiceAnswered = false;
+          state.practiceChosen = null;
+          saveAll();
+          render();
+        } else {
+          // Terminó refuerzo del ciclo -> listo para repetir el ciclo
+          ultra.step = 'cycle_complete';
+          saveAll();
+          state.isUltraSession = false;
+          state.view = 'home';
+          render();
+        }
+      } else {
+        practiceNav(1);
+      }
+    }
+
     function setClassesFilter(f) { state.classesFilter = f; render(); }
 
     // =========================================================================
-    // 7. CARRUSEL DE 4 TARJETAS (CLASES RÁPIDAS)
+    // 9. CARRUSEL DE 4 TARJETAS (CLASES RÁPIDAS + AVANCE AUTOMÁTICO EN ULTRAGUIADO)
     // =========================================================================
-    let modalCap = null, modalCardIdx = 0;
+    let modalCap = null, modalCardIdx = 0, modalIsUltraQueue = false;
 
-    function openCapsule(subtopicId, startIdx = 0) {
-      stopGuide(false);
-      modalCap = CAPSULES.find(c => c.subtopic_id === subtopicId) || CAPSULES[0];
+    function openCapsule(subtopicId, startIdx = 0, isUltraQueue = false) {
+      stopGuide();
+      modalCap = getCapById(subtopicId);
       modalCardIdx = Math.max(0, Math.min(3, startIdx));
+      modalIsUltraQueue = isUltraQueue;
       const m = document.getElementById('capsule-modal');
       m.classList.remove('hidden'); m.classList.add('flex');
       renderCapsuleCard();
@@ -1283,11 +1703,21 @@
       const m = document.getElementById('capsule-modal');
       m.classList.add('hidden'); m.classList.remove('flex');
       modalCap = null;
+      modalIsUltraQueue = false;
     }
 
     function renderCapsuleCard() {
       if (!modalCap) return;
       const card = modalCap.tarjetas[modalCardIdx];
+      const uBadge = document.getElementById('cap-ultra-badge');
+      if (modalIsUltraQueue) {
+        const total = ultra.classDoneCount + ultra.classQueue.length;
+        uBadge.textContent = `🧭 Clase ${ultra.classDoneCount + 1} de ${total}`;
+        uBadge.classList.remove('hidden');
+      } else {
+        uBadge.classList.add('hidden');
+      }
+
       document.getElementById('cap-eje').textContent = modalCap.eje;
       document.getElementById('cap-time').textContent = `${modalCap.tiempo_estimado_seg || 90} seg`;
       document.getElementById('cap-title').textContent = modalCap.titulo;
@@ -1310,53 +1740,57 @@
       renderMath(body);
 
       document.getElementById('cap-prev-btn').disabled = modalCardIdx === 0;
-      document.getElementById('cap-next-btn').textContent = modalCardIdx === 3 ? 'Entendido ✓' : 'Siguiente →';
+      if (modalCardIdx < 3) {
+        document.getElementById('cap-next-btn').textContent = 'Siguiente →';
+      } else if (modalIsUltraQueue) {
+        document.getElementById('cap-next-btn').textContent = ultra.classQueue.length > 1
+          ? 'Listo, siguiente clase →'
+          : 'Listo, ir al refuerzo →';
+      } else {
+        document.getElementById('cap-next-btn').textContent = 'Entendido ✓';
+      }
     }
 
     function jumpCapCard(i) { modalCardIdx = i; renderCapsuleCard(); }
-    document.getElementById('cap-close-btn').addEventListener('click', closeCapsule);
+    document.getElementById('cap-close-btn').addEventListener('click', () => {
+      const wasUltra = modalIsUltraQueue;
+      closeCapsule();
+      if (wasUltra) { state.view = 'home'; render(); }
+    });
     document.getElementById('cap-prev-btn').addEventListener('click', () => { if (modalCardIdx > 0) { modalCardIdx--; renderCapsuleCard(); } });
     document.getElementById('cap-next-btn').addEventListener('click', () => {
-      if (modalCardIdx < 3) { modalCardIdx++; renderCapsuleCard(); }
-      else {
-        if (modalCap && !capsSeen.includes(modalCap.subtopic_id)) { capsSeen.push(modalCap.subtopic_id); saveCapsSeen(); }
+      if (modalCardIdx < 3) { modalCardIdx++; renderCapsuleCard(); return; }
+      if (modalCap && !capsSeen.includes(modalCap.subtopic_id)) capsSeen.push(modalCap.subtopic_id);
+
+      if (modalIsUltraQueue) {
+        ultra.classQueue.shift();
+        ultra.classDoneCount += 1;
+        saveAll();
         closeCapsule();
-        if (state.view === 'classes') render();
+        if (ultra.classQueue.length > 0) {
+          launchNextUltraClass();
+        } else {
+          ultra.step = ultra.reinforceQueue.length > 0 ? 'reinforce' : 'cycle_complete';
+          saveAll();
+          state.view = 'home';
+          render();
+        }
+        return;
       }
+
+      saveAll();
+      closeCapsule();
+      if (state.view === 'classes') render();
     });
 
     // =========================================================================
-    // 8. CONTROLES HEADER, AYUDA (?) Y CARGA DE JSON EN GITHUB
+    // 10. HEADER Y ARRANQUE
     // =========================================================================
-    document.getElementById('nav-home-btn').addEventListener('click', () => goToView('lobby'));
+    document.getElementById('nav-home-btn').addEventListener('click', () => goToView('home'));
     document.getElementById('nav-classes-btn').addEventListener('click', () => goToView('classes'));
     document.getElementById('nav-map-btn').addEventListener('click', () => goToView('dashboard'));
     document.getElementById('theme-toggle-btn').addEventListener('click', () => document.documentElement.classList.toggle('dark'));
 
-    const helpModal = document.getElementById('help-modal');
-    document.getElementById('guide-help-btn').addEventListener('click', () => { helpModal.classList.remove('hidden'); helpModal.classList.add('flex'); });
-    document.getElementById('help-close-btn').addEventListener('click', () => { helpModal.classList.add('hidden'); helpModal.classList.remove('flex'); });
-    document.getElementById('help-replay-btn').addEventListener('click', () => {
-      helpModal.classList.add('hidden'); helpModal.classList.remove('flex');
-      const flow = state.view === 'exam' ? 'exam' : (state.view === 'practice' ? 'practice' : 'lobby');
-      if (flow === 'lobby' && state.view !== 'lobby') { state.view = 'lobby'; render(); }
-      startGuideFlow(flow, true);
-    });
-    document.getElementById('help-reactivate-all-btn').addEventListener('click', () => {
-      guidePrefs = { enabled: true, seenFlows: [] };
-      saveGuidePrefs();
-      helpModal.classList.add('hidden'); helpModal.classList.remove('flex');
-      startGuideFlow(state.view === 'exam' ? 'exam' : (state.view === 'practice' ? 'practice' : 'lobby'), true);
-    });
-    document.getElementById('help-reset-progress-btn').addEventListener('click', () => {
-      if (!confirm('¿Reiniciar todo el progreso y volver a mostrar la guía desde cero?')) return;
-      progress = {}; capsSeen = []; guidePrefs = { enabled: true, seenFlows: [] };
-      saveProgress(); saveCapsSeen(); saveGuidePrefs();
-      helpModal.classList.add('hidden'); helpModal.classList.remove('flex');
-      goToView('lobby');
-    });
-
-    // Carga opcional de los 65 ítems y 32 cápsulas si están en el mismo repo de GitHub
     async function boot() {
       try {
         const [qRes, cRes] = await Promise.allSettled([
@@ -1373,8 +1807,10 @@
         }
       } catch {}
       document.getElementById('header-subtitle').textContent = `Simulador M1 · ${QUESTIONS.length} Ítems`;
+      syncModeUI();
       render();
-      startGuideFlow('lobby');
+      if (prefs.mode === 'ultraguided') startGuideFlow('ultra_home');
+      else if (prefs.mode === 'semiguided') startGuideFlow('semi_lobby');
     }
 
     window.addEventListener('DOMContentLoaded', boot);
